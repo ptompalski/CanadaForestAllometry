@@ -9,11 +9,11 @@ si_sharmareid2018(age, height = NULL, si = NULL, species, base_age = 50)
 \arguments{
 \item{age}{Numeric vector. Breast-height age (years), with \code{age > 0}.}
 
-\item{height}{Optional numeric vector. Stand height (m). If provided, \code{si}
-is predicted.}
+\item{height}{Optional numeric vector. Stand height above breast height (m),
+not total height. If provided, \code{si} is predicted.}
 
-\item{si}{Optional numeric vector. Site index (m) at \code{base_age} years
-breast-height age. If provided, \code{height} is predicted.}
+\item{si}{Optional numeric vector. Site index (m above breast height) at
+\code{base_age} years breast-height age. If provided, \code{height} is predicted.}
 
 \item{species}{Character vector of species codes (e.g., \code{"PINU.BAN"} or
 \code{"PICE.MAR"}).}
@@ -24,12 +24,12 @@ breast height). Defaults to \code{50}.}
 \value{
 A tibble with columns:
 \describe{
-\item{height}{Predicted stand height (m), returned when input \code{si} is provided.}
-\item{si}{Predicted site index (m), returned when input \code{height} is provided.}
+\item{height}{Predicted stand height above breast height (m), returned when input \code{si} is provided.}
+\item{si}{Predicted site index above breast height (m), returned when input \code{height} is provided.}
 }
 }
 \description{
-Implementation of the fixed-effects McDill-Amateis dynamic stand-height
+Implementation of the McDill-Amateis stand-height
 model published by Sharma and Reid (2018) for natural-origin jack pine
 (\code{PINU.BAN}) and black spruce (\code{PICE.MAR}) stands in northern
 Ontario.
@@ -42,12 +42,12 @@ Ontario.
 \strong{Age definition note:} \code{age} is breast-height age (years).
 
 \strong{Height definition note:} the source model uses stand height
-(top height) in metres measured from breast height.
+(top height) in metres above breast height (1.3 m), not total height.
+Site index is also measured above breast height.
 
 \strong{Base-age note:} the source paper recommends breast-height age 50
-years as the operational base age for both species in Ontario. The
-underlying dynamic equation is base-age invariant, so any positive
-\code{base_age} can be supplied.
+years as the reference age for both species in Ontario.
+Other positive \code{base_age} values can also be supplied.
 
 Provide exactly one of \code{height} or \code{si}:
 \itemize{
@@ -55,9 +55,16 @@ Provide exactly one of \code{height} or \code{si}:
 \item If \code{si} is provided, the function predicts \code{height}.
 }
 
-This implementation uses Equation 1 from Sharma and Reid (2018), i.e. the
-fixed-effects form without random effects or autocorrelation. The paper
-recommends this form when stand-level repeated measurements are unavailable.
+This implementation uses Equation 1, which does not require repeated
+measurements to adjust predictions for an individual stand.
+
+Both height and site index are measured above 1.3 m, not from the ground.
+The function does not add or subtract 1.3 m. Do not substitute site-index
+values from models that use total height.
+
+When using \code{\link[=si]{si()}}, specify \code{height_datum = "above_breast_height"} for both
+prediction directions. The wrapper does not convert total height or SI
+to height above breast height.
 }
 \examples{
 # Predict site index from age + height

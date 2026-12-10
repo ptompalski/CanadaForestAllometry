@@ -20,7 +20,161 @@ library(ggplot2)
 library(patchwork)
 ```
 
+# Introduction
+
+The package currently includes
+`r length(unique(si_model_registry()$engine))` site-index model functions,
+covering a wide range of tree species, provinces and territories, and stand
+types, including natural stands and plantations. They range from
+Lundgren and Dolid's **1970** models [@LundgrenDolid1970] to
+Huang et al.'s **2026** models [@HuangEtAl2026].
+
+Most follow the same logic: estimate site index from age and height, or
+predict height from age and site index. However, the definitions differ.
+Some use **total age**, others **breast-height age** (years since reaching
+1.3 m). The package also groups years since planting under total age for
+models that use it, including Auger-Ward and Prégent. The reference
+age is most commonly **50 years**, but some models use 25 years or another
+age. Height may mean top height measured from the ground, or height above
+breast height. These differences matter when choosing a model and
+interpreting its results.
+
+Each model is implemented following its publication, without modifying
+the published equations or coefficients.
+
+# Using `si()` {#si-dispatcher}
+
+To make these models easier to use, `si()` selects a suitable model for
+each observation from the available age-height models. In addition to
+`age`, `height` or `si`, and `species`, it needs:
+
+- `jurisdiction`: the province or territory, such as `"QC"` or `"BC"`;
+- `input_age_basis`: how age was measured, usually `"total_age"` or
+  `"breast_height_age"`;
+- `stand_origin`: `"natural"` or `"plantation"` for automatic selection.
+
+Some models also need regional information, such as `bec_zone` in British
+Columbia or `natural_subregion` in Alberta. Ages are in years; heights and
+site indices are in metres. Species use NFI codes, such as `"PICE.GLA"`
+for white spruce.
+
+For Auger-Ward and Prégent models, use `input_age_basis = "total_age"` and
+supply years since planting. The function uses these ages as supplied,
+without adding or subtracting nursery years.
+
+## Estimate site index from measured height
+
+For example, estimate site index for two white spruce observations from
+plantations in Quebec, with age measured since planting:
+
+```{r}
+#| label: si-estimation-example
+si_estimates <- si(
+  age = c(20, 30),
+  height = c(10, 15),
+  species = "PICE.GLA",
+  jurisdiction = "QC",
+  input_age_basis = "total_age",
+  stand_origin = "plantation"
+)
+
+si_estimates |>
+  dplyr::select(si, model_id, reference_age, status)
+```
+
+The result includes the estimated `si`, the selected `model_id`, its
+`reference_age` and a `status` indicating whether the prediction succeeded.
+Here, the selected model is `pregent2010`, which uses a reference age of
+**25 years since planting**. You can supply several observations at once;
+shared values such as species and jurisdiction only need to be supplied once.
+
+## Predict height from site index
+
+When supplying site index, the simplest option is to give the `model_id`
+of the model used to estimate it. A value such as `si = 18` could refer to
+height at age 25 or 50, with age measured since planting or at breast height.
+The model ID identifies these definitions and keeps height predictions
+consistent with the model used to estimate site index.
+
+For example, predict height for a white spruce plantation with a Pregent
+site index of 18 m at 25 years since planting:
+
+```{r}
+#| label: si-height-example
+si(
+  age = c(20, 30, 40),
+  si = 18,
+  species = "PICE.GLA",
+  jurisdiction = "QC",
+  input_age_basis = "total_age",
+  stand_origin = "plantation",
+  model_id = "pregent2010"
+) |>
+  dplyr::select(height, model_id, reference_age, status)
+```
+
+Alternatively, you can omit `model_id` if you explicitly supply the SI
+reference age (`reference_age`), its age type (`reference_age_basis`),
+whether SI height is measured from the ground or above breast height
+(`si_datum`), and whether the value is site index or height index
+(`productivity_quantity`). In this case, `si()` warns because models with
+the same definitions can still predict different heights at other ages.
+
+Keep the same model when predicting heights at different ages: a site-index
+value from one model should not simply be used in another. `si()` does not
+convert between age types or height definitions. If no suitable model is
+available, it returns a missing prediction with a warning; the `reason`
+column explains why.
+
+Growth-intercept models, ecological-site curves and climate-dependent models
+are used through their individual functions rather than `si()`.
+
+# Finding models and their inputs
+
+`find_si_models()` helps you explore models for your species and jurisdiction
+and see which additional inputs they need. In this example,
+`"infer_si_from_height"` means estimating site index from measured height:
+
+```{r}
+#| label: si-discovery-example
+find_si_models(
+  jurisdiction = "QC",
+  species = "PICE.GLA",
+  operation = "infer_si_from_height",
+  available = c("age", "height"),
+  input_age_basis = "total_age",
+  stand_origin = "plantation"
+) |>
+  dplyr::select(model_id, discovery_status, missing_predictors)
+```
+
+The results also include models that do not match your inputs, so this is a
+browsing tool rather than a list of recommended models.
+
+Use `get_si_model_info()` to look up an individual model:
+
+```{r}
+#| label: si-info-example
+info <- get_si_model_info("pregent2010")
+info$description
+info$species
+info$native_defaults$base_age
+```
+
+Here, `base_age` is the reference age used by the model. For a full list of
+models and their age types, use `si_model_registry()`:
+
+```{r}
+#| label: si-registry-example
+si_model_registry() |>
+  dplyr::select(model_id, engine, age_basis)
+```
+
 # Site index models included in the package
+
+The sections below briefly describe each function and illustrate its
+height-age curves where available. Numbers beside the curves are site-index
+values. Follow the function-reference links for arguments and usage details.
 
 ```{r}
 #| label: si-model-sections
@@ -29,49 +183,59 @@ library(patchwork)
 #| message: false
 #| results: asis
 
+si_age_axis_label <- function(model_row) {
+  if (model_row$model_id[[1]] %in% c("augerward2021", "pregent2010", "pregent2016")) {
+    return("Total age (years since planting)")
+  }
+  evidence <- model_row$metadata_evidence[[1]]
+  disputed_input <- evidence$status == "unresolved" & evidence$subject %in% c(
+    "input_age_basis", "input_and_reference_age", "input_and_reference_age_basis",
+    "species_age_basis_and_recommendation"
+  )
+  if (any(disputed_input)) {
+    return("Age (years)")
+  }
+  switch(
+    model_row$age_basis[[1]],
+    total_age = "Total age (years)",
+    breast_height_age = "Breast-height age (years)",
+    corrected_age_above_1m = "Corrected age above 1 m (years)",
+    species_dependent = "Age (years; type varies by species)",
+    unresolved = "Age (years)",
+    stop("Unknown SI input age basis.")
+  )
+}
+
 plot_si_curves <- function(
-  model,
+  model_row,
   si_values = c(5, 10, 15, 20, 25),
   age_min = 1,
   age_max = 150,
   age_by = 1,
   subregion = "All",
-  fixed_args = NULL,
+  climate = NULL,
   facet_ncol = 4
 ) {
-  if (is.function(model)) {
-    model_fun <- model
-    model_name <- as.character(substitute(model))
-  } else if (is.character(model) && length(model) == 1L) {
-    model_name <- model
-    model_fun <- get(model_name, mode = "function")
+  model_name <- model_row$engine[[1]]
+  model_fun <- get(model_name, mode = "function")
+  supports_predict_height <- model_row$supports_predict_height[[1]]
+  species_vec <- model_row$species[[1]]
+  age_domain_max <- model_row$age_domain_max[[1]]
+  plot_si_values <- model_row$plot_si_values[[1]]
+  x_axis_label <- si_age_axis_label(model_row)
+  definitions <- model_row$scientific_definitions[[1]]
+  native <- definitions[definitions$condition %in% c("native", "total_height=TRUE"), ]
+  y_axis_label <- if (any(native$height_datum == "unresolved")) {
+    "Height (m)"
+  } else if (any(native$height_datum == "above_breast_height")) {
+    "Height above breast height (m)"
+  } else if (any(native$productivity_quantity %in% c("height_index", "inherent_height_index"))) {
+    "Dominant/codominant tree height (m)"
   } else {
-    stop("`model` must be a function or function name.")
+    "Height (m)"
   }
 
-  reg <- CanadaForestAllometry:::si_model_registry_species()
-  reg_match <- reg |>
-    dplyr::filter(.data$engine == model_name)
-
-  if (nrow(reg_match) == 0L) {
-    stop(sprintf("No SI registry entry found for `%s`.", model_name))
-  }
-
-  row_use <- reg_match[1, , drop = FALSE]
-  supports_predict_height <- any(reg_match$supports_predict_height)
-
-  species_vec <- unlist(row_use$species[[1]], use.names = FALSE)
-  age_basis <- row_use$age_basis[[1]]
-  age_domain_max <- row_use$age_domain_max[[1]]
-  plot_si_values <- row_use$plot_si_values[[1]]
-  x_axis_label <- switch(
-    age_basis,
-    total_age = "Total age (years)",
-    breast_height_age = "Breast-height age (years)",
-    "Age (years)"
-  )
-
-  if (!isTRUE(supports_predict_height)) {
+  if (!isTRUE(supports_predict_height) || isTRUE(model_row$requires_gi[[1]])) {
     p <- ggplot2::ggplot() +
       ggplot2::annotate("text", x = 0.5, y = 0.5, label = "Height curve not available for this model") +
       ggplot2::xlim(0, 1) +
@@ -81,10 +245,7 @@ plot_si_curves <- function(
     return(list(plot = p, n_rows = 1L, n_species = 0L))
   }
 
-  row_fixed <- row_use$fixed_args[[1]]
-  if (is.null(row_fixed)) row_fixed <- list()
-  if (is.null(fixed_args)) fixed_args <- list()
-  call_fixed <- utils::modifyList(row_fixed, fixed_args)
+  call_fixed <- model_row$fixed_args[[1]]
 
   if (!is.na(age_domain_max)) {
     age_max <- min(age_max, age_domain_max)
@@ -99,22 +260,39 @@ plot_si_curves <- function(
     si = si_values,
     age = ages
   )
+  if (!is.null(climate)) {
+    grid <- dplyr::left_join(grid, climate, by = dplyr::join_by(species))
+    climate_args <- c("MAP", "MWMT", "MAP_normal", "MWMT_normal")
+    if (anyNA(grid[climate_args])) {
+      stop("Climate scenario must supply all four inputs for every plotted species.")
+    }
+  } else {
+    climate_args <- character()
+  }
 
-  pred_one <- function(age_i, si_i, sp_i) {
+  prediction_errors <- character()
+  pred_one <- function(i) {
     args <- c(
-      list(age = age_i, si = si_i),
-      if ("species" %in% names(formals(model_fun))) list(species = sp_i) else list(),
+      list(age = grid$age[[i]], si = grid$si[[i]]),
+      if ("species" %in% names(formals(model_fun))) list(species = grid$species[[i]]) else list(),
       if ("natural_subregion" %in% names(formals(model_fun))) list(natural_subregion = subregion) else list(),
-      call_fixed
+      call_fixed,
+      as.list(grid[i, climate_args, drop = FALSE])
     )
-    out <- tryCatch(do.call(model_fun, args), error = function(e) NULL)
+    out <- tryCatch(
+      do.call(model_fun, args),
+      error = function(e) {
+        prediction_errors <<- unique(c(prediction_errors, conditionMessage(e)))
+        NULL
+      }
+    )
     if (is.null(out) || !"height" %in% names(out)) return(NA_real_)
     as.numeric(out$height[[1]])
   }
 
   grid$height <- vapply(
     seq_len(nrow(grid)),
-    function(i) pred_one(grid$age[[i]], grid$si[[i]], grid$species[[i]]),
+    pred_one,
     numeric(1)
   )
 
@@ -122,6 +300,18 @@ plot_si_curves <- function(
     dplyr::filter(is.finite(.data$height)) |>
     dplyr::mutate(si = factor(.data$si, levels = sort(unique(si_values))))
 
+  if (nrow(plot_data) == 0L) {
+    stop(sprintf(
+      "No height predictions for %s: %s",
+      model_row$model_id[[1]], paste(prediction_errors, collapse = "; ")
+    ))
+  }
+  if (length(prediction_errors)) {
+    cat(
+      "**Some curve points were omitted after prediction errors:** ",
+      paste(prediction_errors, collapse = "; "), "\n\n", sep = ""
+    )
+  }
   label_data <- plot_data |>
     dplyr::group_by(.data$species, .data$si) |>
     dplyr::filter(.data$age == max(.data$age, na.rm = TRUE)) |>
@@ -158,7 +348,7 @@ plot_si_curves <- function(
       ggplot2::labs(
         title = sp,
         x = x_axis_label,
-        y = "Top height (m)"
+        y = y_axis_label
       ) +
       ggplot2::theme_minimal(base_size = 10)
   })
@@ -175,8 +365,8 @@ plot_si_curves <- function(
   list(plot = p, n_rows = n_rows, n_species = n_species)
 }
 
-plot_lafleche_examples <- function(curve_set = c("potential"), facet_ncol = 4) {
-  curve_set <- match.arg(curve_set)
+plot_lafleche_examples <- function(model_row, facet_ncol = 4) {
+  curve_set <- model_row$fixed_args[[1]]$curve_set
 
   example_keys <- tibble::tribble(
     ~species,     ~ecological_region, ~ecological_subregion, ~ecological_type, ~label,
@@ -233,8 +423,8 @@ plot_lafleche_examples <- function(curve_set = c("potential"), facet_ncol = 4) {
       ) +
       ggplot2::labs(
         title = sp,
-        x = "Breast-height age (years)",
-        y = "Top height (m)"
+        x = si_age_axis_label(model_row),
+        y = "Height (m)"
       ) +
       ggplot2::theme_minimal(base_size = 10)
   })
@@ -245,27 +435,26 @@ plot_lafleche_examples <- function(curve_set = c("potential"), facet_ncol = 4) {
 }
 
 reg <- CanadaForestAllometry:::si_model_registry_species() |>
-  dplyr::filter(.data$model_id != "lafleche2013_observed") |>
-  dplyr::arrange(.data$model_id)
+  dplyr::arrange(.data$engine, .data$model_id)
 
-reg_fun <- reg |>
-  dplyr::group_by(.data$engine) |>
-  dplyr::summarise(
-    model_id = dplyr::first(.data$model_id),
-    rank = max(.data$rank, na.rm = TRUE),
-    description = dplyr::first(.data$description),
-    reference = dplyr::first(.data$reference),
-    age_basis = dplyr::first(.data$age_basis),
-    province_scope = list(sort(unique(unlist(.data$province_scope)))),
-    species = list(sort(unique(unlist(.data$species)))),
-    fixed_args = list(.data$fixed_args[[1]]),
-    supports_predict_height = any(.data$supports_predict_height),
-    .groups = "drop"
-  ) |>
-  dplyr::arrange(.data$engine)
-
-for (i in seq_len(nrow(reg_fun))) {
-  x <- reg_fun[i, , drop = FALSE]
+for (i in seq_len(nrow(reg))) {
+  x <- reg[i, , drop = FALSE]
+  first_variant <- i == 1L || x$engine[[1]] != reg$engine[[i - 1L]]
+  multiple_variants <- sum(reg$engine == x$engine[[1]]) > 1L
+  ref_fun_link <- paste0("[`", x$engine, "()`](../reference/", x$engine, ".html)")
+  if (first_variant) {
+    cat("## `", x$engine[[1]], "()`\n\n", sep = "")
+    cat("- Function reference: ", ref_fun_link, "\n\n", sep = "")
+  }
+  if (multiple_variants) {
+    variant_label <- switch(
+      x$model_id[[1]],
+      huang2026 = "Non-climate",
+      huang2026_climate = "Climate-sensitive",
+      paste0("`", x$model_id[[1]], "`")
+    )
+    cat("### ", variant_label, "\n\n", sep = "")
+  }
 
   coverage <- if (any(x$province_scope[[1]] == "ALL")) {
     "Canada (all provinces/territories)"
@@ -279,75 +468,175 @@ for (i in seq_len(nrow(reg_fun))) {
     paste(x$species[[1]], collapse = ", ")
   }
 
-  age_basis_text <- switch(
-    x$age_basis[[1]],
-    total_age = "Total age",
-    breast_height_age = "Breast-height age",
-    x$age_basis[[1]]
+  age_basis_text <- si_age_axis_label(x)
+
+  description_text <- switch(
+    x$engine[[1]],
+    si_alemdag1991 = "Canada-wide model for white spruce in natural stands",
+    si_augerward2021 = "Jack pine and black spruce plantations in Quebec",
+    si_batho2014 = "Lodgepole pine in British Columbia",
+    si_brisco2002 = "Western larch in British Columbia",
+    si_buckman2006 = "Red pine site-index model",
+    si_carmean1989 = "Site-index models for eastern tree species",
+    si_carmean1996 = "Site-index models for northwestern Ontario",
+    si_carmean2001 = "Jack pine in northern Ontario",
+    si_carmean2006 = "Black spruce and trembling aspen in northwestern Ontario",
+    si_carmeanhahn1981 = "Balsam fir and white spruce site-index models",
+    si_chenklinka2000 = "Subalpine fir, Engelmann spruce and lodgepole pine in British Columbia",
+    si_cieszewski1993 = "Site-index models for eleven Saskatchewan species",
+    si_cieszewskibella1991 = "Site-index models for four Alberta species",
+    si_goelz1992 = "Jack pine in north-central Ontario",
+    si_goudie1984 = "Lodgepole pine and white spruce in British Columbia",
+    si_huang1994 = "Site-index models for Alberta tree species",
+    si_huang2009 = "Top-height and site-index models for four Alberta species",
+    si_huang2026 = "Height-age models for eight Alberta species, with and without climate inputs",
+    si_hugarcia2009 = "Interior spruce in British Columbia",
+    si_kerbowling1991 = "Softwood site-index models for New Brunswick",
+    si_lafleche2013 = "Height curves based on species and ecological classification in Quebec",
+    si_lundgrendolid1970 = "Two alternative curve forms for several Lake States tree species",
+    si_nigh1997 = "Sitka spruce in coastal British Columbia",
+    si_nigh1998 = "Western hemlock in interior British Columbia",
+    si_nigh1998_gi = "Estimates site index from annual height growth for western hemlock",
+    si_nigh2000 = "Western redcedar in interior British Columbia",
+    si_nigh2000_gi = "Estimates site index from annual height growth for western redcedar",
+    si_nigh2002 = "Trembling aspen in British Columbia",
+    si_nigh2004 = "Young lodgepole pine and interior spruce in British Columbia",
+    si_nigh2009 = "Paper birch in British Columbia",
+    si_nigh2017 = "Lodgepole pine in British Columbia",
+    si_nighcourtin1998 = "Red alder, with site index expressed at age 25 or 50",
+    si_parresolvissage1998 = "Eastern white pine site-index model",
+    si_payandeh1974 = "Site-index models for several North American tree species",
+    si_pregent2010 = "White spruce plantations in Quebec",
+    si_pregent2016 = "Norway spruce plantations in Quebec",
+    si_scottvoorhis1986 = "Site-index models accepting total or breast-height age",
+    si_sharma2015 = "Jack pine and black spruce plantations",
+    si_sharma2021 = "Jack pine and black spruce in mixed stands",
+    si_sharma2022 = "Black spruce and trembling aspen in mixed stands",
+    si_sharmaparton2018a = "White spruce plantations",
+    si_sharmaparton2018b = "Red pine plantations",
+    si_sharmaparton2019 = "White pine plantations",
+    si_sharmareid2018 = "Jack pine and black spruce in natural stands",
+    si_thrower1994 = "Site-index models for interior British Columbia species",
+    x$description[[1]]
   )
 
-  description_text <- x$description[[1]]
-
-  ref_fun_link <- paste0("[`", x$engine, "()`](../reference/", x$engine, ".html)")
-
-  cat("## `", x$engine[[1]], "()`\n\n", sep = "")
-  cat("- Function reference: ", ref_fun_link, "\n", sep = "")
+  cat("- Model ID: `", x$model_id[[1]], "`\n", sep = "")
   cat("- Description: ", description_text, "\n", sep = "")
+  cat("- Reference: ", x$reference[[1]], "\n", sep = "")
   cat("- Age type: ", age_basis_text, "\n", sep = "")
   cat("- Coverage: ", coverage, "\n", sep = "")
   cat("- Species coverage: ", species_cov, "\n", sep = "")
   cat("\n", sep = "")
 
-  if (identical(x$engine[[1]], "si_nigh2000_gi")) {
-    cat("_No curve graphic shown for growth-intercept model._\n\n")
+  if (any(x$fixed_arg_roles[[1]] == "plot_only")) {
+    cat(
+      "The figure uses a reference age of 50 years (`base_age = 50`); ",
+      "the function's default is 25 years since planting.\n\n", sep = ""
+    )
+  }
+
+  if (!isTRUE(x$supports_predict_height[[1]]) || isTRUE(x$requires_gi[[1]])) {
+    cat("_No height curve graphic is available for this variant._\n\n")
     cat("\n\n")
     next
   }
 
-  if (identical(x$engine[[1]], "si_lafleche2013")) {
+  scenarios <- list(default = NULL)
+  if (identical(x$model_id[[1]], "huang2026")) {
     cat(
-      "This model uses fixed ecological-site curves rather than arbitrary site-index levels. ",
-      "The figure below shows selected example combinations of species and ecological keys for the potential curve set.\n\n",
+      "This version predicts height without climate inputs, using a height ",
+      "index at 50 years total age.\n\n",
       sep = ""
     )
-
-    plot_out <- plot_lafleche_examples(curve_set = "potential", facet_ncol = 4)
-  } else {
-    plot_out <- plot_si_curves(
-      model = x$engine,
-      si_values = c(5, 10, 15, 20, 25),
-      age_min = 1,
-      age_max = 150,
-      age_by = 1,
-      subregion = "All",
-      fixed_args = x$fixed_args[[1]],
-      facet_ncol = 4
+  }
+  if (identical(x$model_id[[1]], "huang2026_climate")) {
+    cat(
+      "This version also requires precipitation and warmest-month temperature, ",
+      "plus their long-term averages; see the function reference for inputs. ",
+      "The figures compare two illustrative, fixed climate settings: ",
+      "reference conditions, and 10% less precipitation with a 1 degree C ",
+      "warmer warmest month. Labels show the model's climate-adjusted height ",
+      "index, not necessarily height at age 50. These are illustrations, ",
+      "not forecasts of growth under changing climate.\n\n",
+      sep = ""
+    )
+    normals <- tibble::tribble(
+      ~species, ~MAP_normal, ~MWMT_normal,
+      "POPU.TRE", 500, 15.5,
+      "PICE.GLA", 500, 15,
+      "PINU.CON", 625, 14,
+      "PICE.MAR", 550, 15,
+      "POPU.BAL", 550, 15,
+      "ABIE.BAL", 625, 14,
+      "PSEU.MEN", 625, 14.5,
+      "PINU.BAN", 450, 16.5
+    )
+    scenarios <- list(
+      at_normals = dplyr::mutate(normals, MAP = MAP_normal, MWMT = MWMT_normal),
+      warmer_drier = dplyr::mutate(
+        normals, MAP = 0.9 * MAP_normal, MWMT = MWMT_normal + 1
+      )
     )
   }
 
-  p <- plot_out$plot +
-    patchwork::plot_annotation(title = paste0(x$engine[[1]], "()"))
+  for (scenario in names(scenarios)) {
+    if (length(scenarios) > 1L) {
+      scenario_label <- switch(
+        scenario,
+        at_normals = "Climate averages equal the reference normals",
+        warmer_drier = "Warmer/drier: MAP 10% lower, MWMT 1 degree C higher"
+      )
+      cat("#### ", scenario_label, "\n\n", sep = "")
+    }
+    if (identical(x$engine[[1]], "si_lafleche2013")) {
+      curve_set <- x$fixed_args[[1]]$curve_set
+      cat(
+        "This model predicts height from species and ecological classification. ",
+        "The figure shows examples from the ", curve_set, " curve set.\n\n",
+        sep = ""
+      )
 
-  fig_dir <- knitr::opts_chunk$get("fig.path")
-  dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
-  file_stub <- gsub("[^A-Za-z0-9_-]", "-", x$engine[[1]])
-  fig_file <- file.path(fig_dir, paste0("si-curves-", file_stub, ".png"))
-  fig_file_out <- gsub("\\\\", "/", fig_file)
+      plot_out <- plot_lafleche_examples(model_row = x, facet_ncol = 4)
+    } else {
+      plot_out <- plot_si_curves(
+        model_row = x,
+        si_values = c(5, 10, 15, 20, 25),
+        age_min = 1,
+        age_max = 150,
+        age_by = 1,
+        subregion = "All",
+        climate = scenarios[[scenario]],
+        facet_ncol = 4
+      )
+    }
 
-  row_height <- 2.3
-  fig_h <- max(2.8, row_height * plot_out$n_rows)
+    p <- plot_out$plot +
+      patchwork::plot_annotation(
+        title = x$model_id[[1]],
+        subtitle = if (length(scenarios) > 1L) scenario_label else NULL
+      )
 
-  ggplot2::ggsave(
-    filename = fig_file,
-    plot = p,
-    width = 10,
-    height = fig_h,
-    dpi = 140,
-    bg = "white"
-  )
+    fig_dir <- knitr::opts_chunk$get("fig.path")
+    dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
+    file_stub <- gsub("[^A-Za-z0-9_-]", "-", paste(x$model_id[[1]], scenario, sep = "-"))
+    fig_file <- file.path(fig_dir, paste0("si-curves-", file_stub, ".png"))
+    fig_file_out <- gsub("\\\\", "/", fig_file)
 
-  cat("![](", fig_file_out, ")\n\n", sep = "")
-  cat("\n\n")
+    row_height <- 2.3
+    fig_h <- max(2.8, row_height * plot_out$n_rows)
+
+    ggplot2::ggsave(
+      filename = fig_file,
+      plot = p,
+      width = 10,
+      height = fig_h,
+      dpi = 140,
+      bg = "white"
+    )
+
+    cat("![](", fig_file_out, ")\n\n", sep = "")
+    cat("\n\n")
+  }
 }
 ```
 

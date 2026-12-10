@@ -11,8 +11,64 @@ A tibble with one row per site-index model variant and metadata
 fields used for model selection.
 }
 \description{
-Returns a registry (metadata table) describing site-index models available in
-CanadaForestAllometry. The registry supports model discovery and can be used
-by higher-level wrappers to select candidate models by jurisdiction/species
-and required inputs.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+
+Lists the available site-index models, their species and geographic
+coverage, age and height definitions, and required inputs.
+Used by \code{\link[=find_si_models]{find_si_models()}}, \code{\link[=get_si_model_info]{get_si_model_info()}} and \code{\link[=si]{si()}}.
+}
+\details{
+\code{age_basis} describes the input age type, not the SI reference age type.
+\code{total_age} includes years since planting for Auger-Ward and Prégent models;
+their supplied ages and equations are unchanged and no nursery-age adjustment
+is applied. \code{corrected_age_above_1m} means the source's corrected age above
+1 m, adjusted to remove periods of suppressed growth (not simply years
+since reaching 1 m). \code{species_dependent} means the age type varies by
+species; \code{unresolved} means it has not been established.
+
+Several columns contain a separate table for each model:
+\itemize{
+\item \code{scientific_definitions}: the input age type, SI reference age, and whether
+height and SI are measured from the ground or above breast height.
+\item \code{applicability}: information about where and for which stands a model
+can be used.
+\item \code{metadata_evidence}: references supporting the recorded information,
+including assumptions and points that remain uncertain.
+\item \code{age_constraints}: supported ages and age-related restrictions.
+An empty table means information is missing, not that there are no limits.
+}
+
+Models not identified as plantation or mixed-origin models are recorded as
+natural-stand models by assumption. This is noted in \code{metadata_evidence};
+it does not determine the stand type of a user's observations.
+
+Input age and SI reference age can use different age types. Likewise, the
+height definition used for SI can differ from that used for predicted or
+measured height. For models with \code{total_height}, that option changes height,
+not the definition of SI. Site indices from different models should not
+be treated as interchangeable.
+
+\code{fixed_args} and \code{fixed_arg_roles} distinguish settings that select a
+model version (\code{variant}) from settings used only for plotting (\code{plot_only}).
+The Prégent models use a reference age of 25 by default, although their
+article plots use 50. \code{age_domain_max} is also used for plotting; it does
+not decide whether a model can be selected.
+
+\code{operation_inputs} lists the inputs needed for each calculation, with roles
+\code{required}, \code{optional}, \code{fixed} or \code{forbidden}. For ordinary age-height
+models, supply height to estimate SI or SI to predict height, not both.
+Growth-intercept models estimate SI from early height growth; ecological-site
+curves predict height from age, species and ecological classification.
+
+\code{input_constraints} records supported ages, ecological-code combinations,
+additional requirements and climate-input ranges. A \code{condition_id} links an
+input to the relevant rule. All named values in a rule's \code{selectors} must
+match; a missing ecological subregion matches a missing entry, not every
+subregion. \code{engine_action} describes how the individual model handles that
+rule. These tables describe requirements; they do not check observations.
+
+\code{native_defaults} contains each function's default argument values.
+\code{variant_args} contains settings selecting a model version; \code{plot_args}
+also includes plotting settings. The \code{nigh2009} model ID selects version 1,
+and \code{huang2026} selects the version without climate inputs.
 }
