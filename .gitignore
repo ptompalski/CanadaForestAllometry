@@ -9,7 +9,8 @@ readme.html
 **/.quarto/
 vignettes/.quarto/
 vignettes/.quarto/_freeze/
-tmp
+/tmp/*
+!/tmp/generate_hg_penner2010_comparison_values.R
 .tmp
 .tmp_r
 scripts

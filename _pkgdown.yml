@@ -53,6 +53,7 @@ reference:
     desc: Growth and yield models.
     contents:
       - Ung2009
+      - starts_with("hg_")
 
   - title: Data and merchantability
     desc: Datasets and merchantability criteria used by model wrappers.

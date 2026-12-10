@@ -2043,6 +2043,38 @@ stopifnot(
   )
 )
 
+## Penner 2010 FVS-ON annual small-tree height increment ####
+parameters_hg_Penner2010 <- read.csv(
+  "data-raw/Penner2010_hg_parameters.csv"
+) |>
+  as_tibble() |>
+  select(equation_id, b0, b1, b2, bsi, bbal, ht95)
+
+penner2010_hg_species_map <- read.csv(
+  "data-raw/Penner2010_hg_species_map.csv",
+  na.strings = c("", "NA")
+) |>
+  as_tibble() |>
+  filter(!is.na(nfi_species)) |>
+  transmute(
+    Species = nfi_species,
+    variant = if_else(variant == "shared", "natural;plantation", variant),
+    equation_id
+  ) |>
+  separate_longer_delim(variant, delim = ";") |>
+  distinct() |>
+  arrange(Species, variant)
+
+stopifnot(
+  nrow(parameters_hg_Penner2010) == 28L,
+  !anyNA(parameters_hg_Penner2010),
+  !anyDuplicated(parameters_hg_Penner2010$equation_id),
+  nrow(penner2010_hg_species_map) == 130L,
+  !anyNA(penner2010_hg_species_map),
+  !anyDuplicated(penner2010_hg_species_map[c("Species", "variant")]),
+  all(penner2010_hg_species_map$equation_id %in% parameters_hg_Penner2010$equation_id)
+)
+
 # combine all into one ####
 
 internal_objs <- c(
@@ -2115,7 +2147,9 @@ internal_objs <- c(
   "parameters_hd_Zhang2002",
   "parameters_hd_Temesgen2004",
   "parameters_hd_StaudhammerLeMay2000",
-  "parameters_hd_Rijal2012"
+  "parameters_hd_Rijal2012",
+  "parameters_hg_Penner2010",
+  "penner2010_hg_species_map"
 )
 
 # sanity check: make sure they exist before saving

@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `hg_penner2010()` for annual small-tree height increment following FVS-ON coefficients, species mappings and numerical guards.
 - `hd()`: wrapper that predicts tree height by selecting, per tree, the best eligible DBH–height model (by jurisdiction, species, stand origin, BC coast/interior and the predictors supplied in `...`), with fallback to lower-ranked models; `pick_best = FALSE` returns all candidates. Plantation trees fall back to natural-stand models with a warning; in BC, `bec_zone` or `bc_region` restricts coastal/interior-only models. `hd_model_registry()` gains `rank` and `bc_region` columns.
 
 
