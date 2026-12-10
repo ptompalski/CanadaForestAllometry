@@ -337,6 +337,16 @@ test_that("comparison mode and mutate retain provenance and row identities", {
   )
   expect_false("model_id" %in% names(no_id))
   expect_true("model_id" %in% names(no_id$diagnostics[[1]]))
+  no_ids <- si(
+    age = data$age, height = data$height, species = "PICE.GLA", jurisdiction = "QC",
+    input_age_basis = "total_age", stand_origin = "plantation",
+    pick_best = FALSE, keep_model_id = FALSE
+  )
+  expect_length(no_ids, nrow(data))
+  for (candidate in no_ids) {
+    expect_false("model_id" %in% names(candidate))
+    expect_true(all(c("si", "status", "definition_id") %in% names(candidate)))
+  }
 })
 
 .si_test_candidates <- function() {
@@ -492,6 +502,89 @@ test_that("BC source geography is required automatically and known mismatches ex
   expect_true(is.na(wrong$si))
 })
 
+test_that("explicit models cannot bypass species, jurisdiction or definition coverage", {
+  args <- list(
+    age = 40, height = 18, species = "PICE.MAR", jurisdiction = "ON",
+    input_age_basis = "breast_height_age", stand_origin = "natural",
+    model_id = "sharma2021"
+  )
+  for (field in c("species", "jurisdiction")) {
+    mismatch <- args
+    mismatch[[field]] <- if (field == "species") "PICE.GLA" else "AB"
+    expect_warning(result <- do.call(si, mismatch), class = "cfa_si_no_prediction")
+    expect_true(is.na(result$si))
+    expect_identical(result$diagnostics[[1]]$status, "excluded")
+    expect_match(result$diagnostics[[1]]$reason, "outside registered coverage")
+  }
+
+  registry <- .si_test_candidates()
+  i <- match("sharma2021", registry$model_id)
+  registry$scientific_definitions[[i]] <- dplyr::bind_rows(
+    registry$scientific_definitions[[i]], registry$scientific_definitions[[i]]
+  )
+  local_mocked_bindings(si_model_registry_species = function() registry)
+  expect_warning(ambiguous <- do.call(si, args), class = "cfa_si_no_prediction")
+  expect_true(is.na(ambiguous$si))
+  expect_match(ambiguous$diagnostics[[1]]$reason, "unambiguous species-specific")
+})
+
+test_that("regional selectors reach the engine and unsupported BEC zones are screened", {
+  regional <- si(
+    age = 35, height = 16, species = "PICE.GLA", jurisdiction = "AB",
+    natural_subregion = "All", input_age_basis = "breast_height_age",
+    stand_origin = "natural", model_id = "huang1994"
+  )
+  expect_equal(regional$si, si_huang1994(
+    age = 35, height = 16, species = "PICE.GLA", natural_subregion = "All"
+  )$si)
+  expect_identical(
+    regional$diagnostics[[1]]$engine_args[[1]]$natural_subregion, "All"
+  )
+
+  expect_warning(unsupported <- si(
+    age = 40, height = 18, species = "POPU.TRE", jurisdiction = "BC",
+    input_age_basis = "breast_height_age", stand_origin = "natural",
+    bec_zone = "CWH", model_id = "nigh2002"
+  ), class = "cfa_si_no_prediction")
+  expect_true(is.na(unsupported$si))
+  expect_match(unsupported$diagnostics[[1]]$reason, "unsupported discrete input")
+})
+
+test_that("coastal applicability distinguishes missing geography from a known mismatch", {
+  args <- list(
+    age = 40, height = 18, species = "ALNU.RUB", jurisdiction = "BC",
+    input_age_basis = "breast_height_age", stand_origin = "natural",
+    model_id = "nighcourtin1998_si50"
+  )
+  expect_warning(unknown <- do.call(si, args), class = "cfa_si_applicability")
+  expect_equal(unknown$si, si_nighcourtin1998(age = 40, height = 18, si50 = TRUE)$si)
+  expect_match(unknown$diagnostics[[1]]$warnings[[1]], "requires bec_zone")
+
+  expect_warning(mismatch <- do.call(si, c(args, list(bec_zone = "SBS"))),
+                 class = "cfa_si_no_prediction")
+  expect_true(is.na(mismatch$si))
+  expect_match(mismatch$diagnostics[[1]]$reason, "coast/interior applicability mismatch")
+})
+
+test_that("unknown stand applicability requires review for an explicit model only", {
+  registry <- .si_test_candidates()
+  registry <- registry[registry$model_id == "sharma2021", ]
+  registry$applicability[[1]]$stand_origin <- "unresolved"
+  local_mocked_bindings(si_model_registry_species = function() registry)
+  args <- list(
+    age = 40, height = 18, species = "PICE.MAR", jurisdiction = "ON",
+    input_age_basis = "breast_height_age", stand_origin = "natural"
+  )
+  expect_warning(explicit <- do.call(si, c(args, list(model_id = "sharma2021"))),
+                 class = "cfa_si_applicability")
+  expect_equal(explicit$si, si_sharma2021(age = 40, height = 18, species = "PICE.MAR")$si)
+  expect_identical(explicit$status, "success_with_warnings")
+  expect_match(explicit$diagnostics[[1]]$warnings[[1]], "stand_origin")
+  expect_warning(automatic <- do.call(si, args), class = "cfa_si_no_prediction")
+  expect_true(is.na(automatic$si))
+  expect_match(automatic$diagnostics[[1]]$reason, "stand_origin")
+})
+
 test_that("wrapper validates lengths, choices, flags, selectors and positive inputs", {
   args <- list(
     age = 30, height = 12, species = "PICE.GLA", jurisdiction = "QC",
@@ -507,4 +600,10 @@ test_that("wrapper validates lengths, choices, flags, selectors and positive inp
                "input_age_basis")
   expect_error(do.call(si, c(args, list(base_age = 50))), "base_age")
   expect_error(do.call(si, c(args, list(model_id = "absent"))), "model_id")
+  expect_error(do.call(si, c(args, list(natural_subregion = 1))), "natural_subregion")
+  for (arg in c("species", "jurisdiction", "bec_zone", "model_id")) {
+    invalid <- args
+    invalid[[arg]] <- 1
+    expect_error(do.call(si, invalid), paste0(arg, ".*character vector"))
+  }
 })

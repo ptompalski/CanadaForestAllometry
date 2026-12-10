@@ -1,3 +1,7 @@
+.si_test_contract_problems <- function(...) {
+  paste(.si_registry_problems(...), collapse = "\n")
+}
+
 test_that("every SI variant has a consistent, evidenced operation contract", {
   reg <- si_model_registry()
   expect_identical(.si_registry_problems(reg), character())
@@ -250,6 +254,154 @@ test_that("SI checks detect missing ecological exclusions and species climate ru
   bad$scientific_definitions[[1]]$productivity_quantity <- NA_character_
   expect_match(paste(.si_registry_problems(bad), collapse = "\n"),
                "scientific")
+})
+
+test_that("SI checks report incomplete schemas and identifiers before inspecting rows", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "nigh2000_gi", ]
+  inputs <- reg$operation_inputs[[1]]
+  rules <- reg$input_constraints[[1]]
+
+  bad <- reg
+  bad$engine <- NULL
+  expect_identical(.si_registry_problems(bad, inputs, rules),
+                   "Registry missing columns: engine")
+  expect_identical(.si_registry_problems(reg, inputs = inputs[names(inputs) != "arg"]),
+                   "Predictors missing columns: arg")
+  expect_identical(.si_registry_problems(reg, constraints = rules[names(rules) != "kind"]),
+                   "Constraints missing columns: kind")
+  bad <- reg
+  bad$model_id <- NA_character_
+  expect_identical(.si_registry_problems(bad), "Missing model_id.")
+  inputs$role[[1]] <- NA_character_
+  expect_identical(.si_registry_problems(reg, inputs = inputs),
+                   "Missing operation, argument, role or constraint kind/action.")
+})
+
+test_that("SI checks reject invalid predictor roles, units and fixed values", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "nigh2009", ]
+  inputs <- reg$operation_inputs[[1]]
+  invalid <- c(role = "unsupported", units = "")
+  messages <- c(role = "Invalid predictor role", units = "Missing predictor units")
+  for (field in names(invalid)) {
+    bad <- inputs
+    bad[[field]][[1]] <- invalid[[field]]
+    expect_match(.si_test_contract_problems(reg, inputs = bad), messages[[field]])
+  }
+  bad <- inputs
+  bad$role[bad$arg == "bec_zone"] <- "fixed"
+  expect_match(.si_test_contract_problems(reg, inputs = bad), "undeclared fixed inputs")
+  bad <- inputs
+  bad$value[[which(bad$arg == "bec_zone")[[1]]]] <- "SBS"
+  expect_match(.si_test_contract_problems(reg, inputs = bad),
+               "non-fixed input has a fixed value")
+})
+
+test_that("SI checks reject duplicate and malformed constraint declarations", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "nigh2000_gi", ]
+  rules <- reg$input_constraints[[1]]
+  expect_match(.si_test_contract_problems(
+    reg, constraints = dplyr::bind_rows(rules, rules)
+  ), "Duplicated constraint")
+  invalid <- c(kind = "unsupported", engine_action = "ignore", condition_id = "")
+  messages <- c(
+    kind = "Invalid constraint kind", engine_action = "Invalid constraint engine_action",
+    condition_id = "Missing constraint condition_id"
+  )
+  for (field in names(invalid)) {
+    bad <- rules
+    bad[[field]][[1]] <- invalid[[field]]
+    expect_match(.si_test_contract_problems(reg, constraints = bad), messages[[field]])
+  }
+})
+
+test_that("SI checks reconcile registered engines, operations and native defaults", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "sharma2021", ]
+  bad <- reg
+  bad$engine <- "missing_si_engine"
+  expect_match(.si_test_contract_problems(bad), "engine not found")
+  bad <- reg
+  bad$requires_species <- FALSE
+  expect_match(.si_test_contract_problems(bad), "requires_species conflicts")
+  bad <- reg
+  bad$native_defaults[[1]]$base_age <- 25
+  expect_match(.si_test_contract_problems(bad), "native defaults differ")
+  inputs <- reg$operation_inputs[[1]]
+  inputs$operation <- "infer_si_from_gi"
+  expect_match(.si_test_contract_problems(reg, inputs = inputs),
+               "missing or incompatible operations")
+})
+
+test_that("SI checks link ecological conditions to required inputs and exact keys", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "lafleche2013_potential", ]
+  inputs <- reg$operation_inputs[[1]]
+  rules <- reg$input_constraints[[1]]
+  condition <- rules$condition_id[
+    rules$kind == "conditional_key_requirement"
+  ][[1]]
+  inputs <- inputs[is.na(inputs$condition_id) | inputs$condition_id != condition, ]
+  expect_match(.si_test_contract_problems(reg, inputs = inputs),
+               "incomplete conditional key requirement")
+  expect_match(.si_test_contract_problems(
+    reg, constraints = rules[rules$kind != "discrete_support", ]
+  ), "missing exact ecological key support")
+})
+
+test_that("SI checks enforce climate selectors, required inputs and positive domains", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "huang2026_climate", ]
+  rules <- reg$input_constraints[[1]]
+  bad <- rules
+  bad$selectors[[1]] <- list(variant = "non_climate")
+  expect_match(.si_test_contract_problems(reg, constraints = bad),
+               "condition contradicts fixed selector variant")
+  domain <- rules$kind == "mathematical_domain" & rules$arg == "MAP"
+  bad <- rules
+  bad$values[[which(domain)[[1]]]]$lower <- -1
+  expect_match(.si_test_contract_problems(reg, constraints = bad),
+               "invalid positive-finite mathematical domain")
+  expect_match(.si_test_contract_problems(reg, constraints = rules[!domain, ]),
+               "missing climate domain metadata")
+  inputs <- reg$operation_inputs[[1]]
+  inputs$role[inputs$arg == "MAP"] <- "optional"
+  expect_match(.si_test_contract_problems(reg, inputs = inputs),
+               "incompatible climate requirements")
+})
+
+test_that("SI checks reject mistyped, ambiguous and undocumented scientific definitions", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "payandeh1974", ]
+  bad <- reg
+  bad$scientific_definitions[[1]]$reference_age <- as.character(
+    bad$scientific_definitions[[1]]$reference_age
+  )
+  expect_match(.si_test_contract_problems(bad), "invalid scientific identifiers/reference-age type")
+  bad <- reg
+  bad$scientific_definitions[[1]] <- dplyr::bind_rows(
+    bad$scientific_definitions[[1]], bad$scientific_definitions[[1]][1, ]
+  )
+  expect_match(.si_test_contract_problems(bad), "ambiguous scientific definitions")
+  bad <- reg
+  bad$scientific_definitions[[1]]$species[[1]] <- NA_character_
+  expect_match(.si_test_contract_problems(bad), "ambiguous species definitions")
+  bad <- reg
+  bad$scientific_definitions[[1]]$age_definition[[1]] <- ""
+  expect_match(.si_test_contract_problems(bad), "missing scientific evidence/definitions")
+  bad <- reg
+  bad$metadata_evidence[[1]] <- bad$metadata_evidence[[1]][0, ]
+  expect_match(.si_test_contract_problems(bad), "missing scientific evidence\\.")
+})
+
+test_that("SI checks reject scientific reference ages that conflict with engine defaults", {
+  reg <- si_model_registry()
+  reg <- reg[reg$model_id == "pregent2010", ]
+  reg$scientific_definitions[[1]]$reference_age <- 50
+  expect_match(.si_test_contract_problems(reg),
+               "native reference age conflicts with scientific definitions")
 })
 
 test_that("completing scientific metadata cannot invent a new model's scale", {

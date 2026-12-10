@@ -298,6 +298,23 @@ test_that("SI model information exposes complete evidence and argument views", {
   expect_true(nrow(get_si_model_info("payandeh1974")$unresolved_evidence) > 0L)
 })
 
+test_that("missing stand applicability is disclosed rather than assumed compatible", {
+  registry <- si_model_registry_species()
+  registry <- registry[registry$model_id == "sharma2021", ]
+  registry$applicability[[1]] <- registry$applicability[[1]][0, ]
+  local_mocked_bindings(si_model_registry_species = function() registry)
+
+  info <- get_si_model_info("sharma2021")
+  expect_contains(info$limitations, "Stand applicability has not been encoded.")
+  found <- find_si_models(
+    species = "PICE.MAR", operation = "infer_si_from_height",
+    available = c("age", "height"), stand_origin = "natural"
+  )
+  expect_identical(found$scientific_compatibility, "unknown")
+  expect_identical(found$discovery_status, "needs_review")
+  expect_match(found$missing_information[[1]], "stand_origin")
+})
+
 test_that("SI discovery validates queries and preserves empty output types", {
   expect_error(get_si_model_info("absent"), "Unknown site-index model")
   expect_error(get_si_model_info(c("pregent2010", "pregent2016")), "single character")
