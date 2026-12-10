@@ -1,5 +1,7 @@
 # Get information about a DBH–height model
 
+**\[experimental\]**
+
 Returns the registry metadata for one `hd_*()` model variant together
 with its predictor table (argument, level, units, whether required, and
 the source's definition of the predictor).

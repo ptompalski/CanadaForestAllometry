@@ -1,5 +1,7 @@
 # Predict tree height: choose best available DBH–height model or run all candidates
 
+**\[experimental\]**
+
 `hd()` is a convenience wrapper that predicts total tree height (m) from
 DBH by selecting, per tree, one (or more) of the DBH–height (`hd_*()`)
 models listed in

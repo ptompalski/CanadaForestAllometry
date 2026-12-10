@@ -51,15 +51,17 @@ A tibble with columns:
 
 **Age definition note:** `age` is plantation age (years since planting),
 not breast-height age.
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+groups this under `input_age_basis = "total_age"`, without adding or
+subtracting nursery years.
 
 **Height definition note:** the model uses dominant height (m) based on
 the mean height of the 100 tallest trees per hectare.
 
 **Base-age note:** site index is dominant height at plantation age 25
-years by default, matching the source study. The underlying difference
-equation is base-age invariant, so other positive `base_age` values can
-also be used. The package article plots this model with `base_age = 50`
-for visual comparison with other curves.
+years by default. Other positive `base_age` values can also be used. The
+package article plots this model with `base_age = 50` for visual
+comparison with other curves.
 
 **Domain note:** the source tables and curves are presented for
 plantation ages up to 70 years. This implementation warns when

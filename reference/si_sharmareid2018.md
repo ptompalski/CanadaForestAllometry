@@ -1,8 +1,8 @@
 # Sharma and Reid (2018) site index model for natural jack pine and black spruce
 
-Implementation of the fixed-effects McDill-Amateis dynamic stand-height
-model published by Sharma and Reid (2018) for natural-origin jack pine
-(`PINU.BAN`) and black spruce (`PICE.MAR`) stands in northern Ontario.
+Implementation of the McDill-Amateis stand-height model published by
+Sharma and Reid (2018) for natural-origin jack pine (`PINU.BAN`) and
+black spruce (`PICE.MAR`) stands in northern Ontario.
 
 ## Usage
 
@@ -18,13 +18,14 @@ si_sharmareid2018(age, height = NULL, si = NULL, species, base_age = 50)
 
 - height:
 
-  Optional numeric vector. Stand height (m). If provided, `si` is
-  predicted.
+  Optional numeric vector. Stand height above breast height (m), not
+  total height. If provided, `si` is predicted.
 
 - si:
 
-  Optional numeric vector. Site index (m) at `base_age` years
-  breast-height age. If provided, `height` is predicted.
+  Optional numeric vector. Site index (m above breast height) at
+  `base_age` years breast-height age. If provided, `height` is
+  predicted.
 
 - species:
 
@@ -42,11 +43,13 @@ A tibble with columns:
 
 - height:
 
-  Predicted stand height (m), returned when input `si` is provided.
+  Predicted stand height above breast height (m), returned when input
+  `si` is provided.
 
 - si:
 
-  Predicted site index (m), returned when input `height` is provided.
+  Predicted site index above breast height (m), returned when input
+  `height` is provided.
 
 ## Details
 
@@ -57,12 +60,12 @@ A tibble with columns:
 **Age definition note:** `age` is breast-height age (years).
 
 **Height definition note:** the source model uses stand height (top
-height) in metres measured from breast height.
+height) in metres above breast height (1.3 m), not total height. Site
+index is also measured above breast height.
 
 **Base-age note:** the source paper recommends breast-height age 50
-years as the operational base age for both species in Ontario. The
-underlying dynamic equation is base-age invariant, so any positive
-`base_age` can be supplied.
+years as the reference age for both species in Ontario. Other positive
+`base_age` values can also be supplied.
 
 Provide exactly one of `height` or `si`:
 
@@ -70,10 +73,18 @@ Provide exactly one of `height` or `si`:
 
 - If `si` is provided, the function predicts `height`.
 
-This implementation uses Equation 1 from Sharma and Reid (2018), i.e.
-the fixed-effects form without random effects or autocorrelation. The
-paper recommends this form when stand-level repeated measurements are
-unavailable.
+This implementation uses Equation 1, which does not require repeated
+measurements to adjust predictions for an individual stand.
+
+Both height and site index are measured above 1.3 m, not from the
+ground. The function does not add or subtract 1.3 m. Do not substitute
+site-index values from models that use total height.
+
+When using
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md),
+specify `height_datum = "above_breast_height"` for both prediction
+directions. The wrapper does not convert total height or SI to height
+above breast height.
 
 ## References
 

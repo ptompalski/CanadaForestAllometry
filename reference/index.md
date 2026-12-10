@@ -46,10 +46,10 @@ Functions for volume estimation.
 - [`vol_zakrzewski2013()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol_zakrzewski2013.md)
   : Estimate tree volume using Zakrzewski (2013) taper model (Ontario)
 - [`vol()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol.md)
-  : Calculate tree volume: choose best available model or run all
-  candidate models
+  **\[experimental\]** : Calculate tree volume: choose best available
+  model or run all candidate models
 - [`volume_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/volume_model_registry.md)
-  : Volume model registry
+  **\[experimental\]** : Volume model registry
 - [`get_volume_params()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_volume_params.md)
   : Get volume-model parameters from the CanadaForestAllometry registry
 
@@ -57,6 +57,9 @@ Functions for volume estimation.
 
 Functions for site index modeling.
 
+- [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+  **\[experimental\]** : Estimate site index or height with automatic
+  model selection
 - [`si_alemdag1991()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_alemdag1991.md)
   : Alemdag (1991) national site-index and height-growth model for white
   spruce
@@ -75,11 +78,11 @@ Functions for site index modeling.
 - [`si_carmean1996()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_carmean1996.md)
   : Carmean (1996) site index models for northwest Ontario
 - [`si_carmean2001()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_carmean2001.md)
-  : Carmean, Niznowski and Hazenberg (2001) polymorphic site index model
-  for northern Ontario
+  : Carmean, Niznowski and Hazenberg (2001) site index model for
+  northern Ontario
 - [`si_carmean2006()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_carmean2006.md)
-  : Carmean, Hazenberg and Deschamps (2006) polymorphic site index
-  models for northwest Ontario
+  : Carmean, Hazenberg and Deschamps (2006) site index models for
+  northwest Ontario
 - [`si_carmeanhahn1981()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_carmeanhahn1981.md)
   : Carmean and Hahn (1981) site index model
 - [`si_chenklinka2000()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_chenklinka2000.md)
@@ -92,8 +95,8 @@ Functions for site index modeling.
   : Cieszewski and Bella (1991) site-index model for major Alberta tree
   species
 - [`si_goelz1992()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_goelz1992.md)
-  : Goelz and Burk (1992) base-age invariant site index model for jack
-  pine in north central Ontario
+  : Goelz and Burk (1992) site index model for jack pine in north
+  central Ontario
 - [`si_goudie1984()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_goudie1984.md)
   : Goudie (1984) lodgepole pine and white spruce height-age (site
   index) model
@@ -102,18 +105,21 @@ Functions for site index modeling.
 - [`si_huang2009()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_huang2009.md)
   : Huang, Meng and Yang (2009) GYPSY site index models for Alberta
   species
+- [`si_huang2026()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_huang2026.md)
+  : Huang et al. (2026) height-age models for Alberta with or without
+  climate
 - [`si_hugarcia2009()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_hugarcia2009.md)
   : Hu and García (2009) height-growth and site-index model for interior
   spruce
 - [`si_kerbowling1991()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_kerbowling1991.md)
   : Ker and Bowling (1991) site index model
 - [`si_lafleche2013()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_lafleche2013.md)
-  : Lafleche et al. (2013) ecological-site IQS curves for southern
+  : Lafleche et al. (2013) ecological-site height curves for southern
   Quebec
 - [`si_lundgrendolid1970()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_lundgrendolid1970.md)
   : Lundgren and Dolid (1970) site index model
 - [`si_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_model_registry.md)
-  : Site-index model registry
+  **\[experimental\]** : Site-index model registry
 - [`si_nigh1997()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_nigh1997.md)
   : Nigh (1997) Sitka spruce height-age (site index) model for coastal
   British Columbia
@@ -186,14 +192,20 @@ Functions for site index modeling.
   : Nigh and Courtin (1998) years-to-breast-height model for red alder
 - [`ytbh_thrower1994()`](https://ptompalski.github.io/CanadaForestAllometry/reference/ytbh_thrower1994.md)
   : Thrower et al. (1994) years-to-breast-height models
+- [`get_si_model_info()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_si_model_info.md)
+  **\[experimental\]** : Look up a site-index model and its required
+  inputs
+- [`find_si_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_si_models.md)
+  **\[experimental\]** : Find site-index models and check their input
+  requirements
 
 ## DBH-height models
 
 Functions predicting tree height from DBH, and model discovery helpers.
 
 - [`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md)
-  : Predict tree height: choose best available DBH–height model or run
-  all candidates
+  **\[experimental\]** : Predict tree height: choose best available
+  DBH–height model or run all candidates
 - [`hd_auger2016()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_auger2016.md)
   : Auger (2016) DBH–height model for 27 Québec tree species
 - [`hd_auger2025()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_auger2025.md)
@@ -219,7 +231,7 @@ Functions predicting tree height from DBH, and model discovery helpers.
   : Huang and Yang (2016) expanded DBH–height models for Alberta tree
   species
 - [`hd_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_model_registry.md)
-  : DBH–height model registry
+  **\[experimental\]** : DBH–height model registry
 - [`hd_rijal2012()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_rijal2012.md)
   : Rijal, Weiskittel and Kershaw (2012) DBH–height models for the
   Acadian Region
@@ -242,9 +254,9 @@ Functions predicting tree height from DBH, and model discovery helpers.
   : Zhang, Peng, Huang and Zhou (2002) ecoregion-based jack pine
   DBH–height models for Ontario
 - [`get_hd_model_info()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_hd_model_info.md)
-  : Get information about a DBH–height model
+  **\[experimental\]** : Get information about a DBH–height model
 - [`find_hd_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_hd_models.md)
-  : Find DBH–height models usable with your data
+  **\[experimental\]** : Find DBH–height models usable with your data
 
 ## Volume conversions
 

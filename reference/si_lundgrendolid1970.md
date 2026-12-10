@@ -19,7 +19,8 @@ si_lundgrendolid1970(
 
 - age:
 
-  Numeric vector. Breast-height age (years).
+  Numeric vector. Breast-height age for `ABIE.BAL` and `PICE.GLA`; total
+  age for all other supported species (years).
 
 - height:
 
@@ -28,8 +29,9 @@ si_lundgrendolid1970(
 
 - si:
 
-  Optional numeric vector. Site index (m, base age 50 years at breast
-  height). If provided, `height` is predicted.
+  Optional numeric vector. Site index (m total height at age 50 on the
+  age type listed for that species above). If provided, `height` is
+  predicted.
 
 - species:
 
@@ -68,6 +70,19 @@ Provide exactly one of `height` or `si`:
 
 Inputs/outputs are metric; the original equations are in imperial units,
 so the function converts internally.
+
+Balsam fir (`ABIE.BAL`) and white spruce (`PICE.GLA`) use breast-height
+age; all other supported species use total age. The reference age is 50
+years, measured using the same age type as the input. No age conversion
+is performed.
+
+Neither fitted form is recommended for white spruce (Tables 2-3,
+footnote 3). The exponential-monomolecular balsam-fir form is
+recommended only at ages of at least 20 years BHA (Table 2). The direct
+engine retains its equations;
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+excludes these cases automatically and warns when explicitly requested
+with a model ID.
 
 ## References
 

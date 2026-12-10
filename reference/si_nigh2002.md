@@ -50,7 +50,7 @@ A tibble with a single column:
 `POPU.TRE`.
 
 **Age definition note:** `age` is breast-height age (BHA, years). The
-model is conditioned to return `height = si` exactly at BHA 50.
+model returns `height = si` exactly at breast-height age 50.
 
 **Base-age note:** site index is site height at breast-height age 50.
 
@@ -59,13 +59,12 @@ model is conditioned to return `height = si` exactly at BHA 50.
 \ln(SI - 1.3)}} {1 + e^{a_0 + a_1 \ln(BHA - 0.5) + a_2 \ln(SI -
 1.3)}}\$\$ where \\a_0, a_1, a_2\\ are either the general **base-model**
 coefficients (used anywhere in BC, or when the biogeoclimatic zone is
-unknown) or the **extended-model** per-zone coefficients calibrated to
-six BEC zones. Supply `bec_zone` to use the extended model; leave it
-`NULL` (the default) for the base model.
+unknown) or the **extended-model** coefficients for six biogeoclimatic
+zones. Supply `bec_zone` to use the extended model; leave it `NULL` (the
+default) for the base model.
 
-Because \\SI\\ appears both as a multiplier and inside a logarithm, eq.
-1 has no closed-form inverse in \\SI\\; when predicting site index the
-equation is solved numerically.
+To estimate site index, the function finds the \\SI\\ value that
+reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 

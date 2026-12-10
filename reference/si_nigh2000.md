@@ -1,7 +1,7 @@
 # Nigh (2000) site index model for interior western redcedar (BC)
 
-Implementation of the Nigh (2000) polymorphic site-index equation for
-interior western redcedar (`THUJ.PLI`).
+Implementation of the Nigh (2000) site-index equation for interior
+western redcedar (`THUJ.PLI`).
 
 ## Usage
 
@@ -56,9 +56,9 @@ Provide exactly one of `height` or `si`:
 
 Inputs/outputs are metric (m), matching the source model.
 
-Predicting `height` from `si` is direct. Predicting `si` from `height`
-is implicit and solved numerically with
-[`stats::uniroot()`](https://rdrr.io/r/stats/uniroot.html).
+Height is calculated directly from the equation. To estimate site index,
+the function finds the value that reproduces the supplied height at the
+given age.
 
 ## References
 

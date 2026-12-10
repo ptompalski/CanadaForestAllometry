@@ -44,7 +44,7 @@ A tibble with a single column:
 `TSUG.HET`.
 
 **Age definition note:** `age` is breast-height age (BHA, years). The
-model is conditioned to return `height = si` exactly at BHA 50.
+model returns `height = si` exactly at breast-height age 50.
 
 **Base-age note:** site index is site height at breast-height age 50.
 
@@ -54,9 +54,8 @@ e^{b_0 + b_1 \ln(A - 0.5) + b_2 \ln(SI - 1.3)}}\$\$ with \\b_0 =
 8.998\\, \\b_1 = -1.434\\, \\b_2 = -1.051\\, where `A` is breast-height
 age (years).
 
-Because \\SI\\ appears both as a multiplier and inside a logarithm, the
-equation has no closed-form inverse in \\SI\\; when predicting site
-index the equation is solved numerically.
+To estimate site index, the function finds the \\SI\\ value that
+reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 

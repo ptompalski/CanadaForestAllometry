@@ -34,10 +34,9 @@ A tibble with one column:
 
 The model form (eq. 4) is age-specific: \$\$SI = 1.3 + e^{b_1(A)} \times
 GI^{b_2(A)}\$\$ where `A` is breast-height age and `GI` is the growth
-intercept (cm/year). Following the source, parameter \\b_1\\ was fitted
-on the log scale and enters the model as \\e^{b_1}\\ (Ratkowsky
-transformation); the tabulated \\b_1\\ values (stored as `b1_log`) are
-therefore exponentiated internally.
+intercept (cm/year). The function applies \\e^{b_1}\\ to the published
+\\b_1\\ values internally; supply growth intercept in cm/year, not its
+logarithm.
 
 Coefficients are tabulated (Table 3) for breast-height ages 5, 10, 20,
 30, 40, and 50; `age` must be one of these values.

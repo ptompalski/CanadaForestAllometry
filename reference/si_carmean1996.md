@@ -54,11 +54,10 @@ A tibble with columns:
 **Base-age note:** site index is defined as total height (m) at 50 years
 breast-height age.
 
-**Forward/inverse consistency note:** for `PICE.MAR`, `ABIE.BAL`, and
+**Height and site-index calculations:** for `PICE.MAR`, `ABIE.BAL`, and
 `BETU.PAP`, the published site-index prediction equations used for
-`height -> si` are separate fitted equations from Appendix IV rather
-than exact algebraic inverses of the forward height-curve equations. As
-a result, predictions from `height -> si` may differ slightly from the
+`height -> si` were fitted separately from the height equations. As a
+result, predictions from `height -> si` may differ slightly from the
 input height even when `age = 50`.
 
 Provide exactly one of `height` or `si`:
@@ -68,8 +67,7 @@ Provide exactly one of `height` or `si`:
 - If `si` is provided, the function predicts `height`.
 
 Inputs and outputs are metric (m). Some source equations were published
-in mixed unit form and are converted internally using the
-species-specific metadata stored in the internal parameter table.
+in different units; the function converts them internally.
 
 ## References
 

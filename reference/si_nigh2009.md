@@ -28,8 +28,8 @@ si_nigh2009(age, height = NULL, si = NULL, variant = 1, bec_zone = NULL)
 
 - variant:
 
-  Model variant: `1` (base, default), `2` (operational), or `3` (zonal).
-  See Details.
+  Model version: `1` (basic, default), `2` (general), or `3`
+  (zone-specific). See Details.
 
 - bec_zone:
 
@@ -54,7 +54,7 @@ A tibble with a single column:
 **Model scope (species coverage):** paper birch, NFI code `BETU.PAP`.
 
 **Age definition note:** `age` is breast-height age (BHA, years). The
-model is conditioned to return `height = si` exactly at BHA 50.
+model returns `height = si` exactly at breast-height age 50.
 
 **Base-age note:** site index is site height at breast-height age 50.
 
@@ -65,22 +65,20 @@ form (eq. 1) \$\$HT = 1.3 + (SI - 1.3) \times \frac{1 + e^{a_0 + a_1
 
 - `variant = 1`:
 
-  Base log-logistic fit (Table 2). Default.
+  The basic version, used by default.
 
 - `variant = 2`:
 
-  Operational form of the mixed model. Recommended by the authors when
-  the biogeoclimatic zone is unknown or is not ICH/IDF/SBS.
+  A general version recommended when the biogeoclimatic zone is unknown
+  or is not ICH, IDF or SBS.
 
 - `variant = 3`:
 
-  Zonal indicator-variable model. Only \\a_1\\ carries a significant
-  zone effect (SBS vs. ICH/IDF). Supply `bec_zone` (one of `"ICH"`,
-  `"IDF"`, `"SBS"`); recommended for those zones.
+  A zone-specific version. Supply `bec_zone` as `"ICH"`, `"IDF"` or
+  `"SBS"`; recommended for those zones.
 
-Because \\SI\\ appears both as a multiplier and inside a logarithm, eq.
-1 has no closed-form inverse in \\SI\\; when predicting site index the
-equation is solved numerically.
+To estimate site index, the function finds the \\SI\\ value that
+reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 

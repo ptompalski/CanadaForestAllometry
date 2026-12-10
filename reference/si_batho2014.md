@@ -55,13 +55,12 @@ growth.
 **Base-age note:** site index is the predicted top height at 50 years
 breast-height age.
 
-The final published model (the "Power combined" fit) is the polymorphic
-Bertalanffy–Richards form \$\$H = a_q\left\\1 - \left\[1 -
-(H_0/a_q)^c\right\] \exp\[-q(t - t_0)\]\right\\^{1/c},\$\$ with a
-site-dependent asymptote \\a_q = 12313\\q^{1.645}\\ and global shape
-constant \\c = 0.8297\\ (Batho and García 2014, Eqs. 3–4). The site
-parameter \\q\\ has no closed form and is solved numerically from an
-observed (age, height) pair (Eq. 6).
+The function uses the published Bertalanffy–Richards equation: \$\$H =
+a_q\left\\1 - \left\[1 - (H_0/a_q)^c\right\] \exp\[-q(t -
+t_0)\]\right\\^{1/c},\$\$ where \\a_q = 12313\\q^{1.645}\\ is the height
+approached at very old ages and \\c = 0.8297\\ controls the curve's
+shape. The function calculates \\q\\ from the supplied age and height,
+or from site index and its reference age.
 
 Provide exactly one of `height` or `si`:
 

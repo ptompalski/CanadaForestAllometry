@@ -1,5 +1,7 @@
 # Find DBH–height models usable with your data
 
+**\[experimental\]**
+
 Filters
 [`hd_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_model_registry.md)
 by jurisdiction and species, and reports which required predictors each

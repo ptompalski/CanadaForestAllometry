@@ -1,9 +1,9 @@
 # Chen and Klinka (2000) height-growth / site-index model for ESSF species
 
-Unified, vectorized implementation of the conditioned Chapman-Richards
-height-growth models of Chen and Klinka (2000) for high-elevation
-subalpine fir, Engelmann spruce, and lodgepole pine in the Engelmann
-Spruce-Subalpine Fir (ESSF) zone of British Columbia.
+Implementation of the Chapman-Richards height-growth models of Chen and
+Klinka (2000) for high-elevation subalpine fir, Engelmann spruce, and
+lodgepole pine in the Engelmann Spruce-Subalpine Fir (ESSF) zone of
+British Columbia.
 
 ## Usage
 
@@ -62,8 +62,8 @@ coefficients \\b_1, b_2, b_3\\) is \$\$H = 1.3 + b_1 \left\[(S -
 
 Provide exactly one of `height` or `si`:
 
-- If `height` is provided, the function predicts `si` (solved
-  numerically; the model has no closed-form inverse).
+- If `height` is provided, the function finds the site-index value that
+  reproduces that height at the given age.
 
 - If `si` is provided, the function predicts `height`.
 

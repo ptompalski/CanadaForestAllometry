@@ -1,5 +1,7 @@
 # Volume model registry
 
+**\[experimental\]**
+
 Returns a registry (metadata table) describing tree volume models
 available in CanadaForestAllometry. The registry is used by wrapper
 functions to (1) discover models, (2) select the best applicable model

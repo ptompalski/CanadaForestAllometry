@@ -1,10 +1,9 @@
 # Cieszewski, Bella and Yeung (1993) variable-age site-index model for Saskatchewan
 
-Unified, vectorized implementation of the preliminary variable-age
-height-growth / site-index model of Cieszewski, Bella and Yeung (1993)
-for eleven timber species in Saskatchewan. The model is a simplified
-form (their eq. 2) of the Cieszewski and Bella (1989) polymorphic
-variable-age height-growth model.
+Implementation of the preliminary height-growth / site-index model of
+Cieszewski, Bella and Yeung (1993) for eleven timber species in
+Saskatchewan. The model is a simplified form (their eq. 2) of the
+Cieszewski and Bella (1989) height-growth model.
 
 ## Usage
 
@@ -65,9 +64,9 @@ r}{2 + \dfrac{4 b / t^{a}}{h_x - d + r}}, \quad r = \sqrt{(h_x - d)^2 +
 = SI - 1.3\\ is the reference height above breast height at the
 reference age \\t_r = 50\\, \\t\\ is the prediction (breast-height) age,
 and \\a, b\\ are species-specific fitted coefficients. Because the
-reference age equals the base age (50), both directions are closed form:
-at \\t = 50\\ the curve returns \\H = SI\\ exactly, and site index is
-recovered analytically from an observed (age, height) pair.
+reference age is 50, the curve returns \\H = SI\\ exactly at \\t = 50\\.
+Both height and site index can be calculated directly from the
+equations.
 
 Provide exactly one of `height` or `si`:
 

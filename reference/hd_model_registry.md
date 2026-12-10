@@ -1,5 +1,7 @@
 # DBH–height model registry
 
+**\[experimental\]**
+
 Returns a registry (metadata table) of the DBH–height (`hd_*()`) models
 available in CanadaForestAllometry, one row per model variant. Use it
 with
@@ -10,6 +12,9 @@ to discover which model suits your data, then call the corresponding
 `hd_*()` function directly, or let
 [`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md)
 select a model automatically (using `rank`).
+
+All models predict total tree height (m) from DBH (cm) at the population
+level (random effects set to zero for mixed-effects sources).
 
 ## Usage
 
@@ -95,11 +100,6 @@ A tibble with one row per model variant and columns:
 - `description`:
 
   One-line description.
-
-## Details
-
-All models predict total tree height (m) from DBH (cm) at the population
-level (random effects set to zero for mixed-effects sources).
 
 ## See also
 

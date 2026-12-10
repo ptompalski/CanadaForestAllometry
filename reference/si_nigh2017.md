@@ -1,9 +1,7 @@
 # Nigh (2017) lodgepole pine height-age (site index) model for British Columbia
 
-Unified, vectorized implementation of the grounded-Generalized Algebraic
-Difference Approach (g-GADA) height-age (site index) model in Nigh
-(2017) for lodgepole pine (*Pinus contorta* var. *latifolia*) in British
-Columbia.
+Implementation of the height-age model in Nigh (2017) for lodgepole pine
+(*Pinus contorta* var. *latifolia*) in British Columbia.
 
 ## Usage
 
@@ -49,26 +47,23 @@ A tibble with a single column:
 
 **Base-age note:** site index is site height at breast-height age 50.
 
-**Model form:** the fitted g-GADA model (eq. 4) is \$\$HT = 1.3 +
-\beta_0 \left(1 - e^{(\beta\_{10} + \beta\_{11}\beta_0) (BHA -
-0.5)}\right)^{\beta\_{20} + \beta\_{21}\beta_0}\$\$ where \\\beta_0\\ is
-a tree-specific parameter that localizes the curve and \\\beta\_{10},
-\beta\_{11}, \beta\_{20}, \beta\_{21}\\ are the fitted global parameters
-(Table 2).
+**Model equation:** height is calculated as \$\$HT = 1.3 + \beta_0
+\left(1 - e^{(\beta\_{10} + \beta\_{11}\beta_0) (BHA -
+0.5)}\right)^{\beta\_{20} + \beta\_{21}\beta_0}\$\$ where \\\beta_0\\
+varies between trees and \\\beta\_{10}, \beta\_{11}, \beta\_{20},
+\beta\_{21}\\ are the same for all trees.
 
-The g-GADA localizes on the asymptote-like parameter \\\beta_0\\, not
-directly on site index. This implementation follows the paper's
-recommended base-age-50 workflow:
+The function first calculates \\\beta_0\\, then uses it to predict
+height or site index:
 
-- When `si` is supplied, \\\beta_0\\ is obtained from the paper's cubic
-  SI-to-\\\beta_0\\ conversion (Discussion, p. 18), then height is
-  evaluated with eq. 4. The cubic is valid for site index 5–30 m and has
-  a stated maximum \\\beta_0\\ error of 16 cm, so `height` equals `si`
-  at BHA 50 only to within that tolerance (not exactly).
+- When `si` is supplied, the function uses the published approximation
+  to calculate \\\beta_0\\. It is intended for site indices of 5–30 m.
+  Because this step is approximate, height at breast-height age 50 may
+  not exactly equal the supplied site index.
 
-- When `height` is supplied, \\\beta_0\\ is calibrated numerically to
-  the (BHA, height) pair, then site index is the height predicted at BHA
-  50.
+- When `height` is supplied, the function finds the \\\beta_0\\ value
+  that reproduces that height at the given age, then predicts height at
+  breast-height age 50 to obtain site index.
 
 Provide exactly one of `height` or `si`:
 

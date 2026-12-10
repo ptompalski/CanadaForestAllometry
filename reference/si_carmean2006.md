@@ -1,9 +1,9 @@
-# Carmean, Hazenberg and Deschamps (2006) polymorphic site index models for northwest Ontario
+# Carmean, Hazenberg and Deschamps (2006) site index models for northwest Ontario
 
-Unified, vectorized implementation of the Newnham (1988) constrained
-polymorphic height-age (site index) model published in Carmean,
-Hazenberg and Deschamps (2006) for black spruce (*Picea mariana*) and
-trembling aspen (*Populus tremuloides*) in northwest Ontario.
+Implementation of the Newnham (1988) height-age model published in
+Carmean, Hazenberg and Deschamps (2006) for black spruce (*Picea
+mariana*) and trembling aspen (*Populus tremuloides*) in northwest
+Ontario.
 
 ## Usage
 
@@ -50,8 +50,8 @@ A tibble with a single column:
 trembling aspen (`POPU.TRE`).
 
 **Age definition note:** `age` is breast-height age (years). Curves
-start at breast height (0 years at BH) and the model is constrained so
-that `height = si` exactly at breast-height age 50.
+start at breast height (age 0) and the model returns `height = si`
+exactly at breast-height age 50.
 
 **Base-age note:** site index is height (m) at 50 years breast-height
 age.
@@ -70,9 +70,8 @@ coefficients (in particular \\b_2\\) as provisional.
 The model form is \$\$\hat{H} = 1.3 + b_1 (S - 1.3)^{b_2} \left\[1 -
 k^{Age/50}\right\]^{b_3 (S - 1.3)^{b_4}}\$\$ with \$\$k = 1 -
 \left\[\frac{S - 1.3}{b_1 (S - 1.3)^{b_2}}\right\]^ {1 / (b_3 (S -
-1.3)^{b_4})}.\$\$ Because \\S\\ appears in several nonlinear positions
-the model has no closed-form inverse in \\S\\; when predicting site
-index the equation is solved numerically.
+1.3)^{b_4})}.\$\$ To estimate site index, the function finds the \\S\\
+value that reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 

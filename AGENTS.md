@@ -18,7 +18,7 @@ exposed through a consistent, vectorized API.
 
 - **Version**: see
   [DESCRIPTION](https://ptompalski.github.io/CanadaForestAllometry/DESCRIPTION)
-  (currently 0.8.7)
+  (currently 0.8.8)
 - **License**: LGPL (\>= 3); Copyright His Majesty the King in Right of
   Canada (NRCan)
 - **R**: \>= 4.1.0

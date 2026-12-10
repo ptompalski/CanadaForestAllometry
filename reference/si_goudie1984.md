@@ -50,7 +50,7 @@ A tibble with a single column:
 white spruce, NFI code `PICE.GLA`.
 
 **Age definition note:** `age` is breast-height age (BHA, years). The
-curve is conditioned so that `height = si` at BHA 50.
+curve returns `height = si` at breast-height age 50.
 
 **Base-age note:** site index is site height at breast-height age 50.
 
@@ -72,10 +72,9 @@ modifications, not the equations as originally printed in Goudie (1984):
 
 The height-age curve is \$\$HT = 1.3 + (SI - 1.3) \times \frac{1 +
 e^{b_1 + b_2 \ln(49.5) - b_3 \ln(SI - 1.3)}} {1 + e^{b_1 + b_2 \ln(BHA -
-0.5) - b_3 \ln(SI - 1.3)}}\$\$ with per-species coefficients \\b_1, b_2,
-b_3\\. Because \\SI\\ appears both as a multiplier and inside a
-logarithm, the curve has no closed-form inverse in \\SI\\; when
-predicting site index the equation is solved numerically.
+0.5) - b_3 \ln(SI - 1.3)}}\$\$ with species-specific coefficients \\b_1,
+b_2, b_3\\. To estimate site index, the function finds the \\SI\\ value
+that reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 

@@ -24,8 +24,8 @@ si_nigh2004(age, height = NULL, si = NULL, species, bec_zone = NULL)
 
 - si:
 
-  Optional numeric vector. Site index (m). If provided, `height` is
-  predicted.
+  Optional numeric vector. Site index (m total height at 50 years
+  breast-height age). If provided, `height` is predicted.
 
 - species:
 
@@ -58,16 +58,18 @@ and interior spruce, modelled as white spruce (NFI code `PICE.GLA`),
 following the source publication.
 
 **Age definition note:** `age` is *total* age (years), not breast-height
-age. The model is conditioned to predict a height of zero at total age
-zero.
+age. The model predicts a height of zero at total age zero.
+
+**SI definition note:** SI is total site height at 50 years
+breast-height age, although the supplied `age` is total age. This model
+is for young trees; it should not be used to predict height at mature
+ages or assumed to return `height = si` at input age 50.
 
 **Model form:** the base model (eq. 3) is \$\$H = a_1 \times SI \times
 A^{a_2 + a_3 SI} \times a_4^{A}\$\$ where \\H\\ is height (m), \\SI\\ is
 site index (m), \\A\\ is total age (years), and \\a_1, a_2, a_3, a_4\\
-are fitted parameters. The parameters were fitted province-wide (Table
-2) and then allowed to vary by biogeoclimatic zone via additive
-indicator terms (eqs. 4-6, Table 3). This implementation stores the
-resolved per-zone \\a_1, a_2, a_3, a_4\\ plus a province-wide set.
+are fitted parameters. The parameters are available for the whole
+province or for individual biogeoclimatic zones.
 
 **Zone selection:** supply `bec_zone` to use a zone-specific parameter
 set (one of `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`,
@@ -75,9 +77,8 @@ set (one of `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`,
 average parameters are used, as recommended by the author when the zone
 is unknown or was not sampled.
 
-Because \\SI\\ appears both as a multiplier and inside the exponent of
-\\A\\, eq. 3 has no closed-form inverse in \\SI\\; when predicting site
-index the equation is solved numerically.
+To estimate site index, the function finds the \\SI\\ value that
+reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 

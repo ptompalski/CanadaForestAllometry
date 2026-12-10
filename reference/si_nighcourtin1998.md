@@ -1,8 +1,7 @@
 # Nigh and Courtin (1998) site index model for red alder (BC coast)
 
-Implementation of the Nigh and Courtin (1998) anamorphic
-height-age/site-index equations for red alder (`ALNU.RUB`) in coastal
-British Columbia.
+Implementation of the Nigh and Courtin (1998) height-age/site-index
+equations for red alder (`ALNU.RUB`) in coastal British Columbia.
 
 ## Usage
 
@@ -43,8 +42,8 @@ A tibble with columns:
 
 - si:
 
-  Predicted site index SI25 (m), returned when input `height` is
-  provided.
+  Predicted site index SI25, or SI50 when `si50 = TRUE` (m total
+  height), returned when input `height` is provided.
 
 ## Details
 
@@ -61,7 +60,11 @@ Provide exactly one of `height` or `si`:
 
 - If `si` is provided, the function predicts `height`.
 
-Both directions are explicit closed forms from the source publication.
+Height and site index are calculated directly from the published
+equations. Equation 7 (p. 66) publishes the SI25-to-SI50 conversion used
+here. Both indices are total height at their respective breast-height
+reference ages. The conversion is approximate, so predicted height at
+breast-height age 50 need not equal SI50 exactly.
 
 ## References
 

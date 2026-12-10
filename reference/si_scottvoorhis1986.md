@@ -1,7 +1,7 @@
 # Scott and Voorhis (1986) site index model
 
 Unified, vectorized implementation of the Scott and Voorhis (1986)
-polymorphic site-index equation for northeastern species.
+site-index equation for northeastern species.
 
 ## Usage
 
@@ -19,7 +19,8 @@ si_scottvoorhis1986(
 
 - age:
 
-  Numeric vector. Breast-height age (years).
+  Numeric vector. Total age (years) when `convert_to_total_age` is
+  `FALSE`; breast-height age when it is `TRUE`.
 
 - height:
 
@@ -28,8 +29,8 @@ si_scottvoorhis1986(
 
 - si:
 
-  Optional numeric vector. Site index (m, base age 50 years at breast
-  height). If provided, `height` is predicted.
+  Optional numeric vector. Site index (m, total height at 50 years total
+  age). If provided, `height` is predicted.
 
 - species:
 
@@ -39,7 +40,7 @@ si_scottvoorhis1986(
 
   Logical scalar. If `TRUE`, converts breast-height age to total age
   internally using the Scott and Voorhis age-to-breast-height relation
-  (source-consistent behavior). If `FALSE` (default), uses `age`
+  (source-consistent behavior). If `FALSE` (default), takes total `age`
   directly in the height equation.
 
 ## Value
@@ -66,13 +67,14 @@ species/populations in eastern regions (notably Atlantic Canada and
 adjacent central Canada where these species occur). Use caution outside
 that domain.
 
-**Age definition note:** `age` is breast-height age (years). The model
-internally computes age-to-breast-height and uses total age in the
-height equation.
+**Age definition note:** `age` is total age by default
+(`convert_to_total_age = FALSE`). With `convert_to_total_age = TRUE`,
+supply breast-height age; the model adds its source-specific estimated
+years to breast height internally. Both modes use SI50 at total age.
 
 **Base-age note:** site index in this model is referenced to base age 50
-years, but the fitted equations were not constrained to pass exactly
-through SI at base age for every species.
+total years, but the fitted equations were not constrained to pass
+exactly through SI at base age for every species.
 
 Provide exactly one of `height` or `si`:
 
@@ -80,14 +82,18 @@ Provide exactly one of `height` or `si`:
 
 - If `si` is provided, the function predicts `height`.
 
-In this model, total age is the sum of breast-height age and
-age-to-breast-height. Age-to-breast-height is itself a function of site
-index, so predicting `si` from `height` is implicit and solved
-numerically with
-[`stats::uniroot()`](https://rdrr.io/r/stats/uniroot.html).
+In the conversion mode, total age is breast-height age plus the
+estimated years needed to reach breast height. The function calculates
+site index by finding the value that reproduces the supplied height.
 
 Inputs/outputs are metric; the original equations are in imperial units,
 so the function converts internally.
+
+When using
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md),
+note that the existing model IDs do not describe the required input age
+type: `scottvoorhis1986_bh_age` takes total age, while
+`scottvoorhis1986_total_age` takes breast-height age.
 
 ## References
 

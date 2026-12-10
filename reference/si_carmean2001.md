@@ -1,9 +1,8 @@
-# Carmean, Niznowski and Hazenberg (2001) polymorphic site index model for northern Ontario
+# Carmean, Niznowski and Hazenberg (2001) site index model for northern Ontario
 
-Unified, vectorized implementation of the Newnham (1988) constrained
-polymorphic height-age (site index) model published in Carmean,
-Niznowski and Hazenberg (2001) for jack pine (*Pinus banksiana*) in
-northern Ontario.
+Implementation of the Newnham (1988) height-age model published in
+Carmean, Niznowski and Hazenberg (2001) for jack pine (*Pinus
+banksiana*) in northern Ontario.
 
 ## Usage
 
@@ -44,8 +43,8 @@ A tibble with a single column:
 **Model scope (species coverage):** jack pine (`PINU.BAN`).
 
 **Age definition note:** `age` is breast-height age (years). Curves
-start at breast height (0 years at BH) and the model is constrained so
-that `height = si` exactly at breast-height age 50.
+start at breast height (age 0) and the model returns `height = si`
+exactly at breast-height age 50.
 
 **Base-age note:** site index is total height (m) of dominant and
 codominant trees at 50 years breast-height age.
@@ -59,9 +58,8 @@ fitting data (Table 1).
 The model form (eq. 1) is \$\$\hat{H} = 1.3 + b_1 (SI - 1.3)^{b_2}
 \left\[1 - k^{Age/50}\right\]^{b_3 (SI - 1.3)^{b_4}}\$\$ with \$\$k =
 1 - \left\[\frac{SI - 1.3}{b_1 (SI - 1.3)^{b_2}}\right\]^ {1 / (b_3
-(SI - 1.3)^{b_4})}.\$\$ Because \\SI\\ appears in several nonlinear
-positions the model has no closed-form inverse in \\SI\\; when
-predicting site index the equation is solved numerically.
+(SI - 1.3)^{b_4})}.\$\$ To estimate site index, the function finds the
+\\SI\\ value that reproduces the supplied height at the given age.
 
 Provide exactly one of `height` or `si`:
 
