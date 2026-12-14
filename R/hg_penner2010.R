@@ -33,11 +33,13 @@
 #' is the maximum annual increment for the species (m/year).
 #'
 #' \strong{Site index:} supply species-specific SI on the scale of the source
-#' model. Check the SI reference age and height definition for each species
-#' before use.
+#' model. The function uses `si` as supplied, without converting reference ages
+#' or height definitions. Check both for each species before use.
 #'
 #' Supply input vectors of matching lengths, or a single value to share across
-#' trees. Rows with `NA` in any input return `NA` increment.
+#' trees. Inputs are validated before prediction: unsupported species and other
+#' invalid values raise an error even in rows with missing inputs. After
+#' validation, rows with `NA` in any input return an `NA` increment.
 #'
 #' @param height Numeric vector. Tree level. Current total height (m).
 #'   Must be finite and `>= 0`; values below 0.05 m use 0.05 m.

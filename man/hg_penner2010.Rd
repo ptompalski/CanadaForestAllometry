@@ -62,11 +62,13 @@ increment is \eqn{\exp(\eta)}, limited to \verb{[0.0001, ht95]}, where \code{ht9
 is the maximum annual increment for the species (m/year).
 
 \strong{Site index:} supply species-specific SI on the scale of the source
-model. Check the SI reference age and height definition for each species
-before use.
+model. The function uses \code{si} as supplied, without converting reference ages
+or height definitions. Check both for each species before use.
 
 Supply input vectors of matching lengths, or a single value to share across
-trees. Rows with \code{NA} in any input return \code{NA} increment.
+trees. Inputs are validated before prediction: unsupported species and other
+invalid values raise an error even in rows with missing inputs. After
+validation, rows with \code{NA} in any input return an \code{NA} increment.
 }
 \examples{
 # Annual height increment for a naturally regenerated black spruce

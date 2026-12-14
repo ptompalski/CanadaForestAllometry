@@ -7,11 +7,13 @@
 si_payandeh1974(age, height = NULL, si = NULL, species)
 }
 \arguments{
-\item{age}{Numeric vector. Breast-height age (years).}
+\item{age}{Numeric vector. Total age (years), not breast-height age.}
 
 \item{height}{Optional numeric vector. Total tree height (m). If provided, \code{si} is predicted.}
 
-\item{si}{Optional numeric vector. Site index (m, base age 50 years at breast height). If provided, \code{height} is predicted.}
+\item{si}{Optional numeric vector. Site index (m), representing total height
+at the species-specific total-age reference of 50, 80 or 100 years listed
+above. If provided, \code{height} is predicted.}
 
 \item{species}{Character vector of species codes (e.g., \code{"ABIE.BAL"}).}
 }
@@ -28,7 +30,8 @@ index equations.
 }
 \details{
 \strong{Index-age note:} this model uses species-specific site-index base
-ages (not a single common base age for all species). In this implementation:
+ages in total years (not a single common base age for all species).
+In this implementation:
 50 years for \code{ABIE.BAL, PICE.GLA, PICE.RUB, PINU.MON};
 80 years for \code{PINU.CON}; and
 100 years for \code{PICE.SIT, PINU.PON, PSEU.MEN, TSUG.HET}.
@@ -41,6 +44,19 @@ Provide exactly one of \code{height} or \code{si}:
 
 Inputs/outputs are metric; the original equations are in imperial units, so
 the function converts internally.
+
+Both input age and the site-index reference use total age, not breast-height
+age. No years-to-breast-height adjustment is applied.
+
+Total age is assumed for balsam fir and white spruce; this could not be
+confirmed from their original publications. For Douglas-fir, the age
+definition was checked against later editions rather than the cited edition.
+
+For western white pine, use the age of the oldest dominant tree. For
+lodgepole pine, site index also reflects stand density and should not be
+used for stands substantially changed by thinning. Height and site index
+use separately fitted equations, so converting one to the other and back
+may not recover the starting value exactly.
 }
 \examples{
 # Predict site index from age + height
