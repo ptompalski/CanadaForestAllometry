@@ -107,6 +107,20 @@ or Taiga Shield shrub-volume fit. The default `variant = "llrc"` applies the
 published log-bias correction. The pooled alternative predictors use
 `variant = "nls"`.
 
+## Boreal trees in northern Manitoba
+
+`agb_bondlamberty2002()` implements the pooled aboveground biomass equations of
+@BondLamberty2002 for trembling aspen, paper birch, black spruce, jack pine,
+tamarack, and willow. Supply stand age as years since wildfire and choose the
+variant that matches the diameter measurement: DBH at 1.37 m or diameter at
+the soil surface (`D0`). The function returns total and component dry biomass
+in kg per tree. The published total is fitted separately from the components.
+
+```{r}
+agb_bondlamberty2002(DBH = c(4, 8), species = "PICE.MAR", stand_age = 32)
+agb_bondlamberty2002(species = "SALI.SPP", stand_age = 10, D0 = 1, variant = "d0")
+```
+
 ## Small black spruce on treed peatlands
 
 `agb_voicu2026()` implements the individual-tree equations of @Voicu2026

@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `agb_bondlamberty2002()` for aboveground biomass of six boreal tree groups in northern Manitoba.
 - Added `agb_voicu2026()` for individual-tree aboveground biomass of small peatland black spruce.
 - Standardized ecozone inputs across biomass and volume models while preserving model-specific fit choices.
 - Fixed `vol_klos2007()` so supported ecozones use the regional coefficients instead of the provincial fallback.
