@@ -3,6 +3,7 @@
 export(Ung2009)
 export(agb_component_proportions)
 export(agb_lambert_ung)
+export(agb_xu2021)
 export(find_hd_models)
 export(find_si_models)
 export(get_hd_model_info)

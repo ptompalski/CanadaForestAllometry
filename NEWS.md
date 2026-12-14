@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.
 - Added `hg_penner2010()` for annual small-tree height increment following FVS-ON coefficients, species mappings and numerical guards.
 - Marked `vol()`, `si()`, `hd()` and their public registry/discovery helpers as experimental with lifecycle documentation badges. Individual model functions and runtime behavior are unchanged.
 - Added `si()` for conventional non-climate site-index/height-age dispatch with explicit input age bases, native SI-definition provenance, reproducible model IDs, conservative applicability checks and candidate diagnostics. No generic age/SI conversion or specialized-family selection is performed.

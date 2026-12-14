@@ -51,4 +51,22 @@ trees |>
 ```
 
 
+## Climate-based total biomass
+
+`agb_xu2021()` implements the two climate-adjusted equations published by
+@Xu2021. Trembling aspen (`POPU.TRE`) needs the site's frost-free period (FFP,
+days); tamarack (`LARI.LAR`) needs mean annual temperature (MAT, °C). Both
+equations use DBH in cm and return total oven-dry biomass in kg per tree, not
+the individual components. The models were calibrated with 1961–1990
+ClimateNA normals.
+
+```{r}
+agb_xu2021(
+  DBH = c(20, 30),
+  species = c("POPU.TRE", "LARI.LAR"),
+  FFP = c(80, NA),
+  MAT = c(NA, 2)
+)
+```
+
 # References

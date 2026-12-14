@@ -92,6 +92,12 @@ usethis::use_data(merchcrit, overwrite = T)
 # data - national agb parameters (Lambert/Ung) ####
 parameters_LambertUng <- read.csv("data-raw/parameters_LambertUng.csv")
 
+# data - climate-based agb parameters (Xu et al. 2021) ####
+parameters_Xu2021 <- readr::read_csv(
+  "data-raw/Xu2021_parameters.csv",
+  show_col_types = FALSE
+)
+
 
 # data - model parameters for the Canadian national taper models (Ung et al 2013) ####
 # original csv files with model parameters provided by Juha Metsaranta.
@@ -2101,6 +2107,7 @@ stopifnot(
 
 internal_objs <- c(
   "parameters_LambertUng",
+  "parameters_Xu2021",
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
   "parameters_Honer",
