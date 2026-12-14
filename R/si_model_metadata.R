@@ -25,7 +25,7 @@
     "lafleche2013_potential", "corrected_age_above_1m", NA_real_, "corrected_age_above_1m", "ecological_iqs", "total_height", "total_height", "configurable_engine_default",
     "Evaluates an ecological curve, not an arbitrary SI trajectory or inversion of measured height. Corrected age removes growth suppression, not just years below 1 m.",
     "lafleche2013_observed", "unresolved", NA_real_, "unresolved", "ecological_iqs", "total_height", "total_height", "configurable_engine_default",
-    "Engine documents corrected age above 1 m; observed-family source clock is unresolved. Evaluates a fixed ecological curve, not an arbitrary SI trajectory.",
+    "Engine documents corrected age above 1 m; the source does not establish the age basis for the observed curve. Evaluates a fixed ecological curve, not an arbitrary SI trajectory.",
     "nigh2000_gi", "breast_height_age", 50, "breast_height_age", "site_index", "total_height", "unresolved", "fixed_model_scale",
     "Age-specific growth intercept (cm/year) predicts SI only; no height output.",
     "nigh1998_gi", "breast_height_age", 50, "breast_height_age", "site_index", "total_height", "unresolved", "fixed_model_scale",
@@ -95,7 +95,7 @@
           .data$Species == "PINU.CON" ~
             "Smithers (1961) uses total age; SI combines site quality and density and is not suitable for stands radically changed by thinning.",
           .data$Species == "PICE.RUB" ~
-            "Meyer (1929) uses total age; Payandeh converted the original SI65 to SI50 without changing the age clock.",
+            "Meyer (1929) uses total age; Payandeh converted the original SI65 to SI50 while retaining total age as the basis.",
           TRUE ~ "Meyer (1937/1938) uses total age of sample dominant/codominant trees."
         ),
         "Species-specific reference age; no generic age conversion.",
@@ -119,7 +119,7 @@
           "Neither fitted form is recommended for white spruce (Tables 2-3); excluded automatically, explicit use warns.",
         .data$Species == "ABIE.BAL" & .data$model == "exponential_monomolecular" ~
           "The exponential-monomolecular balsam-fir form is recommended only at BHA >=20; younger automatic use is excluded and explicit use warns.",
-        TRUE ~ "Species-specific source age clock; no generic BHA/total-age conversion."
+        TRUE ~ "The source age basis varies by species; no generic conversion between breast-height age and total age."
       ),
       species = .data$Species, condition = "native"
     )
@@ -201,7 +201,7 @@
     "pregent2016", "input_and_reference_age", "engine", "R/si_pregent2016.R:11-25,35-42", "verified", "Plantation age, native SI25; plot SI50 is not the engine default.",
     "lafleche2013_potential", "input_and_reference_age", "publication", "Lafleche et al. 2013, section 4.6.3, PDF p. 31; corrected-age figures pp. 24-25", "verified", "IQSstation uses corrected age above 1 m, reference 50.",
     "lafleche2013_observed", "input_age_basis", "engine", "R/si_lafleche2013.R:14-24,38-59", "verified", "Engine documents corrected age above 1 m for both curve sets.",
-    "lafleche2013_observed", "input_and_reference_age", "publication", "Lafleche et al. 2013, sections 4.6.3 and 4.7", "unresolved", "Potential-family corrected age is not proof of the observed-family source clock.",
+    "lafleche2013_observed", "input_and_reference_age", "publication", "Lafleche et al. 2013, sections 4.6.3 and 4.7", "unresolved", "The corrected age used by potential curves does not establish the age basis for observed curves.",
     "huang1994", "requires_species", "engine", "R/si_huang1994.R:75-81", "verified", "species has no default.",
     "batho2014", "requires_species", "engine", "R/si_batho2014.R:67", "verified", "Single-species engine nevertheless requires species.",
     "nigh2000_gi", "capabilities_and_age_support", "engine", "R/si_nigh2000_gi.R:30,48-59,109", "verified", "Age and GI return SI only; integer ages 1 through 50.",
@@ -222,7 +222,7 @@
     "payandeh1974", "input_and_reference_age_basis", "publication", "Haig 1932 pp. 2,7; Smithers 1961 pp. 54,143; Meyer 1929 p. 5, 1937 pp. 7-8, 1938 pp. 7-8; Payandeh 1974 p. 194", "verified", "Total age established for PINU.MON, PINU.CON, PICE.RUB, PICE.SIT, TSUG.HET and PINU.PON; Payandeh converts red spruce SI65 to SI50, not to BHA.",
     "payandeh1974", "age_basis_assumption", "assumption", "si_improvements_plan.md, Payandeh total-age implementation decision", "unresolved", "Total input and reference age are assumed for ABIE.BAL and PICE.GLA by an approved implementation decision; not publication-verified. This accepted contract does not establish a generic BHA conversion.",
     "payandeh1974", "antecedent_edition", "publication", "McArdle et al., 1949 revision pp. 10-11; 1961 slight revision pp. 10-11", "secondary_only", "PSEU.MEN uses total age and SI100 in later editions; the exact 1941 revision cited by Payandeh was not verified. The implementation adopts total age with this edition caveat.",
-    "parresolvissage1998", "input_and_reference_age_basis", "publication", "Parresol and Vissage 1998 RP-SRS-10 p. 1; Frothingham 1914 USDA Bulletin 13 p. 19, Tables 3-5 pp. 21-22", "verified", "Antecedent ages include annual growth from germination; input and SI-reference clocks are total age.",
+    "parresolvissage1998", "input_and_reference_age_basis", "publication", "Parresol and Vissage 1998 RP-SRS-10 p. 1; Frothingham 1914 USDA Bulletin 13 p. 19, Tables 3-5 pp. 21-22", "verified", "The original ages include annual growth from germination; both the input age and site-index reference age use total age.",
     "scottvoorhis1986_bh_age", "input_and_reference_age_basis", "publication", "Scott and Voorhis 1986 pp. 145-146, Equation 4 and Table 2; appendix pp. 147-148", "verified", "FALSE accepts total input age directly; SI50 uses total age. Legacy ID and selector unchanged.",
     "scottvoorhis1986_total_age", "input_and_reference_age_basis", "publication", "Scott and Voorhis 1986 pp. 145-146, Equation 4 and Table 2; appendix pp. 147-148", "verified", "TRUE accepts BHA and adds source YTBH internally; SI50 uses total age. Legacy ID and selector unchanged.",
     "lundgrendolid1970_exponential_monomolecular", "species_age_basis_and_recommendation", "publication", "Lundgren and Dolid 1970 Table 1 pp. 3-4, Tables 2-3 footnotes pp. 4,6; Gevorkiantz species notes and Cooley paper-birch TN541 reverse-side age definitions", "verified", "Fir/white spruce use BHA; other nine species use total age. Both forms are not recommended for white spruce; exponential balsam fir requires age >=20.",
@@ -319,8 +319,8 @@
     total_age = "Total age from germination/seed, not breast-height age.",
     breast_height_age = "Breast-height age under the engine's documented convention.",
     corrected_age_above_1m = "Source-corrected age above 1 m, removing suppression; not simply elapsed years above 1 m.",
-    species_dependent = "Species-specific age clock; consult the species definition.",
-    unresolved = "Source age clock is unresolved; do not infer scientific compatibility."
+    species_dependent = "Age basis varies by species; consult the species definition.",
+    unresolved = "The source age basis is unresolved; do not infer scientific compatibility."
   )
   for (i in seq_len(nrow(reg))) {
     source <- sources$source_locator[match(reg$engine[[i]], sources$engine)]
