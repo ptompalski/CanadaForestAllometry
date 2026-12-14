@@ -88,4 +88,23 @@ agb_xing2019(
 )
 ```
 
+## Shrubs and short-stature trees in the Northwest Territories
+
+`agb_flade2020()` implements the equations of @Flade2020 and returns total
+oven-dry aboveground biomass in kg per plant. The default shrub predictor is
+shrub volume (maximum height × line-intercept cover × width, in m³). For trees,
+the default is stem cross-sectional area at 0.30 m along the stem, in cm²; do
+not substitute DBH. The combined fit uses summed stem basal area for shrubs
+and area at 0.30 m for trees.
+
+```{r}
+agb_flade2020(0.7, "SALI.SPP", plant_group = "shrub")
+agb_flade2020(pi * (c(2, 3) / 2)^2, "PICE.MAR", plant_group = "tree")
+```
+
+Omit `species` for a multispecies fit, or specify `ecozone` for a Taiga Plains
+or Taiga Shield shrub-volume fit. The default `variant = "llrc"` applies the
+published log-bias correction. The pooled alternative predictors use
+`variant = "nls"`.
+
 # References

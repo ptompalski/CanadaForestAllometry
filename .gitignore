@@ -14,6 +14,8 @@ vignettes/.quarto/_freeze/
 !/tmp/generate_agb_xu2021_comparison_values.R
 !/tmp/agb_xing2019_comparison_values.csv
 !/tmp/generate_agb_xing2019_comparison_values.R
+!/tmp/agb_flade2020_comparison_values.csv
+!/tmp/generate_agb_flade2020_comparison_values.R
 !/tmp/generate_hg_penner2010_comparison_values.R
 .tmp
 .tmp_r

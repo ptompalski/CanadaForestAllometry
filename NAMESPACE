@@ -2,6 +2,7 @@
 
 export(Ung2009)
 export(agb_component_proportions)
+export(agb_flade2020)
 export(agb_lambert_ung)
 export(agb_xing2019)
 export(agb_xu2021)
