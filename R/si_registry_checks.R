@@ -326,7 +326,7 @@
         )) ||
         any(!is.na(defs$reference_age) &
               (!is.finite(defs$reference_age) | defs$reference_age <= 0))) {
-      report(paste0(id, ": invalid scientific clock/datum/quantity; unknown is not ALL."))
+      report(paste0(id, ": invalid age basis, datum or quantity; unknown is not ALL."))
     }
     expected_quantity <- if (expected_eco) {
       "ecological_iqs"
@@ -340,7 +340,7 @@
     if (any(!defs$productivity_quantity %in% expected_quantity) ||
         (!row$age_basis %in% "species_dependent" &&
          any(!defs$input_age_basis %in% row$age_basis))) {
-      report(paste0(id, ": incompatible scientific quantity/input clock."))
+      report(paste0(id, ": incompatible scientific quantity and input age basis."))
     }
     if ("base_age" %in% names(row$native_defaults[[1]]) &&
         any(defs$reference_age_role == "configurable_engine_default" &

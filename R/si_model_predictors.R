@@ -96,12 +96,12 @@
   sources <- .si_engine_contracts()
   options <- tibble::tribble(
     ~arg, ~units, ~definition,
-    "base_age", "years", "Configurable native reference age; changes the SI reference, not the input age clock.",
+    "base_age", "years", "Configurable native reference age; changes the SI reference age, not how the input age is measured.",
     "total_height", "logical", "TRUE uses total height; FALSE uses height above breast height. SI datum is unchanged.",
     "si50", "logical", "Selects the native SI25 or converted SI50 scale; not a universal base-age identity.",
     "variant", "selector", "Engine fit selector; fixed values define the registered variant.",
-    "index_age", "selector", "SI reference-age clock; does not change the total input age clock.",
-    "convert_to_total_age", "logical", "FALSE accepts total age directly; TRUE accepts BHA and adds source-estimated YTBH internally. SI50 always uses total age; legacy IDs do not identify the input clock.",
+    "index_age", "selector", "Site-index reference age basis; the input age is always total age.",
+    "convert_to_total_age", "logical", "FALSE accepts total age directly; TRUE accepts BHA and adds source-estimated YTBH internally. SI50 always uses total age; legacy IDs do not identify the input age basis.",
     "natural_subregion", "code", "Alberta natural-region group; All selects provincial parameters, not unrestricted applicability.",
     "bec_zone", "code", "Optional BEC coefficient mode for Nigh2002/2004; ignored with a warning by the fixed Nigh2009 base fit.",
     "ecological_region", "code", "Quebec ecological region; part of an exact joint species-region-subregion-type key.",
@@ -125,7 +125,7 @@
     si_definition <- paste(
       "Native", paste(unique(defs$productivity_quantity), collapse = "/"),
       "in metres;", paste(unique(defs$si_datum), collapse = "/"),
-      "datum. Reference ages/clocks and conditional/species definitions are in scientific_definitions.",
+      "datum. Reference ages, their age bases, and conditional or species-specific definitions are in scientific_definitions.",
       "No cross-model SI interchangeability or exact inverse is implied."
     )
     dplyr::bind_rows(lapply(.si_operations(row$engine), function(operation) {

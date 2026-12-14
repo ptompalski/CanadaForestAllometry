@@ -1,0 +1,73 @@
+fvs_species_id,fvs_code,source_common,nfi_species,variant,equation_id,plant_code_src,mapping_note,source_short
+1,PJ,JACK PINE NATURAL,PINU.BAN,natural,5,PIBA2,,onsthg.f OSPMAP(1); blkdat.f species 1
+2,PS,SCOTCH PINE,PINU.SYL,shared,5,PISY,Uses natural jack pine coefficients,onsthg.f OSPMAP(2); blkdat.f species 2
+3,RN,RED PINE NATURAL,PINU.RES,natural,3,PIRE,,onsthg.f OSPMAP(3); blkdat.f species 3
+4,RP,PLANTED RED PINE,PINU.RES,plantation,4,PIRE,,onsthg.f OSPMAP(4); blkdat.f species 4
+5,PW,EASTERN WHITE PINE NATURAL,PINU.STR,natural,1,PIST,,onsthg.f OSPMAP(5); blkdat.f species 5
+6,SW,WHITE SPRUCE NATURAL,PICE.GLA,natural,7,PIGL,,onsthg.f OSPMAP(6); blkdat.f species 6
+7,SN,NORWAY SPRUCE,PICE.ABI,shared,8,PIAB,Uses plantation white spruce coefficients,onsthg.f OSPMAP(7); blkdat.f species 7
+8,BF,BALSAM FIR,ABIE.BAL,shared,12,ABBA,,onsthg.f OSPMAP(8); blkdat.f species 8
+9,SB,BLACK SPRUCE NATURAL,PICE.MAR,natural,9,PIMA,,onsthg.f OSPMAP(9); blkdat.f species 9
+10,TA,TAMARACK,LARI.LAR,shared,14,LALA,,onsthg.f OSPMAP(10); blkdat.f species 10
+11,CE,NORTHERN WHITE-CEDAR,THUJ.OCC,shared,13,THOC2,,onsthg.f OSPMAP(11); blkdat.f species 11
+12,HE,EASTERN HEMLOCK,TSUG.CAN,shared,11,TSCA,,onsthg.f OSPMAP(12); blkdat.f species 12
+13,SO,OTHER SOFTWOOD SPECIES,GENC.SPP,shared,28,2TE,CanadianTreeSpecies unidentified-softwood group,onsthg.f OSPMAP(13); blkdat.f species 13
+14,CR,EASTERN REDCEDAR,JUNI.VIR,shared,28,JUVI,,onsthg.f OSPMAP(14); blkdat.f species 14
+15,AB,BLACK ASH,FRAX.NIG,shared,26,FRNI,,onsthg.f OSPMAP(15); blkdat.f species 15
+16,AR,GREEN ASH,FRAX.PEN,shared,26,FRPE,,onsthg.f OSPMAP(16); blkdat.f species 16
+17,CW,EASTERN COTTONWOOD,POPU.DEL,shared,25,PODE3,,onsthg.f OSPMAP(17); blkdat.f species 17
+18,MV,SILVER MAPLE,ACER.SAC,shared,27,ACSA2,,onsthg.f OSPMAP(18); blkdat.f species 18
+19,MR,RED MAPLE,ACER.RUB,shared,16,ACRU,,onsthg.f OSPMAP(19); blkdat.f species 19
+20,CB,BLACK CHERRY,PRUN.SER,shared,23,PRSE2,,onsthg.f OSPMAP(20); blkdat.f species 20
+21,EW,AMERICAN ELM,ULMU.AME,shared,26,ULAM,,onsthg.f OSPMAP(21); blkdat.f species 21
+22,ES,SLIPPERY ELM,ULMU.RUB,shared,26,ULRU,,onsthg.f OSPMAP(22); blkdat.f species 22
+23,ER,ROCK ELM,ULMU.THO,shared,26,ULTH,,onsthg.f OSPMAP(23); blkdat.f species 23
+24,BY,YELLOW BIRCH,BETU.ALL,shared,17,BEAL2,Retains individual equation despite report recommendation,onsthg.f OSPMAP(24); blkdat.f species 24
+25,BD,AMERICAN BASSWOOD,TILI.AME,shared,26,TIAM,,onsthg.f OSPMAP(25); blkdat.f species 25
+26,MH,SUGAR MAPLE,ACER.SAH,shared,15,ACSA3,,onsthg.f OSPMAP(26); blkdat.f species 26
+27,MB,BLACK MAPLE,ACER.NIG,shared,27,ACNI5,,onsthg.f OSPMAP(27); blkdat.f species 27
+28,BE,AMERICAN BEECH,FAGU.GRA,shared,21,FAGR,,onsthg.f OSPMAP(28); blkdat.f species 28
+29,AW,WHITE ASH,FRAX.AME,shared,26,FRAM2,,onsthg.f OSPMAP(29); blkdat.f species 29
+30,OW,WHITE OAK,QUER.ALB,shared,26,QUAL,,onsthg.f OSPMAP(30); blkdat.f species 30
+31,OP,SWAMP WHITE OAK,QUER.BIC,shared,26,QUBI,,onsthg.f OSPMAP(31); blkdat.f species 31
+32,OB,BUR OAK,QUER.MAC,shared,26,QUMA2,,onsthg.f OSPMAP(32); blkdat.f species 32
+33,OC,CHINKAPIN OAK,QUER.MUE,shared,26,QUMU,,onsthg.f OSPMAP(33); blkdat.f species 33
+34,OR,NORTHERN RED OAK,QUER.RUB,shared,19,QURU,Retains individual equation despite report recommendation,onsthg.f OSPMAP(34); blkdat.f species 34
+35,BO,BLACK OAK,QUER.VEL,shared,26,QUVE,Source PLNJSP identifies Quercus velutina,onsthg.f OSPMAP(35); blkdat.f species 35
+36,PN,NORTHERN PIN OAK,QUER.ELL,shared,26,QUEL,,onsthg.f OSPMAP(36); blkdat.f species 36
+37,HB,BITTERNUT HICKORY,CARY.COR,shared,25,CACO15,,onsthg.f OSPMAP(37); blkdat.f species 37
+38,HP,PIGNUT HICKORY,CARY.GLA,shared,25,CAGL8,Maintainer-approved species code; not yet in central species dictionary,onsthg.f OSPMAP(38); blkdat.f species 38
+39,HU,SHAGBARK HICKORY,CARY.OVA,shared,25,CAOV2,,onsthg.f OSPMAP(39); blkdat.f species 39
+40,PG,LARGETOOTH ASPEN,POPU.GRA,shared,25,POGR4,,onsthg.f OSPMAP(40); blkdat.f species 40
+41,PT,TREMBLING ASPEN,POPU.TRE,shared,24,POTR5,,onsthg.f OSPMAP(41); blkdat.f species 41
+42,PB,BALSAM POPLAR,POPU.BAL,shared,25,POBA2,,onsthg.f OSPMAP(42); blkdat.f species 42
+43,BW,PAPER BIRCH,BETU.PAP,shared,18,BEPA,,onsthg.f OSPMAP(43); blkdat.f species 43
+44,CH,COMMERCIAL HARDWOOD SPECIES,GENH.SPP,shared,26,,CanadianTreeSpecies unidentified-hardwood group; same equation as FVS 49,onsthg.f OSPMAP(44); blkdat.f species 44
+45,BT,BUTTERNUT,JUGL.CIN,shared,26,JUCI,,onsthg.f OSPMAP(45); blkdat.f species 45
+46,WB,BLACK WALNUT,JUGL.NIG,shared,26,JUNI,,onsthg.f OSPMAP(46); blkdat.f species 46
+47,IW,IRONWOOD,OSTR.VIR,shared,22,OSVI,,onsthg.f OSPMAP(47); blkdat.f species 47
+48,LB,BLACK LOCUST,ROBI.PSE,shared,25,ROPS,,onsthg.f OSPMAP(48); blkdat.f species 48
+49,NC,NON-COMMERCIAL HARDWOOD SPECIES,GENH.SPP,shared,26,,CanadianTreeSpecies unidentified-hardwood group; same equation as FVS 44,onsthg.f OSPMAP(49); blkdat.f species 49
+50,MM,BOXELDER,ACER.NEG,shared,27,ACNE2,,onsthg.f OSPMAP(50); blkdat.f species 50
+51,MS,STRIPED MAPLE,ACER.PEN,shared,27,ACPE,,onsthg.f OSPMAP(51); blkdat.f species 51
+52,MT,MOUNTAIN MAPLE,ACER.SPI,shared,27,ACSP2,,onsthg.f OSPMAP(52); blkdat.f species 52
+53,BB,AMERICAN HORNBEAM,CARP.CAR,shared,22,CACA18,,onsthg.f OSPMAP(53); blkdat.f species 53
+54,CA,AMERICAN CHESTNUT,CAST.DEN,shared,26,CADE12,,onsthg.f OSPMAP(54); blkdat.f species 54
+55,BH,HACKBERRY,CELT.OCC,shared,27,CEOC,,onsthg.f OSPMAP(55); blkdat.f species 55
+56,DF,FLOWERING DOGWOOD,CORN.FLO,shared,27,COFL2,,onsthg.f OSPMAP(56); blkdat.f species 56
+57,HT,HAWTHORN SPECIES,CRAT.SPP,shared,27,CRATA,Explicit source genus group only,onsthg.f OSPMAP(57); blkdat.f species 57
+58,ML,APPLE SPECIES,MALU.SPP,shared,26,MALUS,Explicit source genus group only,onsthg.f OSPMAP(58); blkdat.f species 58
+59,GB,BLACKGUM,NYSS.SYL,shared,26,NYSY,,onsthg.f OSPMAP(59); blkdat.f species 59
+60,SY,SYCAMORE,PLAT.OCC,shared,26,PLOC,,onsthg.f OSPMAP(60); blkdat.f species 60
+61,CP,PIN CHERRY,PRUN.PEN,shared,26,PRPE2,,onsthg.f OSPMAP(61); blkdat.f species 61
+62,CC,CHOKECHERRY,PRUN.VIR,shared,26,PRVI,,onsthg.f OSPMAP(62); blkdat.f species 62
+63,PL,"PLUMS, CHERRIES",PRUN.SPP,shared,26,PRUNU,Explicit source genus group only,onsthg.f OSPMAP(63); blkdat.f species 63
+64,WI,WILLOW SPECIES,SALI.SPP,shared,25,SALIX,Explicit source genus group only,onsthg.f OSPMAP(64); blkdat.f species 64
+65,WI,BLACK WILLOW,SALI.NIG,shared,25,SANI,,onsthg.f OSPMAP(65); blkdat.f species 65
+66,WI,DIAMOND WILLOW,SALI.SPP,shared,25,SAERF,Maintainer-approved genus mapping; same equation as FVS 64,onsthg.f OSPMAP(66); blkdat.f species 66
+67,SS,SASSAFRAS,SASS.ALB,shared,26,SAAL5,Common name and CanadianTreeSpecies SS crosswalk agree; PLNJSP code conflicts,onsthg.f OSPMAP(67); blkdat.f species 67
+68,AM,AMERICAN MOUNTAIN ASH,SORB.AME,shared,26,SOAM3,,onsthg.f OSPMAP(68); blkdat.f species 68
+69,JP,PLANTED JACK PINE,PINU.BAN,plantation,6,PIBA2,,onsthg.f OSPMAP(69); blkdat.f species 69
+70,WP,PLANTED WHITE PINE,PINU.STR,plantation,2,PIST,,onsthg.f OSPMAP(70); blkdat.f species 70
+71,SP,PLANTED WHITE SPRUCE,PICE.GLA,plantation,8,PIGL,,onsthg.f OSPMAP(71); blkdat.f species 71
+72,BP,PLANTED BLACK SPRUCE,PICE.MAR,plantation,10,PIMA,,onsthg.f OSPMAP(72); blkdat.f species 72
