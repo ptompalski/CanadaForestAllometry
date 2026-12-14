@@ -278,6 +278,8 @@ Growth and yield models.
 
 - [`Ung2009()`](https://ptompalski.github.io/CanadaForestAllometry/reference/Ung2009.md)
   : Ung2009 Growth and Yield Model
+- [`hg_penner2010()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hg_penner2010.md)
+  : Penner (2010) small-tree height increment
 
 ## Data and merchantability
 

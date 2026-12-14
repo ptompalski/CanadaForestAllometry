@@ -15,9 +15,9 @@ variants** remain outside
 [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md).
 
 **The key rule:** scientific compatibility comes before rank. Input age
-and the SI reference have independent clocks. The wrapper does not
-convert clocks, change reference ages, add height offsets or make one
-model’s SI interchangeable with another’s.
+and the SI reference age have independent age bases. The wrapper does
+not convert between age bases, change reference ages, add height offsets
+or make one model’s SI interchangeable with another’s.
 
 ## 1. Inputs and candidate screening
 
@@ -51,7 +51,7 @@ flowchart TD
 
     one --> science
     scope --> science
-    science["Screen every candidate:<br/>1. Conventional non-climate family<br/>2. Registered species / jurisdiction<br/>3. Unambiguous native SI definition<br/>4. Input clock + height datum match<br/>5. Requested SI fields match<br/>6. No unresolved claims for these definitions"]
+    science["Screen every candidate:<br/>1. Conventional non-climate family<br/>2. Registered species / jurisdiction<br/>3. Unambiguous native SI definition<br/>4. Input age basis + height datum match<br/>5. Requested SI fields match<br/>6. No unresolved claims for these definitions"]
     science --> pass{"All scientific checks pass?"}
     pass -->|No| excluded["Keep candidate as excluded<br/>Record incompatibility / uncertainty reasons"]
     pass -->|Yes| applicability{"Origin and encoded geography<br/>are compatible and known?"}
@@ -135,11 +135,12 @@ flowchart TD
     class success,bestout,listout good;
 ```
 
-Fallback requires the same **input clock, reference age, reference
-clock, productivity quantity, SI datum, height datum and reference-age
-role** as the anchor. Identical labels still do not establish
-cross-model SI interchangeability: fallback estimates SI afresh from
-measured height; it never transfers an SI value between engines.
+Fallback requires the same **input age basis, reference age, reference
+age basis, productivity quantity, SI datum, height datum and
+reference-age role** as the anchor. Identical labels still do not
+establish cross-model SI interchangeability: fallback estimates SI
+afresh from measured height; it never transfers an SI value between
+engines.
 
 Comparison mode can evaluate supplied SI under multiple models only as
 an explicitly warned, unpinned comparison. Use its originating
@@ -166,11 +167,11 @@ flowchart LR
     automatic --> eitherorigin["Natural or plantation origin; BHA; SI50<br/>Height and SI: total; BC SBS zone required<br/>batho2014"]
 
     automatic --> natural["38 natural-origin variants<br/>Source-classified or explicitly assumed"]
-    natural --> total["Total input age; 10 variants<br/>Native SI reference clocks vary<br/>buckman2006<br/>carmean1989<br/>carmeanhahn1981<br/>huang2009_bh_age<br/>huang2009_total_age<br/>huang2026<br/>nigh2004<br/>parresolvissage1998<br/>payandeh1974<br/>scottvoorhis1986_bh_age"]
-    natural --> bha["BHA input; total height and SI; 23 variants<br/>SI reference ages/clocks vary<br/>alemdag1991<br/>brisco2002<br/>carmean1996<br/>carmean2001<br/>carmean2006<br/>chenklinka2000<br/>cieszewski1993<br/>cieszewskibella1991<br/>goelz1992<br/>goudie1984<br/>huang1994<br/>hugarcia2009<br/>kerbowling1991<br/>nigh1997<br/>nigh1998<br/>nigh2000<br/>nigh2002<br/>nigh2009<br/>nigh2017<br/>nighcourtin1998_si25<br/>nighcourtin1998_si50<br/>scottvoorhis1986_total_age<br/>thrower1994"]
+    natural --> total["Total input age; 10 variants<br/>Native site-index reference age bases vary<br/>buckman2006<br/>carmean1989<br/>carmeanhahn1981<br/>huang2009_bh_age<br/>huang2009_total_age<br/>huang2026<br/>nigh2004<br/>parresolvissage1998<br/>payandeh1974<br/>scottvoorhis1986_bh_age"]
+    natural --> bha["BHA input; total height and SI; 23 variants<br/>SI reference ages and age bases vary<br/>alemdag1991<br/>brisco2002<br/>carmean1996<br/>carmean2001<br/>carmean2006<br/>chenklinka2000<br/>cieszewski1993<br/>cieszewskibella1991<br/>goelz1992<br/>goudie1984<br/>huang1994<br/>hugarcia2009<br/>kerbowling1991<br/>nigh1997<br/>nigh1998<br/>nigh2000<br/>nigh2002<br/>nigh2009<br/>nigh2017<br/>nighcourtin1998_si25<br/>nighcourtin1998_si50<br/>scottvoorhis1986_total_age<br/>thrower1994"]
     natural --> naturalheight["BHA; SI50; total height / above-BH SI<br/>sharma2021"]
     natural --> naturalabove["BHA; SI50; above-BH height and SI<br/>sharmareid2018<br/>sharma2022"]
-    natural --> speciesclock["Species-dependent input and SI clocks; SI50<br/>BHA: balsam fir / white spruce; total: other species<br/>White spruce excluded automatically<br/>Exponential balsam fir requires BHA >=20<br/>lundgrendolid1970_exponential_monomolecular<br/>lundgrendolid1970_monomolecular"]
+    natural --> speciesAgeBasis["Species-dependent input and SI age bases; SI50<br/>BHA: balsam fir / white spruce; total: other species<br/>White spruce excluded automatically<br/>Exponential balsam fir requires BHA >=20<br/>lundgrendolid1970_exponential_monomolecular<br/>lundgrendolid1970_monomolecular"]
 
     specialized --> gi["Growth intercept to SI only<br/>nigh1998_gi<br/>nigh2000_gi"]
     specialized --> eco["Ecological curve evaluation<br/>lafleche2013_potential<br/>lafleche2013_observed"]
@@ -180,7 +181,7 @@ flowchart LR
     classDef caution fill:#fef3c7,stroke:#b45309,color:#111827;
     classDef separate fill:#dbeafe,stroke:#1d4ed8,color:#111827;
     class automatic,plantations,plantedbha,eitherorigin good;
-    class natural,total,bha,naturalheight,naturalabove,speciesclock caution;
+    class natural,total,bha,naturalheight,naturalabove,speciesAgeBasis caution;
     class specialized,gi,eco,climate separate;
 ```
 
@@ -204,7 +205,7 @@ Important details behind this map:
   Its native SI reference is breast-height age. `huang2026` returns
   non-climate realized HI, not conventional SI or climate inherent HI.
 - `payandeh1974` uses total input/reference age with species-specific
-  SI50/80/100. Balsam fir and white spruce clocks are explicit
+  SI50/80/100. Balsam fir and white spruce age bases are explicit
   assumptions, not publication-verified; Douglas-fir retains an
   exact-edition caveat. These disclosed gaps do not block the approved
   total-age contract.
@@ -215,8 +216,8 @@ Important details behind this map:
   is performed.
 - An explicit ID still pins a model and its native scale. It can permit
   disclosed geographic uncertainty or a published recommendation
-  violation with a warning; it cannot override a clock, datum or known
-  origin/geography mismatch.
+  violation with a warning; it cannot override a mismatch in age basis,
+  datum, known stand origin or geography.
 
 ## 4. Implemented source reconciliations and remaining limits
 
@@ -225,24 +226,24 @@ code.
 
 | Model IDs | Native contract | Implemented treatment |
 |----|----|----|
-| `scottvoorhis1986_bh_age`, `scottvoorhis1986_total_age` | SI50 uses total age. The legacy `bh_age` ID takes total input age (`FALSE`); the legacy `total_age` ID takes BHA (`TRUE`, source YTBH added internally). | Corrected scientific labels and docs; IDs, selectors and equations retained. Do not infer input clocks from suffixes. |
-| `lundgrendolid1970_exponential_monomolecular`, `lundgrendolid1970_monomolecular` | Balsam fir/white spruce use BHA; the other nine species use total age. SI50 uses the corresponding clock. | Species-specific definitions; white spruce excluded automatically; exponential balsam fir excluded automatically below BHA20. Explicit recommendation violations warn. |
-| `parresolvissage1998` | Total input/reference age; native SI50, total height. | Corrected docs and verified clock evidence; native minimum ages of 10 unchanged. |
-| `nigh2004` | Juvenile total-age observations; GI-derived total-height SI50 at BHA50. | Independent clocks and GI provenance encoded. Not a mature trajectory or exact base-age identity. |
+| `scottvoorhis1986_bh_age`, `scottvoorhis1986_total_age` | SI50 uses total age. The legacy `bh_age` ID takes total input age (`FALSE`); the legacy `total_age` ID takes BHA (`TRUE`, source YTBH added internally). | Corrected scientific labels and docs; IDs, selectors and equations retained. Do not infer input age bases from suffixes. |
+| `lundgrendolid1970_exponential_monomolecular`, `lundgrendolid1970_monomolecular` | Balsam fir/white spruce use BHA; the other nine species use total age. SI50 uses the corresponding age basis. | Species-specific definitions; white spruce excluded automatically; exponential balsam fir excluded automatically below BHA20. Explicit recommendation violations warn. |
+| `parresolvissage1998` | Total input/reference age; native SI50, total height. | Corrected docs and verified age basis evidence; native minimum ages of 10 unchanged. |
+| `nigh2004` | Juvenile total-age observations; GI-derived total-height SI50 at BHA50. | Independent age bases and GI provenance encoded. Not a mature trajectory or exact base-age identity. |
 | `nighcourtin1998_si50` | Equation 7 publishes the implemented total-height SI25-to-SI50 conversion. | Verified provenance; rounded conversion and `converted_index` role retained. |
 
 The detailed publication evidence and implementation handoffs are in
 [si_improvements_plan.md](https://ptompalski.github.io/CanadaForestAllometry/si_improvements_plan.md).
 Uncertainty that remains visible includes assumed natural origins, the
-approved Payandeh clock assumptions/edition gap and incompletely encoded
-population/sampling limits.
+approved Payandeh age basis assumptions/edition gap and incompletely
+encoded population/sampling limits.
 
 The five specialized variants remain outside
 [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
 for a separate reason: GI input, ecological IQS and climate inherent HI
 are different operations or quantities. Resolving their metadata does
 not enable conventional dispatch. The observed Lafleche family’s source
-clock remains unresolved within that specialized group.
+age basis remains unresolved within that specialized group.
 
 ## 5. Options at a glance
 
@@ -250,7 +251,7 @@ clock remains unresolved within that specialized group.
 |----|----|
 | `age` + exactly one of `height` / `si` | Chooses SI estimation or height prediction. |
 | `species`, `jurisdiction` | Restrict registered coverage; no species genus fallback. |
-| `input_age_basis` | Required observation clock; must match, without conversion. |
+| `input_age_basis` | Required observation age basis; must match, without conversion. |
 | `reference_age`, `reference_age_basis` | Filter native SI reference definitions; do not set `base_age`. |
 | `si_datum`, `productivity_quantity` | Filter SI scale/quantity; no offsets or quantity substitution. |
 | `height_datum` | Measured/predicted height datum, independently of SI; defaults to total height. |

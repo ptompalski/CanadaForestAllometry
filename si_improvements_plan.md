@@ -119,9 +119,9 @@ Known issues to investigate:
 
 Keep these concepts distinct:
 
-1.  Input age clock: breast-height, total, since planting, or corrected
+1.  Input age basis: breast-height, total, since planting, or corrected
     above 1 m.
-2.  SI reference age and its age clock.
+2.  SI reference age and its age basis.
 3.  SI vertical datum: total height versus height above breast height.
 4.  Height sampling definition and population: top/dominant/codominant
     height, sampling rules, natural/plantation origin, and stand
@@ -135,7 +135,7 @@ Unknown metadata is not evidence of applicability. Record uncertainty
 explicitly; never infer source support from missing restrictions.
 
 Compatibility must be checked before ranking. Do not silently convert
-age clocks, substitute stand origins, change SI scales, or switch
+between age bases, substitute stand origins, change SI scales, or switch
 between conventional SI and inherent HI. Do not assume one model’s SI is
 interchangeable with another’s, even if both share a reference age and
 units.
@@ -185,7 +185,7 @@ changes out.
 
 Deliverables:
 
-- Correct age clocks and prediction capabilities supported by evidence.
+- Correct age bases and prediction capabilities supported by evidence.
 - Represent SI definitions and stand applicability using the approved
   contract.
 - Preserve plotting-specific fixed arguments unless their change is
@@ -427,9 +427,9 @@ generated documentation, website output, or model IDs were changed.
 Reading key:
 
 - `B`, `T`, `P`, `C` = breast-height, total/from-seed, since-planting,
-  and corrected-above-1-m age clocks. `50B` means a 50-year BH reference
-  age, **not** necessarily a BH input age. `?` marks an unresolved
-  source interpretation, not a permissive match.
+  and corrected-above-1-m age bases. `50B` means a reference age of 50
+  years at breast height, **not** necessarily a BH input age. `?` marks
+  an unresolved source interpretation, not a permissive match.
 - `H/S` = infer SI from age + measured height, or predict height from
   age + supplied SI (exactly one of height/SI). `G` = age + GI -\> SI
   only. `ECO` = age + ecological key -\> both height and fixed-curve
@@ -448,7 +448,7 @@ Reading key:
   remain legacy registry coverage; they are not independently validated
   geographic transfer domains.
 
-| \# | Registered ID (engine stem if different) | Input clock -\> native SI reference / datum | Operation, required extras and native options | Population / evidence and discrepancy |
+| \# | Registered ID (engine stem if different) | Input age basis -\> native SI reference / datum | Operation, required extras and native options | Population / evidence and discrepancy |
 |----|----|----|----|----|
 | 1 | `buckman2006` | T -\> 50T / total | H/S; no sp | Red pine; Lake States; source uses mean dominant/codominant height, age from seed. E:19-48; T:1-35,75; P: Buckman 2006, printed pp.15,18-19 (PDF pp.31,34-35). Registry ON is a Canadian use scope, not source calibration geography. |
 | 2 | `carmean1989` | T -\> 50T / total, documented for implemented subset | H/S; sp; 11 registered species | Eastern-US compilation; do not infer one sampling/origin rule across its component sources. E:7-35; T:1-35; P: Carmean 1989, introduction (PDF pp.6-7), distinguishes the usual total-age convention from exceptions. Component-source eligibility remains incompletely specified. |
@@ -456,8 +456,8 @@ Reading key:
 | 4 | `carmeanhahn1981` | T -\> 50T / total | H/S; sp; fir/white spruce | Lake States conversion from BH to total-age curves. E:12-30; T:1-35; P: Carmean and Hahn 1981, first page, abstract/methods. Registry ON is not the original study area. |
 | 5 | `cieszewskibella1991` | B -\> 50B / total | H/S; sp; 4 species | Alberta dominant/codominant stem analyses; variable-age source specialized to 50B in engine. E:10-26; T:69,203; P: Forest Management Note 51, methods (PDF p.3), curves (PDF p.5). No age-label discrepancy established. |
 | 6 | `kerbowling1991` | B -\> 50B / total | H/S; sp; 4 softwoods | NB dominant/codominant trees; source allows some short budworm suppression history, so do not assert all training trees were suppression-free. E:23-28; T:1-40; P: Ker and Bowling 1991, pp.728-729 (rendered PDF pp.1-2). |
-| 7 | `lundgrendolid1970_exponential_monomolecular` (`lundgrendolid1970`) | Engine says B -\> 50B / total; P supports species-dependent clocks | H/S; sp; `variant="exponential_monomolecular"` fixed | 11 Lake States species. E:21-25,97-110; T:1-40; P: NC-36 Table 1, pp.3-4 (PDF pp.6-7). Only balsam fir/white spruce explicitly use BH ages. White-spruce form is not recommended by authors; see D8. |
-| 8 | `lundgrendolid1970_monomolecular` (`lundgrendolid1970`) | Same species-clock conflict as \#7; reference 50 on source-specific clock | H/S; sp; `variant="monomolecular"` fixed | Same 11 species. E:21-25,97-110; T:1-40; P: NC-36 pp.4-5, Table 3. Preserve alternative form; do not convert ages or silently remove white spruce. D8. |
+| 7 | `lundgrendolid1970_exponential_monomolecular` (`lundgrendolid1970`) | Engine says B -\> 50B / total; P supports species-dependent age bases | H/S; sp; `variant="exponential_monomolecular"` fixed | 11 Lake States species. E:21-25,97-110; T:1-40; P: NC-36 Table 1, pp.3-4 (PDF pp.6-7). Only balsam fir/white spruce explicitly use BH ages. White-spruce form is not recommended by authors; see D8. |
+| 8 | `lundgrendolid1970_monomolecular` (`lundgrendolid1970`) | Same species-specific age-basis conflict as \#7; reference 50 on source-specific age basis | H/S; sp; `variant="monomolecular"` fixed | Same 11 species. E:21-25,97-110; T:1-40; P: NC-36 pp.4-5, Table 3. Preserve alternative form; do not convert ages or silently remove white spruce. D8. |
 | 9 | `nigh2000` | B -\> 50B / total | H/S; no sp | Interior BC western redcedar; four largest suitable cedar trees per 0.04-ha plot, averaged by BHA. E:10-30,56; T:1-35; P: RR18 methods (PDF pp.10-12). BC-interior applicability is not an engine input. |
 | 10 | `nigh2000_gi` | B -\> 50B / total | G; `gi` cm/year; integer ages 1:50 | Same interior cedar population; age-specific GI, not arbitrary height increment. E:6-16,30-59; T:1-32,34-64; P: RR18 eq.1 (PDF p.12), age-specific fitting (PDF p.16), Table 4. Registry incorrectly advertises height prediction and lacks finite/discrete age metadata. D3. |
 | 11 | `nighcourtin1998_si25` (`nighcourtin1998`) | B -\> 25B / total | H/S; `si50=FALSE` fixed and native | Coastal BC red alder; dominant height, three suitable dominant trees per 0.04 ha, pure stands. E:9-31; T:1-32; P: Nigh and Courtin 1998, methods (PDF p.3), eqs.5-6. |
@@ -471,21 +471,21 @@ Reading key:
 | 19 | `sharmaparton2018b` | B -\> 50B engine default / **above BH**; source uses 25B | H/S; no sp; `base_age=50`, `total_height=TRUE` | ON red-pine plantations; largest suitable planted tree sampled per plot, three plots/site. E:9-24,37-52,119,177-182; T:1-30,56-95; P: red-pine paper PDF pp.2-3. D6. |
 | 20 | `sharmaparton2019` | B -\> 50B engine default / **above BH**; source illustrates 25B | H/S; no sp; `base_age=50`, `total_height=TRUE` | ON white-pine plantations; sampled dominant/codominant height trajectories. E:9-24,37-52,127,185-190; T:1-30,56-95; P: white-pine paper PDF pp.2-4; source/engine base-age distinction E:20-24. D6. |
 | 21 | `sharma2015` | B -\> 50B engine default / **above BH**; source uses 25B | H/S; sp; `base_age=50`, `total_height=TRUE` | ON jack pine/black spruce plantations; mean of three dominant/codominant trees/plot. E:9-25,36-53,125,205-210; T:1-32,57-95; P: Sharma et al.2015 methods and Reference Age for SI (PDF pp.3-4). D6. |
-| 22 | `parresolvissage1998` | B documented -\> 50B engine default / total; source clock **?** | H/S; no sp; `base_age=50`; age and base_age \>=10 | Eastern white pine; fitted to Frothingham second-growth dominant/codominant yield-table means for southern-US survey use, not Canadian calibration. E:9-23,35-42; T:27; P: RP-SRS-10 pp.1-3 (PDF pp.2-4). Inspected passage does not explicitly establish a BH input clock. D9. |
-| 23 | `payandeh1974` | B documented; source clock **?** -\> **50/80/100 by species** / total | H/S; sp; 9 species; no configurable base_age | E:6-10 conflicts with `@param si` at :23; separate fitted height/SI equations :107-154. T:1-35; P: Payandeh 1974 p.194; parameter CSV :1-10. Do not assign universal SI50 or assume exact inversion. D7,D9. |
+| 22 | `parresolvissage1998` | B documented -\> 50B engine default / total; source age basis **?** | H/S; no sp; `base_age=50`; age and base_age \>=10 | Eastern white pine; fitted to Frothingham second-growth dominant/codominant yield-table means for southern-US survey use, not Canadian calibration. E:9-23,35-42; T:27; P: RP-SRS-10 pp.1-3 (PDF pp.2-4). Inspected passage does not explicitly establish a BH input age basis. D9. |
+| 23 | `payandeh1974` | B documented; source age basis **?** -\> **50/80/100 by species** / total | H/S; sp; 9 species; no configurable base_age | E:6-10 conflicts with `@param si` at :23; separate fitted height/SI equations :107-154. T:1-35; P: Payandeh 1974 p.194; parameter CSV :1-10. Do not assign universal SI50 or assume exact inversion. D7,D9. |
 | 24 | `sharmareid2018` | B -\> 50B / **above BH per engine documentation** | H/S; sp; `base_age=50`; **no** total-height option/offset | ON natural-origin, even-aged fully stocked undisturbed stands. E:10-20,32-40,94-135; T:1-75; P: Forest Science 64:33-40, pp.34-35 (PDF pp.2-3) establishes population/BHA/SI50, but inspected text does not explicitly confirm above-BH height. Keep datum disputed rather than silently normalize. D6. |
 | 25 | `sharma2022` | B -\> 50B / **above BH supported by source** | H/S; sp; `base_age=50`; **no** total-height option/offset | ON natural-origin mixed black spruce/aspen; source says all analyses use height from breast height. E:10-20,32-40,102-147; T:1-74; P: Forests 13:1314, methods PDF p.3 and SI analysis p.5. Engine `height` docs omit datum. D6. |
 | 26 | `lafleche2013_potential` (`lafleche2013`) | **C** -\> 50C IQS / total | ECO; sp + ecological_region + ecological_type; conditional ecological_subregion; `curve_set="potential"` fixed | Southern QC ecological-site potential curves, not free SI trajectories. E:14-35,38-59,107-155; T:1-35,108,259; P: indices-qualite section 4.6.3, PDF p.31; corrected-age figures pp.24-25. One IQSstation/PICE.GLA LOGIST3 key is intentionally unsupported. D2,D10. |
-| 27 | `lafleche2013_observed` (`lafleche2013`) | **C as implemented/documented** -\> 50C IQS / total; source observed-clock interpretation **?** | ECO; same keys; `curve_set="observed"` fixed (native potential) | Separate observed-growth fits, not inverse SI estimation. E/T as \#26. Source section 4.6.3 specifically describes IQSstation; do not silently assume its corrected-age interpretation establishes the observed-curve clock too. D2,D10. |
+| 27 | `lafleche2013_observed` (`lafleche2013`) | **C as implemented/documented** -\> 50C IQS / total; source curve age-basis interpretation **?** | ECO; same keys; `curve_set="observed"` fixed (native potential) | Separate observed-growth fits, not inverse SI estimation. E/T as \#26. Source section 4.6.3 specifically describes IQSstation; do not silently assume its corrected-age interpretation establishes the observed-curve age basis too. D2,D10. |
 | 28 | `scottvoorhis1986_bh_age` (`scottvoorhis1986`) | B documented; source equation consumes T directly -\> **50T source SI**, not 50B | H/S; sp; `convert_to_total_age=FALSE` fixed/native | 19 northeastern species; raw supplied age goes directly into total-age equation. E:18-46,114-133; T:29-61; P: Scott and Voorhis p.145 eq.4, p.146 algorithm (PDF pp.2-3). Legacy ID and doc conflict require a reviewed interpretation. D11. |
-| 29 | `scottvoorhis1986_total_age` (`scottvoorhis1986`) | **B supplied**, then estimated YTBH added -\> **50T source SI** | H/S; sp; `convert_to_total_age=TRUE` fixed | Same population; ID names internal conversion, not the input clock. E:38-46,114-133; T:63-102; P: same eq.4/algorithm. Do not relabel input T, add YTBH twice, or rename ID silently. D11. |
+| 29 | `scottvoorhis1986_total_age` (`scottvoorhis1986`) | **B supplied**, then estimated YTBH added -\> **50T source SI** | H/S; sp; `convert_to_total_age=TRUE` fixed | Same population; ID names internal conversion, not the input age basis. E:38-46,114-133; T:63-102; P: same eq.4/algorithm. Do not relabel input T, add YTBH twice, or rename ID silently. D11. |
 | 30 | `thrower1994` | B -\> 50B / total | H/S; sp; 11 registered species | Interior BC model collection; species-specific source forms/sampling, not one universal curve. E:22-26,55; T:1-40; P: SIBEC field guide SSES015, species equation definitions, PDF pp.1-2. Keep publication lineage per species. |
 | 31 | `hugarcia2009` | B -\> 50B / total | H/S; sp (PICE.GLA/PICE.ENG) | SBS interior spruce; suitable largest-DBH tree in 0.01 ha, not interchangeable with conventional largest-100/ha averaging. E:12-17,33-39; T:87-120; P: Hu and Garcia 2009 methods, PDF pp.2,4. BHA 0.5 at BH convention. D12. |
 | 32 | `nigh1997` | B -\> 50B / total | H/S; no sp | Coastal BC Sitka spruce; site/top height, suitable largest-diameter trees; detailed eligibility remains source-specific. E:12-21,34-38; T:63-98; P: Nigh 1997 p.363 definitions, p.366 eq.8; S: Nigh1997_model-spec :23-52. Coastal restriction absent from registry subregion metadata. D12. |
 | 33 | `nigh2002` | B -\> 50B / total | H/S; no sp; `bec_zone=NULL` native base, supplied zone selects extended fit | BC aspen; closed-canopy even-aged plots; 6 extended-model zones. E:10-25,35-42,65; T:44,63-90; P: Nigh et al.2002 methods/model, PDF p.2; S: Nigh2002_model-spec :19-32,45-66. Both coefficient modes currently share one ID. D13. |
 | 34 | `cieszewski1993` | B -\> 50B engine specialization / total | H/S; sp; 11 species | Saskatchewan preliminary variable-age model; screened stem analyses. E:17-32,39-44; T:77,189-225; P: report printed p.3 (PDF p.4); S: Cieszewski1993_model-spec :29-39,104-136. SAS and source coefficient variants must remain distinguished. |
 | 35 | `goudie1984` | B -\> 50B / total | H/S; sp; pine/white spruce | Engine follows later SAS modifications and dry-site pine fit, not an unmodified 1984 equation. E:10-44,46-52; T:120-165; P: Goudie report introduction (PDF p.2) includes BC and AB; S: Goudie1984_model-spec :23-36,53-90. Do not expand BC registry coverage to AB without review. D12. |
-| 36 | `nigh2004` | **T** -\> conventional SI predictor, reference clock not explicit in engine; S suggests standard BC SI, verify lineage | H/S; sp; `bec_zone=NULL` province-wide; 7 zone alternatives | Managed interior BC juvenile pine/spruce. E:12-31,40-50; T:1-30,62-100; P: RR25 methods/model PDF pp.10-11, eqs.3,5-6; S: Nigh2004_model-spec :23-33. Source juvenile range about T\<=15 pine / \<=20 spruce; registry max20 is not universal support. D14. |
+| 36 | `nigh2004` | **T** -\> conventional SI predictor, reference age basis not explicit in engine; S suggests standard BC SI, verify lineage | H/S; sp; `bec_zone=NULL` province-wide; 7 zone alternatives | Managed interior BC juvenile pine/spruce. E:12-31,40-50; T:1-30,62-100; P: RR25 methods/model PDF pp.10-11, eqs.3,5-6; S: Nigh2004_model-spec :23-33. Source juvenile range about T\<=15 pine / \<=20 spruce; registry max20 is not universal support. D14. |
 | 37 | `nigh2009` | B -\> 50B / total | H/S; no sp; native `variant=1`, `bec_zone=NULL`; variant3 requires zone | Interior BC paper birch; ICH/IDF/SBS calibration. E:10-31,40-49,139-160; T:44,73-110,139; P: paper pp.254,259 (PDF pp.3-4,8); S: Nigh2009_model-spec :19-33,57-68. One ID currently hides base/operational/zonal fits. D13. |
 | 38 | `carmean2006` | B -\> 50B / total | H/S; sp; black spruce/aspen | NW ON natural, fully stocked even-aged dominant/codominant stands; fits \<=100B. E:11-19,45-51; T:104-180; P: paper abstract/methods PDF pp.1-3; S: Carmean2006_model-spec :20-34. Black-spruce/aspen evidence strength differs (SAS check only aspen). |
 | 39 | `carmean2001` | B -\> 50B / total | H/S; no sp | Northern ON jack pine; fully stocked even-aged undisturbed stands; recommended fit \<=100B. E:10-18,42-46; T:75-130; P: paper abstract PDF p.1; S: Carmean2001_model-spec :22-35. No age-label discrepancy established. |
@@ -498,7 +498,7 @@ Reading key:
 | 46 | `brisco2002` | B -\> nominal 50B / total, **not exactly conditioned** | H/S; no sp | SE BC western larch; natural fire-origin even-aged stands; source BHA45-134, not a hard engine minimum. E:10-22,34-38,147-151; T:45-70; P: Brisco et al.2002 p.66 (PDF p.1); S: Brisco2002_model-spec :19-35,102-110. Docs’ exact H(50)=SI claim contradicts fitted form/tests. D15. |
 | 47 | `chenklinka2000` | B -\> 50B / total | H/S; sp; fir/Engelmann spruce/pine | BC ESSF, not all BC forest types. E:1-20,29-35; T:118-159; S: ChenKlinka1998_model-spec :7-34,47-71. Original paper/source identity is 2000 although internal parameter/spec names say 1998. Primary source was not located under an unambiguous matching PDF name; retain secondary evidence status. D12. |
 | 48 | `huang2009_bh_age` (`huang2009`) | **T input** -\> 50B / total | H/S; sp; `index_age="breast_height"` fixed/native | AB natural/post-harvest stands; mean height of 100 largest-DBH trees/ha. E:10-23,38-46; T:111-145; P: T/216 PDF p.6 definitions, section4 and Appendix1; S: Huang2009_model-spec :26-41,90-111. Existing input-age label is already correct. D16. |
-| 49 | `huang2009_total_age` (`huang2009`) | **T input** -\> 50T / total | H/S; sp; `index_age="total"` fixed | Same population; engine conversion makes the SI reference clock distinct from the input clock. E/T/P as \#48. Preserve both IDs/scales; do not infer input age from suffix. D16. |
+| 49 | `huang2009_total_age` (`huang2009`) | **T input** -\> 50T / total | H/S; sp; `index_age="total"` fixed | Same population; engine conversion makes the site-index reference age basis distinct from the input age basis. E/T/P as \#48. Preserve both IDs/scales; do not infer input age from suffix. D16. |
 | 50 | `huang2026` | T -\> 50T realized HI / total | H/S; sp; native `variant="non_climate"`; climate inputs forbidden | 8 AB species; dominant/codominant **tree** height, not standardized largest-DBH stand mean. E:3-29,60-79,149-158; T:6-45; P: T/2026-RIBS01 sections2.1,3.1, Table3.4; S: Huang2026_model-spec :24-46. Conventional-height-index family; no climate substitution. D16. |
 | 51 | `huang2026_climate` (`huang2026`) | T -\> inherent HI, nominal 50T reference / total | H/S for **inherent HI**; sp + MAP + MWMT + MAP_normal + MWMT_normal; `variant="climate"` fixed | Same 8 species; H(50)=C\*HI. E:31-58,68-79,149-158; T: climate cases in test-si_huang2026.R:177-390; P: report sections2.4,3.1,4, Table3.1; S: Huang2026_climate_model-spec :29-104. Not conventional SI fallback. D16. |
 
@@ -506,22 +506,22 @@ Reading key:
 
 | ID | Verified discrepancy / evidence | Proposed disposition (not implemented) |
 |----|----|----|
-| D1 | Registry age labels at `R/si_model_registry.R:292-294` contradict plantation-age E/P evidence for Auger-Ward and both Pregent engines. | Preserve IDs; use `plantation_age` for input and reference clocks. Do not equate years since planting with years since germination or prescribe a conversion from nursery age. |
-| D2 | Lafleche registry labels at `:305-306` say BHA; E says corrected age above 1 m (`R/si_lafleche2013.R:14-24`). Source figures (indices-qualite PDF pp.24-25) distinguish total, age above 1 m, **and corrected** age. Section4.6.3 (PDF p.31) evaluates IQSstation at corrected age50. | Preserve curve-set IDs and equations. Use an explicit corrected clock, not merely “age since reaching 1 m.” Potential interpretation is supported; observed-family clock needs separate reconciliation. Retain legacy capability booleans but document that `supports_predict_height` does not mean age+arbitrary-SI prediction. |
+| D1 | Registry age labels at `R/si_model_registry.R:292-294` contradict plantation-age E/P evidence for Auger-Ward and both Pregent engines. | Preserve IDs; use `plantation_age` for input and reference age bases. Do not equate years since planting with years since germination or prescribe a conversion from nursery age. |
+| D2 | Lafleche registry labels at `:305-306` say BHA; E says corrected age above 1 m (`R/si_lafleche2013.R:14-24`). Source figures (indices-qualite PDF pp.24-25) distinguish total, age above 1 m, **and corrected** age. Section4.6.3 (PDF p.31) evaluates IQSstation at corrected age50. | Preserve curve-set IDs and equations. Use an explicit corrected age basis, not merely “age since reaching 1 m.” Potential interpretation is supported; observed-family age basis needs separate reconciliation. Retain legacy capability booleans but document that `supports_predict_height` does not mean age+arbitrary-SI prediction. |
 | D3 | `nigh2000_gi` height capability TRUE (`R/si_model_registry.R:519-530`) contradicts `function(age, gi)` and single-column output (`R/si_nigh2000_gi.R:30,109`). Its age_domain_max is NA, while ages must be integer1:50 (:48-59). Hemlock GI only accepts six ages (`R/si_nigh1998_gi.R:58-72`). | Correct cedar height capability, add operation-specific discrete domains; keep both GI IDs and SI50-total-height definitions. Do not derive height curves from GI or interpolate ages. |
 | D4 | `requires_species` is FALSE for **Huang1994 and Batho2014**, though signatures require it (`R/si_huang1994.R:75-81`, `R/si_batho2014.R:67`); registry `:397,426`. Exhaustive signature comparison found no other such mismatch. All existing fixed-argument names are valid formals. | Correct flags without changing engine signatures. Required-input checks must include single-species engines with a required `species` formal, and discovery must still match species for engines lacking that formal. |
 | D5 | Pregent fixed_args contain base_age50 (`R/si_model_registry.R:187-188`), while native defaults are25; existing registry tests explicitly preserve50 (`tests/testthat/test-si_model_registry.R:60-91`). Auger-Ward has no such override. | Preserve raw fixed_args/plot output; tag those two entries as plot-only. Distinguish publication reference25, native default25, and plotting reference50. Do not impose plot SI50 on selection. |
 | D6 | Five engines (Sharma2015/2021, Parton2018a/b/2019) convert public height by1.3 m but **not SI**. SharmaReid2018 passes both scales through and documents above-BH height; inspected source describes D/CD height but does not conclusively resolve that datum. Sharma2022’s source explicitly uses height from BH, while engine docs omit the datum and code has no offset. | Record height and SI datums independently and condition height datum on `total_height` where present. Record Sharma2015/Parton2018a/b/2019 source SI25 separately from engine SI50. Keep Reid datum disputed; propose above-BH for Sharma2022 with cited source support. No automatic 1.3-m conversion, engine change, or universal “total height” assumption. |
 | D7 | Payandeh source p.194 and `data-raw/Payandeh_1974_parameters.csv:1-10` establish SI50 for ABIE.BAL/PICE.GLA/PICE.RUB/PINU.MON, SI80 for PINU.CON, SI100 for PINU.PON/PSEU.MEN/PICE.SIT/TSUG.HET. `R/si_payandeh1974.R:6-10` agrees; :23 misleadingly says SI50. `index_age` is not used to rescale runtime inputs (:107-154). | Preserve ID; metadata definition must resolve reference age **by species**, from authoritative source/parameter index_age, not a global50. Flag doc conflict for later reviewed documentation work. Separate fitted forward/inverse equations are not an inverse guarantee. |
 | D8 | Lundgren-Dolid Table1 p.3 and prose p.4 identify BH age only for balsam fir/white spruce, whereas both registry rows and engine docs say BHA universally. Remaining species use unfootnoted source ages (proposed total-age reading). Both white-spruce forms are explicitly not recommended (p.4; CSV recommended=FALSE); preprocessing drops `recommended`/notes (`data-raw/preprocess_data.R:869-874`). | Preserve both form IDs. Represent species-conditioned age definitions and source recommendation independently from numerical support. Approve the remaining-species total-age interpretation before publishing it; do not remove coefficients, alter code, or silently hide supported species. |
-| D9 | Payandeh p.194 calls A “stand age” and uses several antecedent curve sources; inspected text does not establish a uniform BHA clock. Parresol RP-SRS-10 uses second-growth yield-table ages without an explicit BH-clock statement in the inspected passages. Engines document BHA. | Keep current engine age contracts visible but mark publication-age basis unresolved; resolve antecedent sources before claiming scientific compatibility. Do not infer a clock from H(0)=0, title, region, or existing registry value. |
+| D9 | Payandeh p.194 calls A “stand age” and uses several antecedent curve sources; inspected text does not establish a uniform BHA age basis. Parresol RP-SRS-10 uses second-growth yield-table ages without an explicit breast-height age-basis statement in the inspected passages. Engines document BHA. | Keep current engine age contracts visible but mark publication-age basis unresolved; resolve antecedent sources before claiming scientific compatibility. Do not infer a age basis from H(0)=0, title, region, or existing registry value. |
 | D10 | All `subregion_required` values are FALSE (`R/si_model_registry.R:688`), but Lafleche requires ecological_region/type in addition to species, and subregion can discriminate keys. A matching species is insufficient; the potential table retains one unsupported LOGIST3 row (E:31-35; T:108-145). | Keep ecological operation separate. Require complete matching ecological keys, express conditional subregion requirements and unsupported key/form exclusions. Do not flip the single legacy subregion flag to TRUE for every observation. |
 | D11 | Scott-Voorhis source p.145 defines SI at **50 total years** and A as total age; p.146 algorithm accepts BHA and adds estimated YTBH, or skips conversion when total age is known. Engine docs label both age and SI as BH-based (`R/si_scottvoorhis1986.R:18-46`), while code adds YTBH only when TRUE (:114-133). Existing tests deliberately protect both arithmetic paths (:29-102). | Proposed source-consistent interpretation: FALSE/direct-equation variant consumes total age; TRUE/conversion variant consumes BHA; both use source SI50T. This conflicts with legacy labels/docs. Approve interpretation and wording before changing metadata; preserve the two IDs and both arithmetic paths, with explicit legacy-ID notes. No re-normalization at50. |
 | D12 | Geography is often applicability, not a predictor: Nigh1997 coast; Nigh1998/GI interior; Batho SBS; Chen-Klinka ESSF; Hu-Garcia SBS. Some already have BC-interior labels, others “none”. Hu-Garcia/Batho top-height sampling is not simply average largest100/ha. Goudie source includes AB, registry BC only; Alemdag ALL includes provinces absent from fitting data. | Add geographic/sampling applicability and calibration-domain notes separately from actual engine region arguments. Preserve current jurisdiction lists pending approval of transfer claims. Unknown stand origin/composition is not “all.” |
 | D13 | Nigh2009 native variant1, optional variant2, and zone-required variant3 share one registry row; `bec_zone` is ignored (warns) in variants1/2 (`R/si_nigh2009.R:139-161`). Nigh2002 and Nigh2004 switch coefficient sets when zone is supplied, without distinct IDs. | For Nigh2009 propose retaining `nigh2009` explicitly as variant1 plus new operational/zonal IDs, only if approved. For Nigh2002/2004 initially express conditional parameter-set selection within existing IDs; obtain explicit approval before adding any further IDs or making zonal fits automatic. |
 | D14 | Age maxima mix mathematical limits, tables, fitted sample ranges, and plot truncation. Nigh2004 max20 hides roughly15 pine/20 spruce (S:23-33); Brisco max134 omits lower fitting age45; Parresol hard minimum10 absent; shifted BH forms can need age\>0.5; Huang2026 age\>180 warns rather than rejects. | Add typed, species/operation-conditioned constraints and keep `age_domain_max` as legacy plotting summary. Never make a plot cap an eligibility proof or conflate warning/extrapolation with mathematical failure. |
 | D15 | Brisco docs assert H(50)=SI exactly (`R/si_brisco2002.R:21-22`), but published unconstrained fit and tests allow0.35 m (`tests/testthat/test-si_brisco2002.R:45-70`); a read-only call SI20 -\> H50=20.08866. Nigh2017 uses an approximate conversion (tests :48-70). Carmean1996, Payandeh and Alemdag have separately fitted directions. | Do not enforce universal base-age/round-trip identities or “repair” equations. Store nominal definition separately from conditioning/inversion limitations; retain source-specific tolerances and evidence strength. |
-| D16 | Huang2009 uses T input for both SI clocks (E:10-23), already correctly registered. Huang2026 climate returns inherent HI with H50=C\*HI; all four climate inputs are mandatory (E:31-58,149-158). Non-climate coefficients differ, even at C=1. | Add separate input/reference clocks and productivity quantity. Climate windows: previous20 years for aspen/poplar/white spruce/fir,10 for black spruce, all previous years since initiation for pine/Douglas-fir/jack pine; exclude current year and pre-initiation years. Normals are location-specific1961-1990. Caller aggregation cannot be verified from four numbers. No defaults or cross-family fallback. |
+| D16 | Huang2009 uses T input for both SI age bases (E:10-23), already correctly registered. Huang2026 climate returns inherent HI with H50=C\*HI; all four climate inputs are mandatory (E:31-58,149-158). Non-climate coefficients differ, even at C=1. | Add separate input and reference age bases and productivity quantity. Climate windows: previous20 years for aspen/poplar/white spruce/fir,10 for black spruce, all previous years since initiation for pine/Douglas-fir/jack pine; exclude current year and pre-initiation years. Normals are location-specific1961-1990. Caller aggregation cannot be verified from four numbers. No defaults or cross-family fallback. |
 | D17 | ON black spruce candidates Carmean1996, Sharma2021, SharmaReid2018 and Sharma2022 share rank89 (`R/si_model_registry.R:901-953`) but differ in sampling, datum, composition, and stand origin. Several eastern-US fits have Canadian jurisdiction lists without Canadian calibration. | Preserve ranks/order; distinguish legacy preference from evidence of superiority. Compatibility/uncertainty precedes rank. Tie-breaks, transfer policy and selection under unknown origin remain Phase4/5 approval topics. |
 
 #### Proposed minimal metadata schema (for approval)
@@ -535,7 +535,7 @@ the decision.
 
 | Component | Proposed fields / types | Meaning and invariant |
 |----|----|----|
-| Existing `age_basis` | character enum: existing `total_age`, `breast_height_age`; add `plantation_age`, `corrected_age_above_1m`, `species_dependent`, `unresolved` | Always **input** clock. Never derive SI reference clock from it. `species_dependent` requires resolved child definitions; `unresolved` is not an automatic match. |
+| Existing `age_basis` | character enum: existing `total_age`, `breast_height_age`; add `plantation_age`, `corrected_age_above_1m`, `species_dependent`, `unresolved` | Always **input** age basis. Never derive site-index reference age basis from it. `species_dependent` requires resolved child definitions; `unresolved` is not an automatic match. |
 | Scientific definitions (list-column/child table, one row per model + explicit condition) | `model_id`, `definition_id`, optional `species`; `input_age_basis`, `age_definition`; `reference_age` numeric, `reference_age_basis`; `productivity_quantity`; `si_datum`, `height_datum`; `height_definition`; `reference_age_role`; `limitations` | Child input_age_basis resolves a species-dependent summary. Quantity enum `site_index`, `height_index`, `inherent_height_index`, `ecological_iqs`. Datum enum `total_height`, `above_breast_height`, `unresolved`, with literal measurement-height/age-convention details in definitions. reference_age_role distinguishes fixed model scale, configurable engine default, converted index, and nominal parameter reference. No universal1.3-m offset or exact H(reference)=SI assumption. |
 | Applicability (list-column/child rows) | `model_id`, optional `definition_id`/`species`; `stand_origin`, `stand_structure`, `composition_definition`, `geographic_definition`, `height_sampling_definition`, `calibration_domain` | Origin values `natural`, `plantation`, `natural_and_plantation`, `unresolved`; unknown is not unrestricted. Composition and sampling retain precise source definitions in text until a justified machine-filter vocabulary is agreed; “mixed” alone cannot encode species percentages. Applicability geography does not imply a corresponding formal argument. |
 | Operation/input table (authoritative child rows) | `model_id`, `operation`, `arg`, `role`, `units`, `definition`, optional `condition_id` | Operations: `infer_si_from_height`, `predict_height_from_si`, `infer_si_from_gi`, `evaluate_ecological_curve`. Role: `required`, `optional`, `fixed`, `forbidden`; conditions refer only to named engine selectors/species/keys, not free-form executable expressions. Each H/S operation independently requires age and exactly its appropriate height/SI input; ECO requires neither height nor SI. Climate HI uses the H/S operation names **with its distinct quantity**. |
@@ -565,7 +565,7 @@ Concrete contracts the schema must express:
   `total_height=FALSE` changes only height datum; `base_age` changes the
   resolved reference age.
 - Payandeh: nine species-specific definition rows with
-  reference50/80/100. Keep publication input-clock uncertainty even
+  reference50/80/100. Keep publication input age-basis uncertainty even
   though the engine advertises BHA.
 - Cedar GI: age must be a supported integer1:50; hemlock GI: six
   supported ages; age+gi returns SI only. GI definition includes how its
@@ -596,7 +596,7 @@ registry invariants.
 
 | Consumer / evidence | Consequence for later phases |
 |----|----|
-| `vignettes/articles/Site-Index-Models.qmd:51-59,294-306` | Both age-axis and prose switches only label total/BH clocks. Add explicit plantation/corrected/species-dependent/uncertain labels; do not silently use generic Age or one species clock for all panels. |
+| `vignettes/articles/Site-Index-Models.qmd:51-59,294-306` | Both age-axis and prose switches only label total/BH age bases. Add explicit plantation/corrected/species-dependent/uncertain labels; do not silently use generic Age or one species age basis for all panels. |
 | Same article `:70-110,163-169,242-246,314-409` | Executes raw fixed_args, titles all generic y axes “Top height”, special-cases GI/Lafleche/climate. Lafleche axis is hardcoded BHA and is wrong independently of registry. Preserve Pregent plot reference50 while displaying its role; label above-BH height and D/CD tree height correctly. Do not replace current specialized ecological/climate examples with generic SI curves. |
 | `R/si_model_registry.R:1106-1170` | Species helper must retain new metadata/list-column types while expanding coverage; no requirement that species is always an engine formal. Preserve manual subset precedence. |
 | `tests/testthat/test-si_model_registry.R:1-41,60-140,239-372` | Current tests protect structure, fixed50 plot arguments, ecological legacy booleans, region metadata and species expansion; they do not audit all scientific definitions or no-default arguments. Add targeted metadata assertions only in approved phases. |
@@ -620,7 +620,7 @@ or validation in Phase1.
 
 **Explicitly reviewed variants/legacy meanings:** Scott-Voorhis D11;
 Nigh2009 operational/zonal additions D13; species-conditioned Lundgren
-clocks and recommendation treatment D8. Proposed new IDs could be
+age bases and recommendation treatment D8. Proposed new IDs could be
 `nigh2009_operational` and `nigh2009_zonal`, keeping `nigh2009` as
 explicit base variant1. No alias, rename, extra ID or new default is
 approved by this audit. Nigh2002/2004 conditional zone modes need not
@@ -650,22 +650,22 @@ only verified corrections are authorized. Requests below to resolve
 disputed science or add variants remain deferred, not implicitly
 approved.
 
-1.  Approve the schema shape, clock/quantity/datum vocabulary, per-claim
-    evidence status, and species/operation-conditioned definitions.
-    Decide which nested metadata belongs on the public registry versus
-    the info helper.
-2.  Approve plantation-clock corrections and corrected-above-1-m
+1.  Approve the schema shape, age basis/quantity/datum vocabulary,
+    per-claim evidence status, and species/operation-conditioned
+    definitions. Decide which nested metadata belongs on the public
+    registry versus the info helper.
+2.  Approve plantation age-basis corrections and corrected-above-1-m
     labeling for supported Lafleche potential curves. For observed
     curves, reconcile the source’s actual age variable before assigning
-    a verified corrected clock.
+    a verified corrected age basis.
 3.  Approve Scott-Voorhis source SI50T for both variants and the
     proposed FALSE=T/direct versus TRUE=B/converted input
     interpretation, or retain an explicitly disputed legacy contract
     until documentation is separately reviewed.
-4.  Approve Lundgren’s species-dependent clocks (BH fir/spruce; proposed
-    total for remaining species) and how to expose
+4.  Approve Lundgren’s species-dependent age bases (BH fir/spruce;
+    proposed total for remaining species) and how to expose
     source-not-recommended white spruce without silently removing engine
-    support. Resolve Payandeh/Parresol source age clocks from antecedent
+    support. Resolve Payandeh/Parresol source age bases from antecedent
     curves; do not publish verified BHA by assumption.
 5.  Approve height/SI datum metadata, especially source-supported
     above-BH Sharma2022; resolve SharmaReid2018’s documented above-BH
@@ -677,8 +677,8 @@ approved.
     the proposed Nigh2009 operational/zonal entries, or defer those
     additions. Confirm Nigh2002/2004 remain conditional modes initially.
     Verify juvenile Nigh2004’s GI-derived SI reference lineage before
-    assigning a verified reference clock/value; total input age alone
-    does not establish SI50T.
+    assigning a verified reference age and age basis; total input age
+    alone does not establish SI50T.
 7.  Leave Canadian transfer-domain expansion, stand-unknown selection
     policy, automatic regional-mode choice, rank/ties, output
     normalization and wrapper fallback **deferred** to the later
@@ -720,8 +720,8 @@ remain unimplemented with their existing statuses.
 #### Corrections and metadata placement
 
 - Changed exactly **nine cells in existing columns**: the three
-  plantation input clocks; Lafleche potential’s corrected-above-1-m
-  clock; Lafleche observed’s explicitly unresolved source clock;
+  plantation input age bases; Lafleche potential’s corrected-above-1-m
+  age basis; Lafleche observed’s explicitly unresolved source age basis;
   Huang1994/Batho2014’s required species flags; cedar GI’s height
   capability and maximum supported age50.
 - Added `R/si_model_metadata.R` with shared internal metadata tables and
@@ -732,12 +732,12 @@ remain unimplemented with their existing statuses.
   currently contain 42 conditional/species rows for29 variants; empty
   child tables explicitly mean not yet encoded, never unrestricted
   applicability.
-- Separated SI reference/input clocks (including Huang2009’s total input
-  age), SI/height datums, configurable native references,
-  converted/nominal reference caveats, ecological IQS and inherent HI.
-  Payandeh’s nine reference ages come from the existing compiled
-  `index_age` data; configurable native reference ages are derived from
-  engine formals rather than a duplicate defaults table.
+- Separated site-index reference and input age bases (including
+  Huang2009’s total input age), SI/height datums, configurable native
+  references, converted/nominal reference caveats, ecological IQS and
+  inherent HI. Payandeh’s nine reference ages come from the existing
+  compiled `index_age` data; configurable native reference ages are
+  derived from engine formals rather than a duplicate defaults table.
 - Preserved every raw `fixed_args` value. Only Pregent2010/2016’s
   `base_age=50` arguments are marked `plot_only`; their native
   references remain25. Other fixed selectors are marked `variant`.
@@ -751,10 +751,10 @@ remain unimplemented with their existing statuses.
   unchanged.
 - Retained disputed Scott-Voorhis/Lundgren legacy input labels with
   explicit unresolved claim records, rather than adopting the deferred
-  interpretations. Payandeh/Parresol source clocks, Sharma-Reid datum,
-  observed Lafleche clock, Nigh2004 reference lineage and alder SI50
-  conversion provenance remain unresolved. No Nigh2009 operational/zonal
-  IDs were added.
+  interpretations. Payandeh/Parresol source age bases, Sharma-Reid
+  datum, observed Lafleche age basis, Nigh2004 reference lineage and
+  alder SI50 conversion provenance remain unresolved. No Nigh2009
+  operational/zonal IDs were added.
 - Primary-source reinspection confirmed Sharma2022’s above-BH height
   datum. **Locator correction to Phase0:** this is *Forests*
   **13(3):430**, DOI `10.3390/f13030430`, not13:1314 as stated in the
@@ -765,12 +765,12 @@ remain unimplemented with their existing statuses.
 #### Directly affected consumers and files
 
 - `R/si_model_registry.R`: corrected legacy cells and appended nested
-  metadata; roxygen explains clock meanings, uncertainties, plot-only
-  overrides and legacy capability/age-limit semantics.
+  metadata; roxygen explains age basis meanings, uncertainties,
+  plot-only overrides and legacy capability/age-limit semantics.
 - `vignettes/articles/Site-Index-Models.qmd`: explicit
   plantation/corrected/ species-dependent/unresolved age labels,
-  including specialized ecological plots; unresolved legacy source
-  clocks are not plotted as verified BHA/total clocks. Above-BH height
+  including specialized ecological plots; unresolved legacy source age
+  bases are not plotted as verified BHA/total age bases. Above-BH height
   and dominant/codominant tree height have distinct axes; unverified
   generic sampling is no longer labelled universally “Top height”.
   Native definitions, source-population notes and plot-only SI50
@@ -927,12 +927,12 @@ ranking changes, engine changes or scientific transformations. Phases
   zone support.
 - `R/si_model_metadata.R` adds explicit engine-documented native-scale
   declarations for the remaining22 variants, yielding **64 scientific
-  definition rows for all51 variants**. Reference clocks are
-  independently declared, not inferred from input clocks. New
+  definition rows for all51 variants**. Reference age bases are
+  independently declared, not inferred from input age bases. New
   definition/evidence fields identify current engine contracts, not
-  independent publication verification; unresolved clocks/datums remain
-  unresolved. Missing definitions cannot be silently filled with an
-  assumed universal SI50 scale. Existing source disputes, conditional
+  independent publication verification; unresolved age bases/datums
+  remain unresolved. Missing definitions cannot be silently filled with
+  an assumed universal SI50 scale. Existing source disputes, conditional
   datums, Payandeh references and applicability gaps are preserved.
 
 #### Consistency checks and affected files
@@ -1023,10 +1023,10 @@ deferred pending explicit approval.
   Conventional SI, realized HI, climate inherent HI, GI and ecological
   IQS remain visible and distinct. Nothing implies they are ordinary
   automatic-dispatcher candidates.
-- Optional comparisons cover input age clock, reference age and its
-  independent clock, productivity quantity, SI/height datums and stand
-  origin. `compatibility` records each requested/actual comparison and
-  reason; `scientific_compatibility` distinguishes compatible,
+- Optional comparisons cover input age basis, reference age and its
+  independent age basis, productivity quantity, SI/height datums and
+  stand origin. `compatibility` records each requested/actual comparison
+  and reason; `scientific_compatibility` distinguishes compatible,
   incompatible, unknown and not-requested comparisons. Known mismatches
   remain in `incompatibility_reasons`; missing/unresolved information is
   separate. Disputed claim subjects prevent legacy engine age labels or
@@ -1071,7 +1071,7 @@ deferred pending explicit approval.
   normalized scopes, operation exclusions, missing inputs, forbidden
   available columns, conditional ecological requirements, climate
   quantities/inputs, native versus plot scales, species-specific
-  references, independent input/reference clocks, combined stand
+  references, independent input/reference age bases, combined stand
   origins, disputed science, info views, invalid queries and stable
   typed empty results.
 - `NEWS.md` records the feature. `NAMESPACE`, `man/find_si_models.Rd`
@@ -1087,16 +1087,16 @@ deferred pending explicit approval.
   `devtools::test(filter = "^(si_|si_model_discovery)", reporter = "summary", stop_on_failure = TRUE)`,
   including registry, contracts, numerical engine regressions and
   article-helper tests, without failures, warnings or skips. A final
-  targeted discovery run also passed after adding
-  independent-clock/combined-origin cases.
+  targeted discovery run also passed after adding independent
+  age-basis/combined-origin cases.
 - `devtools::document()`,
   [`tools::checkRd()`](https://rdrr.io/r/tools/checkRd.html) on both new
   topics, execution of both topics’ extracted examples, export checks
   and `git diff --check` passed. Initial cross-topic warnings on the
   first documentation generation resolved after the new topics existed.
   A representative Ontario black-spruce query was inspected: unresolved
-  population/clock claims remain needs-review, while known datum/origin
-  mismatches remain incompatible.
+  population/age basis claims remain needs-review, while known
+  datum/origin mismatches remain incompatible.
 - No full package check or website build was performed. Existing SI
   numerical behavior was exercised by the focused SI suite, not
   reinterpreted.
@@ -1115,7 +1115,7 @@ The user approved the suggested conservative defaults and the subsequent
 native-scale approach: “agree, continue with the suggested defaults and
 with the described approach above”.
 
-- Require the observation’s input age clock and exactly one of
+- Require the observation’s input age basis and exactly one of
   height/SI. Do not impose total age or BHA package-wide or convert
   between them.
 - SI estimation may return the selected model’s native scale without a
@@ -1167,21 +1167,21 @@ wrapper. Phase6 remains deferred.
   warning; malformed inputs, incompatible lengths and invalid/non-finite
   supplied numeric values error.
 - SI estimation can use native-scale mode without requesting a reference
-  age or SI datum. Every returned prediction carries input/reference
-  clocks, reference age, productivity quantity, independent SI/height
+  age or SI datum. Every returned prediction carries input and reference
+  age bases, reference age, productivity quantity, independent SI/height
   datums, reference-age role and native definition ID. Optional
   scientific requests filter candidates; they never change `base_age`,
-  apply plot overrides, add a height offset or convert age clocks.
-  Pregent remains native SI25.
+  apply plot overrides, add a height offset or convert between age
+  bases. Pregent remains native SI25.
 - Supplied SI requires either its originating `model_id` (declaring that
   model’s native SI) or all four definition fields: reference age,
-  reference clock, SI datum and quantity. Unpinned SI emits an
+  reference age basis, SI datum and quantity. Unpinned SI emits an
   interchangeability warning; no supplied SI is ever passed to a
   fallback model after a failed prediction. Existing source-supported
   conversions remain inside their registered engines, e.g. Huang2009’s
   total input age / BHA-reference SI variant.
 - Automatic selection excludes unknown/mismatching origin, unresolved
-  native SI definitions/source-clock disputes and known geographic
+  native SI definitions/source age-basis disputes and known geographic
   mismatches before preference ranking. BC coast/interior and SBS/ESSF
   restrictions come from existing registry/applicability metadata;
   required BEC information cannot be guessed. Free-text composition,
@@ -1213,9 +1213,9 @@ wrapper. Phase6 remains deferred.
   clipping or treating legacy plotting age caps as eligibility bounds.
   Non-finite/non-positive returned predictions are explicit failures.
   For SI estimation, fallback is restricted to the first eligible
-  model’s quantity, reference age/clock, input clock, datums and
-  reference-age role, with a fallback warning. Each model independently
-  evaluates measured height.
+  model’s quantity, reference age and age basis, input age basis, datums
+  and reference-age role, with a fallback warning. Each model
+  independently evaluates measured height.
 - Engine errors, including engine-domain errors lacking a reliably
   distinct condition class, abort with model/observation context and the
   original parent condition. They are **not** silently converted into
@@ -1238,7 +1238,7 @@ wrapper. Phase6 remains deferred.
 - Wrapper tests first failed before implementation, then passed. Tests
   compare native SI/height results directly with Pregent2010,
   Sharma2021, Huang2009, non-climate Huang2026 and Batho2014, covering
-  distinct input/reference clocks, datums, quantities and
+  distinct input and reference age bases, datums, quantities and
   native-versus-plot reference ages. Focused cases also cover stable
   ties/rank precedence after compatibility, explicit IDs, missing rows,
   recycling/mutate use, origin/geographic and disputed-science
@@ -1273,15 +1273,15 @@ eligibility, geographic applicability, or stand origin.
 
 | Family / variants | Finding | Remaining implementation issue |
 |----|----|----|
-| ScottVoorhis1986, both IDs | Equation uses total input age and SI50 total age. The optional conversion accepts BHA and adds YTBH. | Correct the reversed legacy input-clock descriptions, preserving IDs and numerical behavior. |
-| LundgrenDolid1970, both forms | Balsam fir and white spruce use BHA/SI50 BHA; the other nine species use total age/SI50 total age. | Encode clocks by species and retain the authors’ white-spruce non-recommendation. |
-| ParresolVissage1998 | Frothingham’s source data use total age; the configurable reference age uses the same clock. | Correct blanket BHA documentation/metadata; no age conversion or equation change. |
-| Nigh2004 | Juvenile observation age is total age; supplied SI is total height at BHA50, estimated through the cited GI models. | Record the mixed clocks and GI lineage; do not test this juvenile model by extrapolating to age 50. |
+| ScottVoorhis1986, both IDs | Equation uses total input age and SI50 total age. The optional conversion accepts BHA and adds YTBH. | Correct the reversed legacy input age-basis descriptions, preserving IDs and numerical behavior. |
+| LundgrenDolid1970, both forms | Balsam fir and white spruce use BHA/SI50 BHA; the other nine species use total age/SI50 total age. | Encode age bases by species and retain the authors’ white-spruce non-recommendation. |
+| ParresolVissage1998 | Frothingham’s source data use total age; the configurable reference age uses the same age basis. | Correct blanket BHA documentation/metadata; no age conversion or equation change. |
+| Nigh2004 | Juvenile observation age is total age; supplied SI is total height at BHA50, estimated through the cited GI models. | Record the mixed age bases and GI lineage; do not test this juvenile model by extrapolating to age 50. |
 | NighCourtin1998 SI50 | The paper explicitly publishes the implemented SI25-to-SI50 conversion. | Replace the unresolved-provenance record; retain the rounded, source-derived conversion role. |
 | Payandeh1974 | Author explicitly requires species-specific antecedent age definitions. Total-age evidence found for Douglas-fir and red spruce. | Inspect the remaining antecedents and the cited Douglas-fir edition before declaring the whole family resolved. |
 | SharmaReid2018 | BHA50 reference and natural origin are explicit; above-BH versus total-height response is not explicitly settled by the inspected paper. | Keep the datum dispute; do not add/subtract 1.3 m based on analogy or equation shape. |
 
-#### Scott and Voorhis (1986): source clocks established
+#### Scott and Voorhis (1986): source age bases established
 
 - Printed p.145 (PDF p.2), Equation 4 variable definitions and Table 2
   footnote explicitly define `A` as **total age** and SI as **total
@@ -1302,7 +1302,7 @@ eligibility, geographic applicability, or stand origin.
 - Source:
   `sources/site_index/Scott and Voorhis - 1986 - Northeastern Forest Survey Site Index Equations and Site Productivity Classes.pdf`.
 
-#### Lundgren and Dolid (1970): all species clocks established
+#### Lundgren and Dolid (1970): all species age bases established
 
 - Printed pp.3-4 (PDF pp.6-7), Table 1 footnote and following discussion
   explicitly identify balsam fir and white spruce as BHA-based.
@@ -1312,15 +1312,15 @@ eligibility, geographic applicability, or stand origin.
   for white spruce and balsam fir. Cooley’s paper-birch note explicitly
   specifies total age rather than BHA. This is positive evidence, not an
   inference from absent footnotes.
-- For **both forms**, observation and SI-reference clocks are therefore:
-  BHA for `ABIE.BAL` and `PICE.GLA`; total age for `PINU.RES`,
-  `PINU.BAN`, `PINU.STR`, `PICE.MAR`, `LARI.LAR`, `THUJ.OCC`,
-  `POPU.TRE`, `QUER.RUB`, and `BETU.PAP`. Reference age is 50; height/SI
-  are total height.
+- For **both forms**, observation and site-index reference age bases are
+  therefore: BHA for `ABIE.BAL` and `PICE.GLA`; total age for
+  `PINU.RES`, `PINU.BAN`, `PINU.STR`, `PICE.MAR`, `LARI.LAR`,
+  `THUJ.OCC`, `POPU.TRE`, `QUER.RUB`, and `BETU.PAP`. Reference age is
+  50; height/SI are total height.
 - Tables 2 and 3, footnote 3 (printed pp.4 and 6; PDF pp.7 and 9),
   explicitly do **not** recommend either fitted form for white spruce.
   That is a known recommendation limitation, not an unresolved age
-  clock. Proposed selection treatment: exclude white spruce
+  basis. Proposed selection treatment: exclude white spruce
   automatically while retaining discoverability and the unchanged direct
   engines. The p.4 exponential-form balsam-fir recommendation is
   restricted to stands at least 20 years old.
@@ -1421,7 +1421,7 @@ eligibility, geographic applicability, or stand origin.
   (1929, 1937, 1938) for red spruce, Sitka spruce/western hemlock, and
   ponderosa pine. The publication identifies these antecedents on p.194
   and in the p.196 bibliography. Retrieval attempts did not establish
-  the remaining clocks.
+  the remaining age bases.
 - Retain species-specific reference ages 50/80/100 and separately fitted
   height/SI directions. Do not unlock the whole family or alter
   coefficients based on the two corroborated species.
@@ -1430,7 +1430,7 @@ eligibility, geographic applicability, or stand origin.
 
 - Printed p.34 (PDF p.2) explicitly defines SI using height at 50 years
   **after reaching breast height**, and describes natural-origin site
-  trees. This establishes the age clock and stand origin, not the height
+  trees. This establishes the age basis and stand origin, not the height
   origin.
 - Printed pp.34-35 describe section heights and define the Equation 1
   response as heights `H` and `H1`; neither those passages nor the
@@ -1461,11 +1461,11 @@ eligibility, geographic applicability, or stand origin.
   metadata, evidence, engine documentation, discovery tests and
   dispatch-equivalence tests together. Preserve numerical behavior and
   legacy selectors; handle white-spruce recommendations separately from
-  clock compatibility.
+  age basis compatibility.
 - Unknown-origin default policy and specialized-family dispatch remain
   separate work. Neither was implemented by this research.
 
-#### Payandeh antecedent follow-up: downloaded originals and age clocks
+#### Payandeh antecedent follow-up: downloaded originals and age bases
 
 This follow-up supersedes the earlier “still needed” list for the
 retrieved publications only. Source PDFs are retained under the ignored
@@ -1473,7 +1473,7 @@ retrieved publications only. Source PDFs are retained under the ignored
 numbers and 1-based PDF page numbers below refer to those specific
 scans.
 
-| Payandeh species | Observation/reference-age clock | Payandeh SI reference age | Evidence |
+| Payandeh species | Observation/reference-age basis | Payandeh SI reference age | Evidence |
 |----|----|----|----|
 | Western white pine | Total age | 50 | Haig (1932), p.2 (PDF p.3), definition of total age; p.7 (PDF p.8), Figure 2, height curves explicitly plotted against total age. |
 | Lodgepole pine | Total age | 80 | Smithers (1961), p.143 (PDF p.142), Tables VIII-IX, explicitly labelled Total Age; p.54 (PDF p.53), curves standardized at 80 years. |
@@ -1501,14 +1501,14 @@ Decisive passages and interpretation:
   were adjusted to “the same index value of 60 feet at 80 years.” The
   same page cautions that this SI combines site quality and density, and
   is unsuitable for predicting stands radically changed by thinning.
-  That scientific limitation is separate from the resolved age clock.
+  That scientific limitation is separate from the resolved age basis.
 - **Meyer (1929), `Meyer1929_TB142.pdf`:** p.5 explicitly says, “In the
   following sets of tables whenever age is mentioned, total age is
   meant, unless otherwise stated.” Breast-height ring counts receive a
   15-year addition; one-foot stump counts receive seven years. The same
   page defines original red-spruce SI at “65 years total age.” Payandeh
   p.194 explicitly converts SI65 to SI50 by nonlinear interpolation;
-  this changes the reference age, not the age clock.
+  this changes the reference age, not the age basis.
 - **Meyer (1937), `Meyer1937_TB544.pdf`:** p.7 defines stand age as
   average age of sample dominant and codominant trees and says that, to
   obtain total age from breast-height borings in Oregon and Washington,
@@ -1568,8 +1568,8 @@ families.
 - Evidence separates the verified antecedent claims from the accepted
   `age_basis_assumption` and `antecedent_edition` gaps. Those gaps
   remain in `unresolved_evidence` for inspection, but do not invalidate
-  the approved total-age contract. Other models’ unresolved clock/datum
-  claims still block scientific compatibility as before.
+  the approved total-age contract. Other models’ unresolved age
+  basis/datum claims still block scientific compatibility as before.
 - `si(..., model_id = "payandeh1974", input_age_basis = "total_age")`
   can now dispatch in either direction, on each species’ native scale.
   BHA requests are incompatible, not converted. Origin/applicability
@@ -1659,7 +1659,7 @@ evidence. The previous research-only boundary is superseded for
 `sharmareid2018`:
 
 - Scientific definitions now declare **above-breast-height height and
-  SI**, BHA input/reference clocks and the unchanged native SI50
+  SI**, BHA input and reference age bases and the unchanged native SI50
   reference. Claim-level publication evidence cites p.37 and p.38,
   Figure 2 (PDF p.6), as verified; the earlier unresolved datum claim is
   replaced, not bypassed by weakening the common compatibility checks.
@@ -1672,7 +1672,7 @@ evidence. The previous research-only boundary is superseded for
 - Both explicit-ID and automatic dispatch now permit compatible
   requests. Callers must specify `height_datum = "above_breast_height"`
   in either direction. The default total-height request remains
-  incompatible. Total-height SI, total-age clocks and plantation origin
+  incompatible. Total-height SI, total-age bases and plantation origin
   remain incompatible; no 1.3 m offset, age conversion or cross-model SI
   substitution is performed.
 - Engine equations, coefficients, argument signatures, defaults, ranks
@@ -1733,8 +1733,9 @@ dispatch is still intentionally excluded.
   trajectory. Province-wide and supplied-zone modes retain their
   existing coefficients and behavior.
 - **Nigh-Courtin SI50:** Equation 7 is now verified conversion evidence.
-  Retained source coefficients, BHA reference clock, total-height datum
-  and `converted_index` role; no machine-exact H(50)=SI50 requirement.
+  Retained source coefficients, BHA reference age basis, total-height
+  datum and `converted_index` role; no machine-exact H(50)=SI50
+  requirement.
 - **Origin policy:** missing/unresolved model origin now defaults to
   natural, while known plantation and natural-and-plantation
   classifications remain unchanged. Each default has a
@@ -1747,12 +1748,12 @@ dispatch is still intentionally excluded.
   geography, composition and stand structure are not assumed
   unrestricted.
 - **Discovery/dispatch:** all 46 conventional variants now have resolved
-  clock/datum/conversion contracts. Recommendations are discoverable;
-  white-spruce non-recommendations remain explicit near-misses, and
-  numeric age limits are evaluated by dispatch, not name-only discovery.
-  Known clock/datum/origin/geography mismatches remain exclusions even
-  with an explicit ID; no generic age, height or cross-model SI
-  conversion was added. Registry ranks are unchanged.
+  age basis/datum/conversion contracts. Recommendations are
+  discoverable; white-spruce non-recommendations remain explicit
+  near-misses, and numeric age limits are evaluated by dispatch, not
+  name-only discovery. Known age basis/datum/origin/geography mismatches
+  remain exclusions even with an explicit ID; no generic age, height or
+  cross-model SI conversion was added. Registry ranks are unchanged.
 - **Documentation:** corrected five engines’ roxygen contracts and
   regenerated their Rd files, plus wrapper/registry/discovery docs. The
   SI article explains origin assumptions and uses corrected metadata for
@@ -1772,7 +1773,7 @@ Validation:
   passed all nine selected files without warnings or failures.
 - Wrapper/direct-engine equivalence covers both directions for every
   newly reconciled variant, both juvenile Nigh species, and all
-  recommended Lundgren-Dolid species. Tests cover clock mismatch
+  recommended Lundgren-Dolid species. Tests cover age basis mismatch
   rejection, origin assumptions versus known plantation/mixed origins,
   white-spruce automatic exclusion/explicit warning and the BHA19/BHA20
   recommendation boundary.
@@ -1780,7 +1781,7 @@ Validation:
   checked.
 
 The five specialized variants remain available through direct engines
-and discovery only. The observed Lafleche family’s clock remains
+and discovery only. The observed Lafleche family’s age basis remains
 unresolved within that specialized group. Those limitations, Payandeh’s
-accepted clock assumptions/edition gap and all source applicability
+accepted age basis assumptions/edition gap and all source applicability
 caveats remain visible; they were not relabelled as verified science.

@@ -4,6 +4,10 @@
 
 ### New features
 
+- Added
+  [`hg_penner2010()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hg_penner2010.md)
+  for annual small-tree height increment following FVS-ON coefficients,
+  species mappings and numerical guards.
 - Marked
   [`vol()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol.md),
   [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md),
@@ -14,7 +18,7 @@
 - Added
   [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
   for conventional non-climate site-index/height-age dispatch with
-  explicit input age clocks, native SI-definition provenance,
+  explicit input age bases, native SI-definition provenance,
   reproducible model IDs, conservative applicability checks and
   candidate diagnostics. No generic age/SI conversion or
   specialized-family selection is performed.
@@ -40,34 +44,33 @@
   ages. Continue supplying years since planting for these models;
   equations and age values are unchanged, with no nursery-age
   adjustment.
-- Reconciled the remaining conventional SI clocks/conversion provenance,
-  applied the disclosed non-plantation natural-origin default, and
-  enforced Lundgren-Dolid automatic-use recommendations while preserving
-  native equations and legacy IDs.
+- Clarified the remaining conventional SI age bases and the evidence for
+  age conversions, applied the disclosed non-plantation natural-origin
+  default, and enforced Lundgren-Dolid automatic-use recommendations
+  while preserving native equations and legacy IDs.
 - Resolved Sharma-Reid (2018) height/SI datums from Figure 2, enabling
   native above-breast-height BHA50 dispatch and compatible
   natural-origin selection without changing equations.
-- Corrected Payandeh (1974) input/reference clocks to total age,
-  retaining species-specific SI50/80/100 scales and explicitly
-  disclosing assumed clocks for balsam fir/white spruce and the
-  Douglas-fir edition caveat, without changing numerical equations.
+- Corrected Payandeh (1974) input and site-index reference age bases to
+  total age, retaining species-specific SI50/80/100 scales, documenting
+  the age-basis assumptions for balsam fir and white spruce and the
+  Douglas-fir edition caveat, and keeping the equations unchanged.
 - Added operation-aware SI input contracts and internal registry
   consistency checks, including height/SI alternatives, GI support,
   exact ecological keys and conditional subregions, and climate
   requirements/aggregation semantics. Native, variant and plotting
   arguments remain separate; no engine behaviour, model IDs or rankings
   changed.
-- Corrected plantation input ages for Auger-Ward/Prégent, the supported
-  Laflèche potential-curve corrected-age clock, cedar GI’s SI-only
-  capability, and required-species flags for Huang (1994) and Batho
-  (2014). The observed Laflèche source clock remains explicitly
-  unresolved.
+- Corrected plantation input ages for Auger-Ward/Prégent, the Laflèche
+  potential curve’s corrected-age basis, cedar GI’s SI-only capability,
+  and required-species flags for Huang (1994) and Batho (2014). The age
+  basis for the observed Laflèche curve remains unresolved.
 - Added focused scientific definitions, applicability, claim-level
   evidence, GI discrete-age support, and fixed-argument roles to
   [`si_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_model_registry.md).
-  SI reference clocks, species-specific Payandeh reference ages,
-  height/SI datums, and inherent HI are distinguished; disputed
-  interpretations remain unresolved.
+  The registry distinguishes site-index reference age bases,
+  species-specific Payandeh reference ages, height/SI datums, and
+  inherent HI; disputed interpretations remain unresolved.
 - Preserved Prégent’s SI50 plot overrides and labelled them as
   plot-only, separate from native SI25 defaults. Updated article
   age/height labels and scientific caveats without changing equations,

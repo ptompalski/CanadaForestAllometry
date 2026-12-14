@@ -48,7 +48,7 @@
 
 <p>These diagrams describe the implemented dispatcher in <a href="R/si.R">R/si.R</a>, not a proposed selection policy. Mermaid diagrams render on GitHub and in Mermaid-enabled Markdown previews.</p>
 <p><strong>Current implementation:</strong> all <strong>46 conventional variants</strong> have resolved scientific contracts and can participate in automatic selection for compatible observations. The previous unknown-origin and unresolved-definition groups are gone. Models not identified as plantation or mixed-origin now default to <strong>assumed natural origin</strong>, with the assumption retained in evidence. The <strong>five specialized variants</strong> remain outside <code><a href="reference/si.html">si()</a></code>.</p>
-<p><strong>The key rule:</strong> scientific compatibility comes before rank. Input age and the SI reference have independent clocks. The wrapper does not convert clocks, change reference ages, add height offsets or make one model’s SI interchangeable with another’s.</p>
+<p><strong>The key rule:</strong> scientific compatibility comes before rank. Input age and the SI reference age have independent age bases. The wrapper does not convert between age bases, change reference ages, add height offsets or make one model’s SI interchangeable with another’s.</p>
 <div class="section level2">
 <h2 id="id_1-inputs-and-candidate-screening">1. Inputs and candidate screening<a class="anchor" aria-label="anchor" href="#id_1-inputs-and-candidate-screening"></a></h2>
 <p>Selection is repeated independently for each observation after common-length recycling. A fixed <code>model_id</code> prevents observation-wise switching between models.</p>
@@ -77,7 +77,7 @@
 
     one --&gt; science
     scope --&gt; science
-    science["Screen every candidate:&lt;br/&gt;1. Conventional non-climate family&lt;br/&gt;2. Registered species / jurisdiction&lt;br/&gt;3. Unambiguous native SI definition&lt;br/&gt;4. Input clock + height datum match&lt;br/&gt;5. Requested SI fields match&lt;br/&gt;6. No unresolved claims for these definitions"]
+    science["Screen every candidate:&lt;br/&gt;1. Conventional non-climate family&lt;br/&gt;2. Registered species / jurisdiction&lt;br/&gt;3. Unambiguous native SI definition&lt;br/&gt;4. Input age basis + height datum match&lt;br/&gt;5. Requested SI fields match&lt;br/&gt;6. No unresolved claims for these definitions"]
     science --&gt; pass{"All scientific checks pass?"}
     pass --&gt;|No| excluded["Keep candidate as excluded&lt;br/&gt;Record incompatibility / uncertainty reasons"]
     pass --&gt;|Yes| applicability{"Origin and encoded geography&lt;br/&gt;are compatible and known?"}
@@ -146,7 +146,7 @@
     class abort,none,noresult stop;
     class failed,fallback,nextbest caution;
     class success,bestout,listout good;</code></pre>
-<p>Fallback requires the same <strong>input clock, reference age, reference clock, productivity quantity, SI datum, height datum and reference-age role</strong> as the anchor. Identical labels still do not establish cross-model SI interchangeability: fallback estimates SI afresh from measured height; it never transfers an SI value between engines.</p>
+<p>Fallback requires the same <strong>input age basis, reference age, reference age basis, productivity quantity, SI datum, height datum and reference-age role</strong> as the anchor. Identical labels still do not establish cross-model SI interchangeability: fallback estimates SI afresh from measured height; it never transfers an SI value between engines.</p>
 <p>Comparison mode can evaluate supplied SI under multiple models only as an explicitly warned, unpinned comparison. Use its originating <code>model_id</code> for a reproducible height trajectory.</p>
 </div>
 <div class="section level2">
@@ -163,11 +163,11 @@
     automatic --&gt; eitherorigin["Natural or plantation origin; BHA; SI50&lt;br/&gt;Height and SI: total; BC SBS zone required&lt;br/&gt;batho2014"]
 
     automatic --&gt; natural["38 natural-origin variants&lt;br/&gt;Source-classified or explicitly assumed"]
-    natural --&gt; total["Total input age; 10 variants&lt;br/&gt;Native SI reference clocks vary&lt;br/&gt;buckman2006&lt;br/&gt;carmean1989&lt;br/&gt;carmeanhahn1981&lt;br/&gt;huang2009_bh_age&lt;br/&gt;huang2009_total_age&lt;br/&gt;huang2026&lt;br/&gt;nigh2004&lt;br/&gt;parresolvissage1998&lt;br/&gt;payandeh1974&lt;br/&gt;scottvoorhis1986_bh_age"]
-    natural --&gt; bha["BHA input; total height and SI; 23 variants&lt;br/&gt;SI reference ages/clocks vary&lt;br/&gt;alemdag1991&lt;br/&gt;brisco2002&lt;br/&gt;carmean1996&lt;br/&gt;carmean2001&lt;br/&gt;carmean2006&lt;br/&gt;chenklinka2000&lt;br/&gt;cieszewski1993&lt;br/&gt;cieszewskibella1991&lt;br/&gt;goelz1992&lt;br/&gt;goudie1984&lt;br/&gt;huang1994&lt;br/&gt;hugarcia2009&lt;br/&gt;kerbowling1991&lt;br/&gt;nigh1997&lt;br/&gt;nigh1998&lt;br/&gt;nigh2000&lt;br/&gt;nigh2002&lt;br/&gt;nigh2009&lt;br/&gt;nigh2017&lt;br/&gt;nighcourtin1998_si25&lt;br/&gt;nighcourtin1998_si50&lt;br/&gt;scottvoorhis1986_total_age&lt;br/&gt;thrower1994"]
+    natural --&gt; total["Total input age; 10 variants&lt;br/&gt;Native site-index reference age bases vary&lt;br/&gt;buckman2006&lt;br/&gt;carmean1989&lt;br/&gt;carmeanhahn1981&lt;br/&gt;huang2009_bh_age&lt;br/&gt;huang2009_total_age&lt;br/&gt;huang2026&lt;br/&gt;nigh2004&lt;br/&gt;parresolvissage1998&lt;br/&gt;payandeh1974&lt;br/&gt;scottvoorhis1986_bh_age"]
+    natural --&gt; bha["BHA input; total height and SI; 23 variants&lt;br/&gt;SI reference ages and age bases vary&lt;br/&gt;alemdag1991&lt;br/&gt;brisco2002&lt;br/&gt;carmean1996&lt;br/&gt;carmean2001&lt;br/&gt;carmean2006&lt;br/&gt;chenklinka2000&lt;br/&gt;cieszewski1993&lt;br/&gt;cieszewskibella1991&lt;br/&gt;goelz1992&lt;br/&gt;goudie1984&lt;br/&gt;huang1994&lt;br/&gt;hugarcia2009&lt;br/&gt;kerbowling1991&lt;br/&gt;nigh1997&lt;br/&gt;nigh1998&lt;br/&gt;nigh2000&lt;br/&gt;nigh2002&lt;br/&gt;nigh2009&lt;br/&gt;nigh2017&lt;br/&gt;nighcourtin1998_si25&lt;br/&gt;nighcourtin1998_si50&lt;br/&gt;scottvoorhis1986_total_age&lt;br/&gt;thrower1994"]
     natural --&gt; naturalheight["BHA; SI50; total height / above-BH SI&lt;br/&gt;sharma2021"]
     natural --&gt; naturalabove["BHA; SI50; above-BH height and SI&lt;br/&gt;sharmareid2018&lt;br/&gt;sharma2022"]
-    natural --&gt; speciesclock["Species-dependent input and SI clocks; SI50&lt;br/&gt;BHA: balsam fir / white spruce; total: other species&lt;br/&gt;White spruce excluded automatically&lt;br/&gt;Exponential balsam fir requires BHA &gt;=20&lt;br/&gt;lundgrendolid1970_exponential_monomolecular&lt;br/&gt;lundgrendolid1970_monomolecular"]
+    natural --&gt; speciesAgeBasis["Species-dependent input and SI age bases; SI50&lt;br/&gt;BHA: balsam fir / white spruce; total: other species&lt;br/&gt;White spruce excluded automatically&lt;br/&gt;Exponential balsam fir requires BHA &gt;=20&lt;br/&gt;lundgrendolid1970_exponential_monomolecular&lt;br/&gt;lundgrendolid1970_monomolecular"]
 
     specialized --&gt; gi["Growth intercept to SI only&lt;br/&gt;nigh1998_gi&lt;br/&gt;nigh2000_gi"]
     specialized --&gt; eco["Ecological curve evaluation&lt;br/&gt;lafleche2013_potential&lt;br/&gt;lafleche2013_observed"]
@@ -177,7 +177,7 @@
     classDef caution fill:#fef3c7,stroke:#b45309,color:#111827;
     classDef separate fill:#dbeafe,stroke:#1d4ed8,color:#111827;
     class automatic,plantations,plantedbha,eitherorigin good;
-    class natural,total,bha,naturalheight,naturalabove,speciesclock caution;
+    class natural,total,bha,naturalheight,naturalabove,speciesAgeBasis caution;
     class specialized,gi,eco,climate separate;</code></pre>
 <p>Important details behind this map:</p>
 <ul><li>
@@ -189,9 +189,9 @@
 <li>
 <code>huang2009_bh_age</code> still takes <strong>total input age</strong>, despite its ID. Its native SI reference is breast-height age. <code>huang2026</code> returns non-climate realized HI, not conventional SI or climate inherent HI.</li>
 <li>
-<code>payandeh1974</code> uses total input/reference age with species-specific SI50/80/100. Balsam fir and white spruce clocks are explicit assumptions, not publication-verified; Douglas-fir retains an exact-edition caveat. These disclosed gaps do not block the approved total-age contract.</li>
+<code>payandeh1974</code> uses total input/reference age with species-specific SI50/80/100. Balsam fir and white spruce age bases are explicit assumptions, not publication-verified; Douglas-fir retains an exact-edition caveat. These disclosed gaps do not block the approved total-age contract.</li>
 <li>Natural-origin assumptions are not publication verification, and do not expand geographic, stand-structure or sampling applicability. Known plantation and mixed-origin classifications are preserved. No plantation/natural fallback or inference of missing observation origin is performed.</li>
-<li>An explicit ID still pins a model and its native scale. It can permit disclosed geographic uncertainty or a published recommendation violation with a warning; it cannot override a clock, datum or known origin/geography mismatch.</li>
+<li>An explicit ID still pins a model and its native scale. It can permit disclosed geographic uncertainty or a published recommendation violation with a warning; it cannot override a mismatch in age basis, datum, known stand origin or geography.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="id_4-implemented-source-reconciliations-and-remaining-limits">4. Implemented source reconciliations and remaining limits<a class="anchor" aria-label="anchor" href="#id_4-implemented-source-reconciliations-and-remaining-limits"></a></h2>
@@ -203,23 +203,23 @@
 <code>scottvoorhis1986_bh_age</code>, <code>scottvoorhis1986_total_age</code>
 </td>
 <td>SI50 uses total age. The legacy <code>bh_age</code> ID takes total input age (<code>FALSE</code>); the legacy <code>total_age</code> ID takes BHA (<code>TRUE</code>, source YTBH added internally).</td>
-<td>Corrected scientific labels and docs; IDs, selectors and equations retained. Do not infer input clocks from suffixes.</td>
+<td>Corrected scientific labels and docs; IDs, selectors and equations retained. Do not infer input age bases from suffixes.</td>
 </tr><tr><td>
 <code>lundgrendolid1970_exponential_monomolecular</code>, <code>lundgrendolid1970_monomolecular</code>
 </td>
-<td>Balsam fir/white spruce use BHA; the other nine species use total age. SI50 uses the corresponding clock.</td>
+<td>Balsam fir/white spruce use BHA; the other nine species use total age. SI50 uses the corresponding age basis.</td>
 <td>Species-specific definitions; white spruce excluded automatically; exponential balsam fir excluded automatically below BHA20. Explicit recommendation violations warn.</td>
 </tr><tr><td><code>parresolvissage1998</code></td>
 <td>Total input/reference age; native SI50, total height.</td>
-<td>Corrected docs and verified clock evidence; native minimum ages of 10 unchanged.</td>
+<td>Corrected docs and verified age basis evidence; native minimum ages of 10 unchanged.</td>
 </tr><tr><td><code>nigh2004</code></td>
 <td>Juvenile total-age observations; GI-derived total-height SI50 at BHA50.</td>
-<td>Independent clocks and GI provenance encoded. Not a mature trajectory or exact base-age identity.</td>
+<td>Independent age bases and GI provenance encoded. Not a mature trajectory or exact base-age identity.</td>
 </tr><tr><td><code>nighcourtin1998_si50</code></td>
 <td>Equation 7 publishes the implemented total-height SI25-to-SI50 conversion.</td>
 <td>Verified provenance; rounded conversion and <code>converted_index</code> role retained.</td>
-</tr></tbody></table><p>The detailed publication evidence and implementation handoffs are in <a href="si_improvements_plan.html">si_improvements_plan.md</a>. Uncertainty that remains visible includes assumed natural origins, the approved Payandeh clock assumptions/edition gap and incompletely encoded population/sampling limits.</p>
-<p>The five specialized variants remain outside <code><a href="reference/si.html">si()</a></code> for a separate reason: GI input, ecological IQS and climate inherent HI are different operations or quantities. Resolving their metadata does not enable conventional dispatch. The observed Lafleche family’s source clock remains unresolved within that specialized group.</p>
+</tr></tbody></table><p>The detailed publication evidence and implementation handoffs are in <a href="si_improvements_plan.html">si_improvements_plan.md</a>. Uncertainty that remains visible includes assumed natural origins, the approved Payandeh age basis assumptions/edition gap and incompletely encoded population/sampling limits.</p>
+<p>The five specialized variants remain outside <code><a href="reference/si.html">si()</a></code> for a separate reason: GI input, ecological IQS and climate inherent HI are different operations or quantities. Resolving their metadata does not enable conventional dispatch. The observed Lafleche family’s source age basis remains unresolved within that specialized group.</p>
 </div>
 <div class="section level2">
 <h2 id="id_5-options-at-a-glance">5. Options at a glance<a class="anchor" aria-label="anchor" href="#id_5-options-at-a-glance"></a></h2>
@@ -234,7 +234,7 @@
 </td>
 <td>Restrict registered coverage; no species genus fallback.</td>
 </tr><tr><td><code>input_age_basis</code></td>
-<td>Required observation clock; must match, without conversion.</td>
+<td>Required observation age basis; must match, without conversion.</td>
 </tr><tr><td>
 <code>reference_age</code>, <code>reference_age_basis</code>
 </td>
