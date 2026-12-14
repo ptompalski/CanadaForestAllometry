@@ -69,4 +69,23 @@ agb_xu2021(
 )
 ```
 
+## Regional biomass in northwestern Alberta
+
+`agb_xing2019()` implements the tree-level equations of @Xing2019 for white
+spruce, trembling aspen, and balsam poplar. It returns dry stem, branch, and
+foliage biomass, plus belowground and whole-tree totals when the selected fit
+includes roots. Supply height in metres to use the DBH–height equations, or
+omit it to use DBH alone. The default uses coefficients fitted separately for
+each component; the supplementary additive fits are available for white spruce
+and trembling aspen.
+
+```{r}
+agb_xing2019(
+  DBH = c(25, 30),
+  height = c(22, 24),
+  species = c("PICE.GLA", "POPU.TRE"),
+  variant = "additive_total"
+)
+```
+
 # References

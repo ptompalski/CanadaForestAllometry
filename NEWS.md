@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `agb_xing2019()` for individual-tree aboveground and belowground biomass in northwestern Alberta.
 - Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.
 - Added `hg_penner2010()` for annual small-tree height increment following FVS-ON coefficients, species mappings and numerical guards.
 - Marked `vol()`, `si()`, `hd()` and their public registry/discovery helpers as experimental with lifecycle documentation badges. Individual model functions and runtime behavior are unchanged.
