@@ -1,0 +1,127 @@
+#' Aboveground biomass of small peatland black spruce
+#'
+#' Predicts individual-tree oven-dry biomass with equations 1 and 2 and
+#' the weighted fits in Table 1 of Voicu et al. (2026).
+#'
+#' @param DBH Numeric diameter at breast height (1.3 m), in cm. Required for
+#'   the `dbh` and `dbh_height` variants; otherwise leave `NULL`.
+#' @param height Numeric total tree height (m). Required for the `bd_height`
+#'   and `dbh_height` variants; otherwise leave `NULL`.
+#' @param species NFI species code. Only black spruce (`PICE.MAR`, the
+#'   default) is supported; compact `PICEMAR` is also accepted.
+#' @param ecozone Character fit selector: `"BP"` (Boreal Plains), `"TP"`
+#'   (Taiga Plains), or `"BP+TP"` (pooled, the default). The height-inclusive
+#'   variants are only available for `"BP+TP"`.
+#' @param BD Numeric basal diameter (cm), measured at the base of the tree.
+#'   Required for the `bd` and `bd_height` variants; otherwise leave `NULL`.
+#' @param variant One of `"dbh"` (default), `"bd"`, `"dbh_height"`, or
+#'   `"bd_height"`. Use basal diameter when DBH cannot be measured.
+#'
+#' @return A tibble with `agb_stemwood` (inside bark), `agb_bark`,
+#'   `agb_branches`, `agb_foliage`, and `agb_total` (the sum of the four
+#'   components), in kg of oven-dry biomass per tree.
+#'
+#' @details
+#' Diameters and height must be positive, and `dbh_height` requires height
+#' of at least 1.3 m. Tree-level inputs must have a common length or length
+#' one (recycled). Predictions outside the observed field ranges
+#' (BD 0.6--12.3 cm, DBH 0.1--7.7 cm, or height 0.4--7.74 m) are returned
+#' with an extrapolation warning. Both height-inclusive variants use metres,
+#' as in Equation 2; the BD-H summary on page 4 lists centimetres, which
+#' are inconsistent with the fitted coefficients and companion tree data.
+#'
+#' @references
+#' Voicu, M., Metsaranta, J., Hararuk, O., Shaw, C., Rea, T., Groenewegen, K.,
+#' Smith, L., Zhang, G., Fellows, M., Kurz, W., and Bona, K. (2026).
+#' Revised allometric representations for small black spruce trees on treed
+#' peatlands of Canada: individual-tree and plot-level models and their
+#' implementation into the Canadian model for peatlands. Wetlands Ecology
+#' and Management, 34, 76. \doi{10.1007/s11273-026-10146-8}.
+#' @seealso [agb_lambert_ung()] for national biomass equations.
+#' @examples
+#' agb_voicu2026(DBH = c(2, 4), ecozone = "TP")
+#' agb_voicu2026(BD = c(1, 2), height = c(0.6, 1.2), variant = "bd_height")
+#' @export
+agb_voicu2026 <- function(
+    DBH = NULL,
+    height = NULL,
+    species = "PICE.MAR",
+    ecozone = "BP+TP",
+    BD = NULL,
+    variant = c("dbh", "bd", "dbh_height", "bd_height")
+) {
+  variant <- rlang::arg_match(variant)
+  model <- switch(variant, dbh = "DBH", bd = "BD", dbh_height = "DBH-H", bd_height = "BD-H")
+  use_bd <- variant %in% c("bd", "bd_height")
+  use_height <- variant %in% c("dbh_height", "bd_height")
+  diameter_arg <- if (use_bd) "BD" else "DBH"
+  unused_arg <- if (use_bd) "DBH" else "BD"
+  unused_diameter <- if (use_bd) DBH else BD
+  if (!is.null(unused_diameter)) {
+    cli::cli_abort("Variant {.val {variant}} does not use {.arg {unused_arg}}.")
+  }
+  diameter <- if (use_bd) BD else DBH
+  assert_numeric_vec(diameter, diameter_arg, gt = 0)
+
+  if (use_height) {
+    if (use_bd) {
+      assert_numeric_vec(height, "height", gt = 0)
+    } else {
+      assert_numeric_vec(height, "height", gte = 1.3)
+    }
+  } else if (!is.null(height)) {
+    cli::cli_abort("Variant {.val {variant}} does not use {.arg height}.")
+  }
+
+  params <- .get_internal_data("parameters_Voicu2026")
+  params <- params[params$model == model, ]
+  species <- standardize_species_code(species)
+  assert_choice(species, "species", unique(params$nfi_species), multiple = TRUE)
+  assert_choice(ecozone, "ecozone", unique(params$ecozone), multiple = TRUE)
+
+  inputs <- list(species = species, ecozone = ecozone)
+  inputs[[diameter_arg]] <- diameter
+  if (use_height) {
+    inputs$height <- height
+  }
+  n <- if (any(lengths(inputs) == 0L)) 0L else NULL
+  x <- do.call(assert_len_compat, c(inputs, list(.n = n)))
+  rows <- if (identical(n, 0L)) integer() else seq_along(x[[diameter_arg]])
+  diameter <- x[[diameter_arg]][rows]
+  ecozone <- x$ecozone[rows]
+  height <- x$height[rows]
+
+  out <- lapply(split(params, params$component), function(p) {
+    p <- p[match(ecozone, p$ecozone), ]
+    biomass <- p$a * diameter^p$b
+    if (use_height) {
+      biomass <- biomass * height^p$c
+    }
+    biomass
+  })
+  agb_total <- out$stemwood + out$bark + out$branches + out$foliage
+  if (any(!is.finite(agb_total) | agb_total <= 0)) {
+    cli::cli_abort("The supplied inputs do not yield positive, finite biomass.")
+  }
+
+  limits <- if (use_bd) c(0.6, 12.3) else c(0.1, 7.7)
+  outside <- diameter < limits[1L] | diameter > limits[2L]
+  if (use_height) {
+    outside <- outside | height < 0.4 | height > 7.74
+  }
+  if (any(outside)) {
+    n_out <- sum(outside)
+    cli::cli_warn(
+      "{n_out} row{?s} outside the Voicu et al. observed ranges; predictions are extrapolated.",
+      class = "CanadaForestAllometry_agb_out_of_range"
+    )
+  }
+
+  tibble::tibble(
+    agb_stemwood = out$stemwood,
+    agb_bark = out$bark,
+    agb_branches = out$branches,
+    agb_foliage = out$foliage,
+    agb_total = agb_total
+  )
+}

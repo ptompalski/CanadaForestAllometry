@@ -107,4 +107,19 @@ or Taiga Shield shrub-volume fit. The default `variant = "llrc"` applies the
 published log-bias correction. The pooled alternative predictors use
 `variant = "nls"`.
 
+## Small black spruce on treed peatlands
+
+`agb_voicu2026()` implements the individual-tree equations of @Voicu2026
+for small black spruce in the Boreal Plains and Taiga Plains. It returns
+dry stemwood, bark, branch, and foliage biomass and their total in kg per
+tree. The diameter-only fits use either basal diameter (`BD`) or diameter at
+breast height (`DBH`), in cm, and can be selected by ecozone. With total
+height in metres, choose `bd_height` or `dbh_height`; those fits pool the
+two ecozones. Use basal diameter for trees too short to measure DBH.
+
+```{r}
+agb_voicu2026(DBH = c(2, 4), ecozone = "TP")
+agb_voicu2026(BD = c(1, 2), height = c(0.6, 1.2), variant = "bd_height")
+```
+
 # References

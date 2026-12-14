@@ -110,6 +110,12 @@ parameters_Flade2020 <- readr::read_csv(
   show_col_types = FALSE
 )
 
+# data - small peatland black spruce biomass parameters (Voicu et al. 2026) ####
+parameters_Voicu2026 <- readr::read_csv(
+  "data-raw/Voicu2026_parameters.csv",
+  show_col_types = FALSE
+)
+
 
 # data - model parameters for the Canadian national taper models (Ung et al 2013) ####
 # original csv files with model parameters provided by Juha Metsaranta.
@@ -2122,6 +2128,7 @@ internal_objs <- c(
   "parameters_Xu2021",
   "parameters_Xing2019",
   "parameters_Flade2020",
+  "parameters_Voicu2026",
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
   "parameters_Honer",

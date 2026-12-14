@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `agb_voicu2026()` for individual-tree aboveground biomass of small peatland black spruce.
 - Added `agb_flade2020()` for aboveground biomass of boreal shrubs and short-stature trees in the Northwest Territories.
 - Added `agb_xing2019()` for individual-tree aboveground and belowground biomass in northwestern Alberta.
 - Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.
