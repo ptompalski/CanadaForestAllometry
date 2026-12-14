@@ -157,69 +157,68 @@ standardize_species_code <- function(x, keep_all = TRUE) {
 }
 
 
+.ecozone_key <- function(x) {
+  key <- stringi::stri_trans_general(tolower(stringr::str_squish(x)), "Latin-ASCII")
+  gsub(" *\\+ *", "+", key)
+}
+
+.validate_ecozone_input <- function(ecozone) {
+  if ((!is.numeric(ecozone) && !is.character(ecozone) && !is.factor(ecozone)) ||
+      is.complex(ecozone) || !is.null(dim(ecozone))) {
+    cli::cli_abort("{.arg ecozone} must be a numeric or character vector, or a factor.")
+  }
+  if (anyNA(ecozone)) {
+    cli::cli_abort("{.arg ecozone} cannot contain NA values.")
+  }
+}
+
 standardize_ecozone <- function(ecozone) {
   if (is.null(ecozone)) {
     return(NULL)
   }
+  .validate_ecozone_input(ecozone)
 
-  ez <- as.vector(ecozone)
-
-  # Build long lookup: one row per allowed name
-  lookup_long <- ecozones |>
-    tidyr::pivot_longer(
-      cols = c(ecozone_name_en, ecozone_name_fr),
-      names_to = "lang",
-      values_to = "name"
-    ) |>
-    dplyr::mutate(
-      key = stringi::stri_trans_general(tolower(trimws(name)), "Latin-ASCII")
+  codes <- ecozones$ecozone
+  keys <- .ecozone_key(as.character(ecozone))
+  numbers <- if (is.numeric(ecozone)) ecozone else suppressWarnings(as.numeric(keys))
+  numeric_input <- if (is.numeric(ecozone)) rep(TRUE, length(ecozone)) else !is.na(numbers)
+  invalid <- numeric_input & !numbers %in% codes
+  if (any(invalid)) {
+    bad <- unique(ecozone[invalid])
+    cli::cli_abort(
+      "Invalid ecozone number(s): {.val {bad}}. Use whole numbers 1-15.",
+      class = "ctae_invalid_ecozone"
     )
-
-  # Output vector
-  out <- rep(NA_integer_, length(ez))
-
-  # Identify numeric-like elements (works for mixed vectors coerced to character)
-  is_num <- suppressWarnings(!is.na(as.integer(ez)))
-
-  ## ---- numeric-like inputs ----
-  if (any(is_num)) {
-    ez_num <- as.integer(ez[is_num])
-
-    if (any(!ez_num %in% 1:15, na.rm = TRUE)) {
-      bad <- unique(ez_num[!ez_num %in% 1:15])
-      rlang::abort(glue::glue(
-        "Invalid ecozone number(s): {bad}. Valid range is 1-15."
-      ))
-    }
-
-    out[is_num] <- ez_num
   }
 
-  ## ---- name inputs ----
-  is_chr <- !is_num
-  if (any(is_chr)) {
-    ez_key <- stringi::stri_trans_general(
-      tolower(trimws(as.character(ez[is_chr]))),
-      "Latin-ASCII"
+  aliases <- c(
+    "taiga plains" = 4L, "tp" = 4L, "mixedwood plains" = 8L,
+    "boreal plains" = 9L, "bp" = 9L, "hudson plains" = 15L
+  )
+  lookup <- c(
+    stats::setNames(
+      c(codes, codes),
+      .ecozone_key(c(ecozones$ecozone_name_en, ecozones$ecozone_name_fr))
+    ),
+    aliases
+  )
+  out <- as.integer(numbers)
+  out[!numeric_input] <- as.integer(lookup[keys[!numeric_input]])
+  if (anyNA(out)) {
+    bad <- unique(ecozone[is.na(out)])
+    cli::cli_abort(
+      "Unknown ecozone name(s): {.val {bad}}. Use numbers 1-15 or official ecozone names.",
+      class = "ctae_unknown_ecozone"
     )
-
-    idx <- match(ez_key, lookup_long$key)
-    matched <- lookup_long$ecozone[idx]
-
-    if (anyNA(matched)) {
-      bad <- unique(as.character(ez[is_chr])[is.na(matched)])
-
-      rlang::abort(
-        glue::glue(
-          "Unknown ecozone name(s): {bad}. Use numbers 1-15 or official ecozone names."
-        ),
-        class = "ctae_unknown_ecozone"
-      )
-    }
-
-    out[is_chr] <- matched
   }
+  out
+}
 
+.ecozone_fit_key <- function(ecozone, special) {
+  .validate_ecozone_input(ecozone)
+  special_fit <- .ecozone_key(as.character(ecozone)) == .ecozone_key(special)
+  out <- rep(special, length(ecozone))
+  out[!special_fit] <- as.character(standardize_ecozone(ecozone[!special_fit]))
   out
 }
 

@@ -31,11 +31,23 @@ test_that("Voicu rejects unavailable fits and invalid predictors", {
   expect_error(agb_voicu2026(2, height = 1, variant = "dbh_height"), "height.*>= 1.3")
   expect_error(agb_voicu2026(2, height = 3, ecozone = "TP", variant = "dbh_height"), "Valid choices: BP\\+TP")
   expect_error(agb_voicu2026(2, species = "PICE.GLA"), "Invalid: PICE.GLA")
-  expect_error(agb_voicu2026(2, ecozone = "XX"), "Invalid: XX")
+  expect_error(agb_voicu2026(2, ecozone = "XX"), class = "ctae_unknown_ecozone")
+  expect_error(agb_voicu2026(2, ecozone = "Taiga Shield"), "Valid choices:")
   expect_error(agb_voicu2026(0), "DBH.*> 0")
   expect_error(agb_voicu2026(BD = Inf, variant = "bd"), "BD.*finite")
   expect_error(agb_voicu2026(1:3, ecozone = c("BP", "TP")), "Incompatible input lengths")
   expect_error(agb_voicu2026(1e200), "positive, finite biomass")
+})
+
+test_that("Voicu accepts shared ecozone identifiers without changing pooled fits", {
+  expect_equal(
+    agb_voicu2026(2, ecozone = c(9, " taiga plains ", "bp + tp")),
+    agb_voicu2026(2, ecozone = c("BP", "TP", "BP+TP"))
+  )
+  expect_equal(
+    agb_voicu2026(2, height = 2, ecozone = "bp + tp", variant = "dbh_height"),
+    agb_voicu2026(2, height = 2, variant = "dbh_height")
+  )
 })
 
 test_that("Voicu DBH-only biomass agrees with Figure 2B within graphical tolerance", {

@@ -461,7 +461,7 @@ CodesEcozones <- tribble(
          6 , "Boreal Shield"      , "Bouclier boréal"          ,
          7 , "Atlantic Maritime"  , "Maritime de l'Atlantique" ,
          8 , "MixedWood Plain"    , "Plaines à foréts mixtes"  ,
-         9 , "Boreal PLain"       , "Plaines boréales"         ,
+         9 , "Boreal Plain"       , "Plaines boréales"         ,
         10 , "Prairie"            , "Prairies"                 ,
         11 , "Taiga Cordillera"   , "Taïga de la Cordillère"   ,
         12 , "Boreal Cordillera"  , "Cordillère borèale"       ,
@@ -778,24 +778,7 @@ parameters_v2b <- list(
 
 # ecozone - internal dataset
 
-ecozones <- tribble(
-  ~ecozone , ~ecozone_name_en     , ~ecozone_name_fr           ,
-         1 , "Arctic Cordillera"  , "Cordillère arctique"      ,
-         2 , "Northern Arctic"    , "Haut-Arctique"            ,
-         3 , "Southern Arctic"    , "Bas-Arctique"             ,
-         4 , "Taiga Plain"        , "Taïga des plaines"        ,
-         5 , "Taiga Shield"       , "Taïga du Bouclier"        ,
-         6 , "Boreal Shield"      , "Bouclier boréal"          ,
-         7 , "Atlantic Maritime"  , "Maritime de l'Atlantique" ,
-         8 , "MixedWood Plain"    , "Plaines à foréts mixtes"  ,
-         9 , "Boreal Plain"       , "Plaines boréales"         ,
-        10 , "Prairie"            , "Prairies"                 ,
-        11 , "Taiga Cordillera"   , "Taïga de la Cordillère"   ,
-        12 , "Boreal Cordillera"  , "Cordillère borèale"       ,
-        13 , "Pacific Maritime"   , "Maritime du Pacifique"    ,
-        14 , "Montane Cordillera" , "Cordillère montagnarde"   ,
-        15 , "Hudson Plain"       , "Plaines hudsonniennes"
-)
+ecozones <- CodesEcozones
 
 # usethis::use_data(ecozones, overwrite = T, internal = TRUE)
 

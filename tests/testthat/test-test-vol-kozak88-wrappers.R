@@ -33,6 +33,27 @@ test_that("vol_* kozak88 wrappers return expected shape and non-negative volumes
   }
 })
 
+test_that("Klos selects regional coefficients for equivalent ecozone identifiers", {
+  regional <- function(zone) vol_klos2007(20, 15, "PICE.GLA", ecozone = zone)
+  expect_no_warning(shield <- regional("Boreal Shield"))
+  expect_no_warning(plains <- regional("Boreal Plains"))
+  expect_false(isTRUE(all.equal(shield, regional("Province"))))
+  expect_false(isTRUE(all.equal(plains, shield)))
+  expect_equal(regional(6), shield)
+  expect_equal(regional("Bouclier boréal"), shield)
+  expect_equal(regional("BP"), plains)
+  expect_equal(regional("9"), plains)
+  expect_equal(
+    get_volume_params("regional_klos2007", "PICE.GLA", subregion = "6")$Subregion,
+    "Boreal Shield"
+  )
+  dispatched <- vol(20, 15, "PICE.GLA", "MB", subregion = "6", pick_best = FALSE)[[1]]
+  expect_equal(dispatched$vol_total[dispatched$model_id == "regional_klos2007"], shield$vol_total)
+  expect_warning(fallback <- regional("Taiga Plains"), "using Province parameters")
+  expect_equal(fallback, regional("Province"))
+  expect_error(regional("Not an ecozone"), class = "ctae_unknown_ecozone")
+})
+
 test_that("vol_kozak88_engine recycles scalars and returns correct row count", {
   # call engine directly (internal); use ::: in tests
   skip_if_not(

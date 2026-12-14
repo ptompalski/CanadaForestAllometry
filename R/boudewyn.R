@@ -432,7 +432,9 @@ v2b_clamp_x_table7 <- function(x, caps) {
 #' @param value_type One of "vol" or "agb".
 #' @param species Character vector. NFI species codes (e.g., "PICE.MAR").
 #' @param jurisdiction Character vector. Jurisdiction code (e.g., "AB").
-#' @param ecozone Ecozone identifier. Either: numeric ecozone code (1–15) or official ecozone name (English or French; case-insensitive).
+#' @param ecozone Ecozone code (1–15, number or string) or English or French
+#'   name, matched without regard to case or accents. `"BP"` and `"TP"` are
+#'   accepted for Boreal Plains and Taiga Plains.
 #' @param renormalize Logical. Renormalize after capping to sum to 1.
 #' @param clamp_x Logical. Clamp x to \code{[x_min, x_max]} from Table 7 before evaluating.
 #'
@@ -718,7 +720,9 @@ v2b_biomass_components <- function(
 #'   Genus-level codes (\code{"PICE.SPP"}) and variety-level codes
 #'   (\code{"PICE.MAR.AAA"}) are supported.
 #' @param jurisdiction Character vector. Jurisdiction code (e.g., \code{"AB"}).
-#' @param ecozone Ecozone identifier. Either: numeric ecozone code (1–15) or official ecozone name (English or French; case-insensitive).
+#' @param ecozone Ecozone code (1–15, number or string) or English or French
+#'   name, matched without regard to case or accents. `"BP"` and `"TP"` are
+#'   accepted for Boreal Plains and Taiga Plains.
 #' @param include_props Logical. If TRUE, include biomass proportions
 #'   (\code{p_sw}, \code{p_sb}, \code{p_br}, \code{p_fl}) in the output.
 #' @param include_intermediates Logical. If TRUE, include intermediate stem-biomass

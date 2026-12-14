@@ -9,9 +9,10 @@
 #'   and `dbh_height` variants; otherwise leave `NULL`.
 #' @param species NFI species code. Only black spruce (`PICE.MAR`, the
 #'   default) is supported; compact `PICEMAR` is also accepted.
-#' @param ecozone Character fit selector: `"BP"` (Boreal Plains), `"TP"`
-#'   (Taiga Plains), or `"BP+TP"` (pooled, the default). The height-inclusive
-#'   variants are only available for `"BP+TP"`.
+#' @param ecozone Boreal Plains (9, `"BP"`), Taiga Plains (4, `"TP"`), or
+#'   `"BP+TP"` (pooled, the default). Accepts numeric codes, numeric strings,
+#'   and English or French names. The height-inclusive variants are only
+#'   available for `"BP+TP"`.
 #' @param BD Numeric basal diameter (cm), measured at the base of the tree.
 #'   Required for the `bd` and `bd_height` variants; otherwise leave `NULL`.
 #' @param variant One of `"dbh"` (default), `"bd"`, `"dbh_height"`, or
@@ -77,9 +78,14 @@ agb_voicu2026 <- function(
   params <- params[params$model == model, ]
   species <- standardize_species_code(species)
   assert_choice(species, "species", unique(params$nfi_species), multiple = TRUE)
-  assert_choice(ecozone, "ecozone", unique(params$ecozone), multiple = TRUE)
+  params$fit_key <- .ecozone_fit_key(params$ecozone, "BP+TP")
+  fit <- .ecozone_fit_key(ecozone, "BP+TP")
+  if (any(!fit %in% params$fit_key)) {
+    valid <- unique(params$ecozone)
+    cli::cli_abort("No fit for the requested {.arg ecozone}. Valid choices: {valid}.")
+  }
 
-  inputs <- list(species = species, ecozone = ecozone)
+  inputs <- list(species = species, ecozone = fit)
   inputs[[diameter_arg]] <- diameter
   if (use_height) {
     inputs$height <- height
@@ -92,7 +98,7 @@ agb_voicu2026 <- function(
   height <- x$height[rows]
 
   out <- lapply(split(params, params$component), function(p) {
-    p <- p[match(ecozone, p$ecozone), ]
+    p <- p[match(ecozone, p$fit_key), ]
     biomass <- p$a * diameter^p$b
     if (use_height) {
       biomass <- biomass * height^p$c

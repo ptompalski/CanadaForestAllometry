@@ -103,7 +103,9 @@ total_to_merch_prop <- function(vol_total, k, a, b, c) {
 #' @param vol_total Numeric vector. Total volume per hectare (all live trees).
 #' @param species Character vector. NFI species codes (e.g. \code{"PICE.MAR"}). Only genus is used.
 #' @param jurisdiction Character vector. Jurisdiction code (e.g. \code{"AB"}).
-#' @param ecozone Ecozone identifier. Either: numeric ecozone code (1–15) or official ecozone name (English or French; case-insensitive).
+#' @param ecozone Ecozone code (1–15, number or string) or English or French
+#'   name, matched without regard to case or accents. `"BP"` and `"TP"` are
+#'   accepted for Boreal Plains and Taiga Plains.
 #' @param include_props Logical. If TRUE, return the predicted merchantable proportion.
 #' @param clamp_prop Logical. If TRUE (default), clamp predicted proportion to \code{[0, 1]}.
 #' @param warn_outside Logical. If TRUE (default), warn when \code{vol_total < volmin}.

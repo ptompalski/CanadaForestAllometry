@@ -22,7 +22,8 @@ e.g. \code{"national_ung_dbh"} or \code{"regional_kozak88"}.}
 Used for regional models when the parameter table includes a \code{Province} column.}
 
 \item{subregion}{Subregion identifier (BEC zone in BC).
-Used for regional models when the parameter table includes a \code{Subregion} column.}
+Used for regional models when the parameter table includes a \code{Subregion}
+column. For Klos, accepts the same ecozone identifiers as \code{\link[=vol_klos2007]{vol_klos2007()}}.}
 
 \item{strict}{Logical. If \code{TRUE}, throw an error when no matching parameters
 are found. If \code{FALSE} (default), returns an empty tibble.}

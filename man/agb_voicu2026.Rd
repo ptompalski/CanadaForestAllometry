@@ -23,9 +23,10 @@ and \code{dbh_height} variants; otherwise leave \code{NULL}.}
 \item{species}{NFI species code. Only black spruce (\code{PICE.MAR}, the
 default) is supported; compact \code{PICEMAR} is also accepted.}
 
-\item{ecozone}{Character fit selector: \code{"BP"} (Boreal Plains), \code{"TP"}
-(Taiga Plains), or \code{"BP+TP"} (pooled, the default). The height-inclusive
-variants are only available for \code{"BP+TP"}.}
+\item{ecozone}{Boreal Plains (9, \code{"BP"}), Taiga Plains (4, \code{"TP"}), or
+\code{"BP+TP"} (pooled, the default). Accepts numeric codes, numeric strings,
+and English or French names. The height-inclusive variants are only
+available for \code{"BP+TP"}.}
 
 \item{BD}{Numeric basal diameter (cm), measured at the base of the tree.
 Required for the \code{bd} and \code{bd_height} variants; otherwise leave \code{NULL}.}

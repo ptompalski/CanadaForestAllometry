@@ -3,6 +3,8 @@
 ## New features
 
 - Added `agb_voicu2026()` for individual-tree aboveground biomass of small peatland black spruce.
+- Standardized ecozone inputs across biomass and volume models while preserving model-specific fit choices.
+- Fixed `vol_klos2007()` so supported ecozones use the regional coefficients instead of the provincial fallback.
 - Added `agb_flade2020()` for aboveground biomass of boreal shrubs and short-stature trees in the Northwest Territories.
 - Added `agb_xing2019()` for individual-tree aboveground and belowground biomass in northwestern Alberta.
 - Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.

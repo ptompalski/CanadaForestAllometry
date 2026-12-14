@@ -29,9 +29,10 @@ fit are not automatically assigned to another taxon or pool.}
 \item{plant_group}{One of \code{"shrub"}, \code{"tree"}, or \code{"combined"} for the
 general shrub-and-tree fit. The combined fit does not accept \code{species}.}
 
-\item{ecozone}{Optional scalar character, \code{"Taiga Plains"} or
-\code{"Taiga Shield"}, selecting a regional shrub-volume fit. Must not be
-supplied with \code{species}.}
+\item{ecozone}{Optional single ecozone: Taiga Plains (4) or Taiga Shield
+(5), selecting a regional shrub-volume fit. Accepts the code (number or
+string), English or French name, or \code{"TP"} for Taiga Plains. Must not
+be supplied with \code{species}.}
 
 \item{predictor}{Scalar character selecting the measurement. Defaults to
 \code{"shrub_volume"} for shrubs, \code{"area_at_0_3m"} for trees, and

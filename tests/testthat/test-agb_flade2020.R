@@ -193,3 +193,10 @@ test_that("Flade rejects incompatible fits and ambiguous or invalid inputs", {
   expect_identical(tree(numeric(), "PICE.GLA")$agb_total, numeric())
   expect_identical(tree(1, character())$agb_total, numeric())
 })
+test_that("Flade accepts shared ecozone identifiers for regional shrub fits", {
+  expected <- agb_flade2020(2, plant_group = "shrub", ecozone = "Taiga Plains")
+  for (zone in list(4, "4", "TP", "Taïga des plaines")) {
+    expect_equal(agb_flade2020(2, plant_group = "shrub", ecozone = zone), expected)
+  }
+  expect_error(agb_flade2020(2, plant_group = "shrub", ecozone = c(4, 5)), "length 1")
+})

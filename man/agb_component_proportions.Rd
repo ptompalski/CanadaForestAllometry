@@ -25,7 +25,9 @@ when value_type = "agb".}
 
 \item{jurisdiction}{Character vector. Jurisdiction code (e.g., "AB").}
 
-\item{ecozone}{Ecozone identifier. Either: numeric ecozone code (1–15) or official ecozone name (English or French; case-insensitive).}
+\item{ecozone}{Ecozone code (1–15, number or string) or English or French
+name, matched without regard to case or accents. \code{"BP"} and \code{"TP"} are
+accepted for Boreal Plains and Taiga Plains.}
 
 \item{renormalize}{Logical. Renormalize after capping to sum to 1.}
 

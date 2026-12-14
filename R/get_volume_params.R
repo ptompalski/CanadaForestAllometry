@@ -17,7 +17,8 @@
 #' @param jurisdiction Province/jurisdiction code (e.g., \code{"BC"}, \code{"AB"}).
 #'   Used for regional models when the parameter table includes a \code{Province} column.
 #' @param subregion Subregion identifier (BEC zone in BC).
-#'   Used for regional models when the parameter table includes a \code{Subregion} column.
+#'   Used for regional models when the parameter table includes a \code{Subregion}
+#'   column. For Klos, accepts the same ecozone identifiers as [vol_klos2007()].
 #' @param strict Logical. If \code{TRUE}, throw an error when no matching parameters
 #'   are found. If \code{FALSE} (default), returns an empty tibble.
 #'
@@ -125,7 +126,12 @@ get_volume_params <- function(
       nzchar(subregion) &&
       subregion != "ALL"
   ) {
-    out <- out[out$Subregion == subregion, , drop = FALSE]
+    keep <- if (model_id == "regional_klos2007") {
+      .ecozone_fit_key(out$Subregion, "Province") == .ecozone_fit_key(subregion, "Province")
+    } else {
+      out$Subregion == subregion
+    }
+    out <- out[keep, , drop = FALSE]
   }
 
   out <- tibble::as_tibble(out)

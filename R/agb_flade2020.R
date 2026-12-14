@@ -15,9 +15,10 @@
 #'   fit are not automatically assigned to another taxon or pool.
 #' @param plant_group One of `"shrub"`, `"tree"`, or `"combined"` for the
 #'   general shrub-and-tree fit. The combined fit does not accept `species`.
-#' @param ecozone Optional scalar character, `"Taiga Plains"` or
-#'   `"Taiga Shield"`, selecting a regional shrub-volume fit. Must not be
-#'   supplied with `species`.
+#' @param ecozone Optional single ecozone: Taiga Plains (4) or Taiga Shield
+#'   (5), selecting a regional shrub-volume fit. Accepts the code (number or
+#'   string), English or French name, or `"TP"` for Taiga Plains. Must not
+#'   be supplied with `species`.
 #' @param predictor Scalar character selecting the measurement. Defaults to
 #'   `"shrub_volume"` for shrubs, `"area_at_0_3m"` for trees, and
 #'   `"cross_sectional_area"` for the combined fit.
@@ -108,8 +109,15 @@ agb_flade2020 <- function(
     if (plant_group != "shrub" || predictor != "shrub_volume") {
       cli::cli_abort("{.arg ecozone} is only supported for shrub volume fits.")
     }
-    assert_choice(ecozone, "ecozone", stats::na.omit(p$ecozone))
-    row <- match(ecozone, p$ecozone)
+    if (length(ecozone) != 1L) {
+      cli::cli_abort("{.arg ecozone} must be length 1.")
+    }
+    regional <- which(!is.na(p$ecozone))
+    idx <- match(standardize_ecozone(ecozone), standardize_ecozone(p$ecozone[regional]))
+    if (is.na(idx)) {
+      cli::cli_abort("No regional shrub-volume fit for {.arg ecozone} {.val {ecozone}}.")
+    }
+    row <- regional[idx]
   } else if (is.null(species)) {
     row <- which(pooled)
   } else {
