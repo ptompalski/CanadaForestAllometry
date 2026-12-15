@@ -20,6 +20,8 @@ vignettes/.quarto/_freeze/
 !/tmp/generate_agb_voicu2026_comparison_values.R
 !/tmp/agb_bondlamberty2002_comparison_values.csv
 !/tmp/generate_agb_bondlamberty2002_comparison_values.R
+!/tmp/agb_casehall2008_comparison_values.csv
+!/tmp/generate_agb_casehall2008_comparison_values.R
 !/tmp/generate_hg_penner2010_comparison_values.R
 .tmp
 .tmp_r

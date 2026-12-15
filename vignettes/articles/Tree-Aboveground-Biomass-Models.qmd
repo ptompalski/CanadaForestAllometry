@@ -51,6 +51,8 @@ trees |>
 
 ## Other AGB models
 
+- `agb_casehall2008()` — DBH-only estimates of total aboveground biomass
+  for ten boreal tree species in west-central Canada [@CaseHall2008].
 - `agb_bondlamberty2002()` — Stand-age and diameter equations for trembling
   aspen, paper birch, black spruce, jack pine, tamarack, and willow in
   post-fire stands near Thompson and Leaf Rapids, northern Manitoba
