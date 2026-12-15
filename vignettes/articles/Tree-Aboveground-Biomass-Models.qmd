@@ -55,6 +55,8 @@ trees |>
   interior Douglas-fir near Williams Lake, British Columbia [@MarshallWang1995].
 - `agb_ker1980()` — DBH-only fits for oven-dry and fresh aboveground weight
   of ten tree species in Cumberland County, Nova Scotia [@Ker1980b].
+- `agb_ker1984()` — Additive DBH-only and DBH-plus-height estimates of fresh
+  and oven-dry tree biomass in New Brunswick and Nova Scotia [@Ker1984].
 - `agb_freedman1982()` — DBH-only fits for oven-dry and fresh aboveground
   weight of ten tree species in central Nova Scotia, including merchantable
   stem weight [@Freedman1982].

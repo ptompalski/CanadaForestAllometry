@@ -28,6 +28,8 @@ vignettes/.quarto/_freeze/
 !/tmp/generate_agb_marshallwang1995_comparison_values.R
 !/tmp/agb_ker1980_comparison_values.csv
 !/tmp/generate_agb_ker1980_comparison_values.R
+!/tmp/agb_ker1984_comparison_values.csv
+!/tmp/generate_agb_ker1984_comparison_values.R
 !/tmp/generate_hg_penner2010_comparison_values.R
 .tmp
 .tmp_r

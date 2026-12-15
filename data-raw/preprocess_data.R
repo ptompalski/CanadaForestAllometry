@@ -138,6 +138,12 @@ parameters_Ker1980b <- readr::read_csv(
   show_col_types = FALSE
 )
 
+parameters_Ker1984 <- readr::read_csv(
+  "data-raw/Ker1984_agb_parameters.csv",
+  show_col_types = FALSE
+) |>
+  tidyr::separate_longer_delim(nfi_species, delim = "|")
+
 parameters_Freedman1982 <- readr::read_csv(
   "data-raw/Freedman1982_agb_parameters.csv",
   show_col_types = FALSE
@@ -2149,6 +2155,7 @@ internal_objs <- c(
   "parameters_CaseHall2008",
   "parameters_MarshallWang1995",
   "parameters_Ker1980b",
+  "parameters_Ker1984",
   "parameters_Freedman1982",
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
