@@ -51,6 +51,8 @@ trees |>
 
 ## Other AGB models
 
+- `agb_marshallwang1995()` — Four sets of tree-level biomass equations for
+  interior Douglas-fir near Williams Lake, British Columbia [@MarshallWang1995].
 - `agb_casehall2008()` — DBH-only estimates of total aboveground biomass
   for ten boreal tree species in west-central Canada [@CaseHall2008].
 - `agb_bondlamberty2002()` — Stand-age and diameter equations for trembling

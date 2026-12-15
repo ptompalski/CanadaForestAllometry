@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `agb_marshallwang1995()` for aboveground biomass of interior Douglas-fir in British Columbia.
 - Added `agb_casehall2008()` for total aboveground biomass of ten boreal tree species in west-central Canada.
 - Added `agb_bondlamberty2002()` for aboveground biomass of six boreal tree groups in northern Manitoba.
 - Added `agb_voicu2026()` for individual-tree aboveground biomass of small peatland black spruce.
