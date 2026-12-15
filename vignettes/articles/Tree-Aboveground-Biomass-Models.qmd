@@ -16,9 +16,9 @@ knitr:
 library(CanadaForestAllometry)
 library(dplyr)
 library(tidyr)
-library(purrr)
-library(ggplot2)
 ```
+
+## Lambert and Ung national models
 
 The `CanadaForestAllometry` package implements the national aboveground biomass (AGB) equations originally developed by @Lambert2005 and subsequently revised by @Ung2008. The revision by @Ung2008 incorporated previously unavailable British Columbia data, expanding species coverage and updating parameter estimates while preserving the original additive modelling framework.
 
@@ -26,9 +26,7 @@ These equations were derived from destructively sampled trees across Canada and 
 
 The `agb_lambert_ung()` function implements both equation systems within a single interface. When a valid height is supplied, the DBH–height formulation is used; otherwise, the DBH-only formulation is applied.
 
-
-
-## Example:
+### Example
 
 ```{r, echo=T, warning=F, message=F}
  trees <- tibble::tibble(
@@ -51,89 +49,24 @@ trees |>
 ```
 
 
-## Climate-based total biomass
+## Other AGB models
 
-`agb_xu2021()` implements the two climate-adjusted equations published by
-@Xu2021. Trembling aspen (`POPU.TRE`) needs the site's frost-free period (FFP,
-days); tamarack (`LARI.LAR`) needs mean annual temperature (MAT, °C). Both
-equations use DBH in cm and return total oven-dry biomass in kg per tree, not
-the individual components. The models were calibrated with 1961–1990
-ClimateNA normals.
-
-```{r}
-agb_xu2021(
-  DBH = c(20, 30),
-  species = c("POPU.TRE", "LARI.LAR"),
-  FFP = c(80, NA),
-  MAT = c(NA, 2)
-)
-```
-
-## Regional biomass in northwestern Alberta
-
-`agb_xing2019()` implements the tree-level equations of @Xing2019 for white
-spruce, trembling aspen, and balsam poplar. It returns dry stem, branch, and
-foliage biomass, plus belowground and whole-tree totals when the selected fit
-includes roots. Supply height in metres to use the DBH–height equations, or
-omit it to use DBH alone. The default uses coefficients fitted separately for
-each component; the supplementary additive fits are available for white spruce
-and trembling aspen.
-
-```{r}
-agb_xing2019(
-  DBH = c(25, 30),
-  height = c(22, 24),
-  species = c("PICE.GLA", "POPU.TRE"),
-  variant = "additive_total"
-)
-```
-
-## Shrubs and short-stature trees in the Northwest Territories
-
-`agb_flade2020()` implements the equations of @Flade2020 and returns total
-oven-dry aboveground biomass in kg per plant. The default shrub predictor is
-shrub volume (maximum height × line-intercept cover × width, in m³). For trees,
-the default is stem cross-sectional area at 0.30 m along the stem, in cm²; do
-not substitute DBH. The combined fit uses summed stem basal area for shrubs
-and area at 0.30 m for trees.
-
-```{r}
-agb_flade2020(0.7, "SALI.SPP", plant_group = "shrub")
-agb_flade2020(pi * (c(2, 3) / 2)^2, "PICE.MAR", plant_group = "tree")
-```
-
-Omit `species` for a multispecies fit, or specify `ecozone` for a Taiga Plains
-or Taiga Shield shrub-volume fit. The default `variant = "llrc"` applies the
-published log-bias correction. The pooled alternative predictors use
-`variant = "nls"`.
-
-## Boreal trees in northern Manitoba
-
-`agb_bondlamberty2002()` implements the pooled aboveground biomass equations of
-@BondLamberty2002 for trembling aspen, paper birch, black spruce, jack pine,
-tamarack, and willow. Supply stand age as years since wildfire and choose the
-variant that matches the diameter measurement: DBH at 1.37 m or diameter at
-the soil surface (`D0`). The function returns total and component dry biomass
-in kg per tree. The published total is fitted separately from the components.
-
-```{r}
-agb_bondlamberty2002(DBH = c(4, 8), species = "PICE.MAR", stand_age = 32)
-agb_bondlamberty2002(species = "SALI.SPP", stand_age = 10, D0 = 1, variant = "d0")
-```
-
-## Small black spruce on treed peatlands
-
-`agb_voicu2026()` implements the individual-tree equations of @Voicu2026
-for small black spruce in the Boreal Plains and Taiga Plains. It returns
-dry stemwood, bark, branch, and foliage biomass and their total in kg per
-tree. The diameter-only fits use either basal diameter (`BD`) or diameter at
-breast height (`DBH`), in cm, and can be selected by ecozone. With total
-height in metres, choose `bd_height` or `dbh_height`; those fits pool the
-two ecozones. Use basal diameter for trees too short to measure DBH.
-
-```{r}
-agb_voicu2026(DBH = c(2, 4), ecozone = "TP")
-agb_voicu2026(BD = c(1, 2), height = c(0.6, 1.2), variant = "bd_height")
-```
+- `agb_bondlamberty2002()` — Stand-age and diameter equations for trembling
+  aspen, paper birch, black spruce, jack pine, tamarack, and willow in
+  post-fire stands near Thompson and Leaf Rapids, northern Manitoba
+  [@BondLamberty2002].
+- `agb_xing2019()` — Biomass equations for mature upland white spruce,
+  trembling aspen, and balsam poplar in the Lower Boreal Highlands of
+  northwestern Alberta [@Xing2019].
+- `agb_flade2020()` — Total AGB for alder, birch, willow, shrubby cinquefoil,
+  and Canadian buffaloberry in the Taiga Plains and Taiga Shield of the
+  Northwest Territories, and for short paper birch, white and black spruce,
+  trembling aspen, and balsam poplar near Fort Liard in the Taiga Plains
+  [@Flade2020].
+- `agb_xu2021()` — Climate-adjusted total AGB for trembling aspen and
+  tamarack, fitted to ENFOR samples from across Canada [@Xu2021].
+- `agb_voicu2026()` — Total and component AGB for small black spruce on
+  treed peatlands in the Boreal Plains and Taiga Plains of Canada
+  [@Voicu2026].
 
 # References
