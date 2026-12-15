@@ -133,6 +133,11 @@ parameters_MarshallWang1995 <- readr::read_csv(
   show_col_types = FALSE
 )
 
+parameters_Ker1980b <- readr::read_csv(
+  "data-raw/Ker1980b_agb_parameters.csv",
+  show_col_types = FALSE
+)
+
 # data - model parameters for the Canadian national taper models (Ung et al 2013) ####
 # original csv files with model parameters provided by Juha Metsaranta.
 
@@ -2131,6 +2136,7 @@ internal_objs <- c(
   "parameters_BondLamberty2002",
   "parameters_CaseHall2008",
   "parameters_MarshallWang1995",
+  "parameters_Ker1980b",
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
   "parameters_Honer",
