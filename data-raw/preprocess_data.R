@@ -128,6 +128,11 @@ parameters_CaseHall2008 <- readr::read_csv(
   show_col_types = FALSE
 )
 
+parameters_Campbell1985 <- readr::read_csv(
+  "data-raw/Campbell1985_agb_parameters.csv",
+  show_col_types = FALSE
+)
+
 parameters_MarshallWang1995 <- readr::read_csv(
   "data-raw/MarshallWang1995_agb_parameters.csv",
   show_col_types = FALSE
@@ -2153,6 +2158,7 @@ internal_objs <- c(
   "parameters_Voicu2026",
   "parameters_BondLamberty2002",
   "parameters_CaseHall2008",
+  "parameters_Campbell1985",
   "parameters_MarshallWang1995",
   "parameters_Ker1980b",
   "parameters_Ker1984",

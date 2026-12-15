@@ -1,0 +1,9 @@
+species_common,nfi_species,jurisdiction,study_area,source_region,variant,source_set,source_table,page,pdf_page,b0,b1,see,n,source_short
+Trembling aspen,POPU.TRE,AB,fort_mcmurray,Fort McMurray,dbh,1,2,289,7,-2.2950,2.4341,0.100,21,Campbell1985
+Trembling aspen,POPU.TRE,YT,yukon,Yukon,dbh,1,2,289,7,-2.1879,2.3500,0.270,34,Campbell1985
+Trembling aspen,POPU.TRE,AB,carbondale_river,Carbondale R.,dbh,1,2,289,7,-2.5380,2.3865,0.120,23,Campbell1985
+Trembling aspen,POPU.TRE,AB,drywood_creek,Drywood Ck.,dbh,1,2,289,7,-2.3953,2.2759,0.173,22,Campbell1985
+Trembling aspen,POPU.TRE,AB,fort_mcmurray,Fort McMurray,dbh_height,2,2,289,7,-3.4980,0.9490,0.107,21,Campbell1985
+Trembling aspen,POPU.TRE,YT,yukon,Yukon,dbh_height,2,2,289,7,-2.9733,0.8792,0.057,34,Campbell1985
+Trembling aspen,POPU.TRE,AB,carbondale_river,Carbondale R.,dbh_height,2,2,289,7,-3.2803,0.9179,0.127,23,Campbell1985
+Trembling aspen,POPU.TRE,AB,drywood_creek,Drywood Ck.,dbh_height,2,2,289,7,-2.6520,0.8580,0.161,22,Campbell1985
