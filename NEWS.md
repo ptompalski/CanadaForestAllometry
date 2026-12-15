@@ -2,6 +2,7 @@
 
 ## New features
 
+- Added `agb_freedman1982()` for oven-dry and fresh aboveground biomass in central Nova Scotia.
 - Added `agb_ker1980()` for oven-dry and fresh aboveground biomass in Cumberland County, Nova Scotia.
 - Added `agb_marshallwang1995()` for aboveground biomass of interior Douglas-fir in British Columbia.
 - Added `agb_casehall2008()` for total aboveground biomass of ten boreal tree species in west-central Canada.

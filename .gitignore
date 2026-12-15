@@ -10,6 +10,8 @@ readme.html
 vignettes/.quarto/
 vignettes/.quarto/_freeze/
 /tmp/*
+!/tmp/generate_agb_freedman1982_comparison_values.R
+!/tmp/agb_freedman1982_comparison_values.csv
 !/tmp/agb_xu2021_comparison_values.csv
 !/tmp/generate_agb_xu2021_comparison_values.R
 !/tmp/agb_xing2019_comparison_values.csv

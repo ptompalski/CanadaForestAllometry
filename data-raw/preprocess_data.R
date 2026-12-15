@@ -138,6 +138,18 @@ parameters_Ker1980b <- readr::read_csv(
   show_col_types = FALSE
 )
 
+parameters_Freedman1982 <- readr::read_csv(
+  "data-raw/Freedman1982_agb_parameters.csv",
+  show_col_types = FALSE
+) |>
+  dplyr::left_join(
+    readr::read_csv("data-raw/Freedman1982_agb_dbh_limits.csv", show_col_types = FALSE) |>
+      dplyr::select(nfi_species, dbh_min, dbh_max),
+    by = "nfi_species",
+    relationship = "many-to-one"
+  )
+stopifnot(!anyNA(parameters_Freedman1982[c("dbh_min", "dbh_max")]))
+
 # data - model parameters for the Canadian national taper models (Ung et al 2013) ####
 # original csv files with model parameters provided by Juha Metsaranta.
 
@@ -2137,6 +2149,7 @@ internal_objs <- c(
   "parameters_CaseHall2008",
   "parameters_MarshallWang1995",
   "parameters_Ker1980b",
+  "parameters_Freedman1982",
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
   "parameters_Honer",
