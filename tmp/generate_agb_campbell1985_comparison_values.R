@@ -35,6 +35,9 @@ for (fit in unique(grid$variant)) {
 
 figure <- utils::read.csv("tests/testthat/fixtures/campbell1985-figure1.csv")
 figure$variant <- "dbh"
+figure$campbell_uncorrected_kg <- agb_campbell1985(
+  figure$DBH, study_area = figure$study_area, bias_correct = FALSE
+)$agb_total
 grid <- dplyr::left_join(grid, figure, by = c("study_area", "DBH", "variant"))
 grid$diff_lambert_ung_kg <- grid$campbell_kg - grid$lambert_ung_kg
 grid$diff_lambert_ung_pct <- 100 * grid$diff_lambert_ung_kg / grid$lambert_ung_kg

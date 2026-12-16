@@ -13,10 +13,12 @@
 #'   or `"drywood_creek"`. The other three areas are in Alberta.
 #' @param variant One of `"dbh"` (default; Table 2 set 1) or `"dbh_height"`
 #'   (Table 2 set 2).
-#' @param bias_correct Scalar logical. If `TRUE`, multiply the back-transformed
-#'   prediction by `exp(SEE^2 / 2)` using the fit's log-scale standard error
-#'   of estimate. The default (`FALSE`) directly exponentiates the fitted
-#'   equation without correction.
+#' @param bias_correct Scalar logical. The default (`TRUE`) estimates mean
+#'   biomass by multiplying the back-transformed prediction by `exp(SEE^2 / 2)`,
+#'   assuming normal errors with constant variance on the log scale. `SEE` is
+#'   the fit's log-scale standard error of estimate. Use `FALSE` to directly
+#'   exponentiate the fitted equation, which estimates the median under those
+#'   assumptions.
 #'
 #' @return A tibble with `agb_total`, in kg of dry biomass per tree, excluding
 #'   the 15 cm stump left at harvest.
@@ -46,7 +48,7 @@ agb_campbell1985 <- function(
     species = "POPU.TRE",
     study_area,
     variant = c("dbh", "dbh_height"),
-    bias_correct = FALSE
+    bias_correct = TRUE
 ) {
   variant <- rlang::arg_match(variant)
   use_height <- variant == "dbh_height"

@@ -60,10 +60,12 @@ equations in Table 1 are from other publications and are out of scope.
 For the fitted relationship, back-transform with `B = exp(ln(B))`. The authors
 refer to using Sprugel's correction when appropriate in their prediction
 comparisons (p. 288), but do not identify which Table 2 predictions received it.
-The API uses direct back-transformation by default, with explicit
-opt-in to multiply by `exp(SEE² / 2)` using the corresponding row's log-scale
-SEE. This is a prediction option, not a claim that the article applies
-it to all eight fits. Do not adjust the published intercepts in the CSV.
+The API multiplies by `exp(SEE² / 2)` by default using the corresponding row's
+log-scale SEE to estimate mean biomass under normal, constant-variance
+log-scale errors. Set `bias_correct = FALSE` to reproduce the direct
+back-transformation (the conditional median under those assumptions). The
+default is not a claim that the article applies the correction to all eight
+fits. The published intercepts in the CSV are unchanged.
 
 ## Parameters and provenance
 
@@ -86,9 +88,9 @@ it to all eight fits. Do not adjust the published intercepts in the CSV.
   20 cm DBH. The test fixture `tests/testthat/fixtures/campbell1985-figure1.csv`
   uses a 150 dpi page rendering: the 10 and 30 cm ticks were at about x = 311
   and 617 pixels, and the 0 and 400 kg ticks at y = 1049 and 443 pixels.
-  Predictions are compared to readings rounded to the nearest kg, allowing
-  4 kg for line and tick reading uncertainty. The figure cannot reliably
-  distinguish direct from bias-corrected predictions.
+  Uncorrected predictions are compared to readings rounded to the nearest kg,
+  allowing 4 kg for line and tick reading uncertainty. The figure cannot
+  reliably distinguish direct from bias-corrected predictions.
 - **DBH plus height, no source benchmark:** The paper provides aggregate
   accuracies (p. 289) but not the individual trees needed to reproduce them.
   Check positive, increasing predictions with DBH   and height and compare
@@ -103,17 +105,17 @@ it to all eight fits. Do not adjust the published intercepts in the CSV.
 
 The [comparison grid](../tmp/agb_campbell1985_comparison_values.csv) covers
 15–25 cm DBH with illustrative heights based on Table 3 mean DBH/height ratios.
-The eight Figure 1 readings differed from predictions by at most 2.11 kg.
-Relative differences below are Campbell minus comparator, as a percentage of
-the comparator:
+The eight Figure 1 readings differed from uncorrected predictions by at most
+2.11 kg. Relative differences below use Campbell's default bias correction and
+are expressed as a percentage of the comparator:
 
 | Study area | DBH vs. Lambert–Ung | DBH vs. Case–Hall | DBH + height vs. Lambert–Ung |
 | --- | ---: | ---: | ---: |
-| Fort McMurray | +4.5% to +5.2% | +17.0% to +22.5% | +0.9% to +2.5% |
-| Yukon | −11.3% to −6.7% | −0.7% to +8.6% | −14.2% to −3.3% |
-| Carbondale River | −29.7% to −27.4% | −21.3% to −15.6% | −9.9% to −5.6% |
-| Drywood Creek | −43.2% to −38.0% | −36.4% to −27.8% | −7.5% to +2.4% |
+| Fort McMurray | +5.0% to +5.8% | +17.6% to +23.1% | +1.5% to +3.1% |
+| Yukon | −8.0% to −3.3% | +3.0% to +12.6% | −14.0% to −3.1% |
+| Carbondale River | −29.2% to −26.9% | −20.7% to −14.9% | −9.1% to −4.8% |
+| Drywood Creek | −42.3% to −37.0% | −35.4% to −26.7% | −6.3% to +3.8% |
 
-The largest gap was at 25 cm DBH in Drywood Creek: 105.3 kg below Lambert–Ung
-and 79.3 kg below Case–Hall for the DBH-only fits. With height, the largest
-gap was 46.9 kg below Lambert–Ung for the 25 cm, 29 m Yukon example.
+The largest gap was at 25 cm DBH in Drywood Creek: 103.2 kg below Lambert–Ung
+and 77.2 kg below Case–Hall for the DBH-only fits. With height, the largest
+gap was 46.4 kg below Lambert–Ung for the 25 cm, 29 m Yukon example.

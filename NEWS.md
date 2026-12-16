@@ -2,7 +2,7 @@
 
 ## New features
 
-- Added `agb_campbell1985()` for aboveground biomass of trembling aspen in four Alberta and Yukon study areas.
+- Added `agb_campbell1985()` for aboveground biomass of trembling aspen in four Alberta and Yukon study areas, with log-bias correction enabled by default.
 - Added `agb_freedman1982()` for oven-dry and fresh aboveground biomass in central Nova Scotia.
 - Added `agb_ker1980()` for oven-dry and fresh aboveground biomass in Cumberland County, Nova Scotia.
 - Added `agb_ker1984()` for oven-dry and fresh whole-tree biomass in New Brunswick and Nova Scotia.

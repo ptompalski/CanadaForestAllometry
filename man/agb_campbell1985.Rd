@@ -10,7 +10,7 @@ agb_campbell1985(
   species = "POPU.TRE",
   study_area,
   variant = c("dbh", "dbh_height"),
-  bias_correct = FALSE
+  bias_correct = TRUE
 )
 }
 \arguments{
@@ -29,10 +29,12 @@ or \code{"drywood_creek"}. The other three areas are in Alberta.}
 \item{variant}{One of \code{"dbh"} (default; Table 2 set 1) or \code{"dbh_height"}
 (Table 2 set 2).}
 
-\item{bias_correct}{Scalar logical. If \code{TRUE}, multiply the back-transformed
-prediction by \code{exp(SEE^2 / 2)} using the fit's log-scale standard error
-of estimate. The default (\code{FALSE}) directly exponentiates the fitted
-equation without correction.}
+\item{bias_correct}{Scalar logical. The default (\code{TRUE}) estimates mean
+biomass by multiplying the back-transformed prediction by \code{exp(SEE^2 / 2)},
+assuming normal errors with constant variance on the log scale. \code{SEE} is
+the fit's log-scale standard error of estimate. Use \code{FALSE} to directly
+exponentiate the fitted equation, which estimates the median under those
+assumptions.}
 }
 \value{
 A tibble with \code{agb_total}, in kg of dry biomass per tree, excluding

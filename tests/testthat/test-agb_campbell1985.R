@@ -1,12 +1,12 @@
-test_that("DBH-only predictions reproduce the fitted curves in Figure 1", {
+test_that("uncorrected DBH-only predictions reproduce the fitted curves in Figure 1", {
   ref <- utils::read.csv(testthat::test_path("fixtures", "campbell1985-figure1.csv"))
-  agb <- agb_campbell1985(ref$DBH, study_area = ref$study_area)
+  agb <- agb_campbell1985(ref$DBH, study_area = ref$study_area, bias_correct = FALSE)
   expect_named(agb, "agb_total")
   expect_s3_class(agb, "tbl_df")
   expect_true(all(abs(agb$agb_total - ref$figure_kg) <= ref$tolerance_kg))
 })
 
-test_that("all eight fits use the published coefficients and correct SEE", {
+test_that("all eight fits apply the published SEE by default and allow opting out", {
   areas <- c("fort_mcmurray", "yukon", "carbondale_river", "drywood_creek")
   dbh <- c(20, 15, 22, 18)
   height <- c(22, 18, 19, 12)
@@ -14,24 +14,26 @@ test_that("all eight fits use the published coefficients and correct SEE", {
   expected_dbh <- exp(c(-2.2950, -2.1879, -2.5380, -2.3953)) *
     dbh^c(2.4341, 2.3500, 2.3865, 2.2759)
   expect_equal(
-    agb_campbell1985(dbh, species = "poputre", study_area = areas)$agb_total,
+    agb_campbell1985(
+      dbh, species = "poputre", study_area = areas, bias_correct = FALSE
+    )$agb_total,
     expected_dbh
   )
   expect_equal(
-    agb_campbell1985(dbh, study_area = areas, bias_correct = TRUE)$agb_total,
+    agb_campbell1985(dbh, study_area = areas)$agb_total,
     expected_dbh * exp(c(0.100, 0.270, 0.120, 0.173)^2 / 2)
   )
 
   expected_dh <- exp(c(-3.4980, -2.9733, -3.2803, -2.6520)) *
     (dbh^2 * height)^c(0.9490, 0.8792, 0.9179, 0.8580)
   expect_equal(
-    agb_campbell1985(dbh, height, study_area = areas, variant = "dbh_height")$agb_total,
+    agb_campbell1985(
+      dbh, height, study_area = areas, variant = "dbh_height", bias_correct = FALSE
+    )$agb_total,
     expected_dh
   )
   expect_equal(
-    agb_campbell1985(
-      dbh, height, study_area = areas, variant = "dbh_height", bias_correct = TRUE
-    )$agb_total,
+    agb_campbell1985(dbh, height, study_area = areas, variant = "dbh_height")$agb_total,
     expected_dh * exp(c(0.107, 0.057, 0.127, 0.161)^2 / 2)
   )
 })
@@ -40,7 +42,7 @@ test_that("tree inputs recycle and unused or invalid inputs fail explicitly", {
   area <- "yukon"
   expect_equal(
     agb_campbell1985(20, c(15, 20), study_area = area, variant = "dbh_height")$agb_total,
-    exp(-2.9733) * (20^2 * c(15, 20))^0.8792
+    exp(-2.9733 + 0.057^2 / 2) * (20^2 * c(15, 20))^0.8792
   )
   expect_identical(
     agb_campbell1985(numeric(), study_area = area),
