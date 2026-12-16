@@ -198,6 +198,15 @@ test_that("Flade accepts shared ecozone identifiers for regional shrub fits", {
   for (zone in list(4, "4", "TP", "Taïga des plaines")) {
     expect_equal(agb_flade2020(2, plant_group = "shrub", ecozone = zone), expected)
   }
+  expect_identical(
+    agb_flade2020(2, plant_group = "shrub", ecozone = "TS"),
+    agb_flade2020(2, plant_group = "shrub", ecozone = 5)
+  )
+  species <- c("ALNU.SPP", "Dasiphora fruticosa")
+  expect_identical(
+    agb_flade2020(2, factor(species), plant_group = "shrub"),
+    agb_flade2020(2, species, plant_group = "shrub")
+  )
 })
 
 test_that("Flade selects regional shrub fits row by row inside mutate", {

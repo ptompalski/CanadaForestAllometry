@@ -25,8 +25,8 @@ test_that("Voicu returns additive biomass components and recycles by tree", {
 
 test_that("Voicu rejects unavailable fits and invalid predictors", {
   expect_error(agb_voicu2026(), "DBH.*NULL")
-  expect_error(agb_voicu2026(2, BD = 3), "does not use.*BD")
-  expect_error(agb_voicu2026(2, height = 3), "does not use.*height")
+  expect_error(agb_voicu2026(2, BD = 3), "either.*DBH.*BD")
+  expect_error(agb_voicu2026(2, height = 3, variant = "dbh"), "does not use.*height")
   expect_error(agb_voicu2026(2, variant = "dbh_height"), "height.*NULL")
   expect_error(agb_voicu2026(2, height = 1, variant = "dbh_height"), "height.*>= 1.3")
   expect_error(agb_voicu2026(2, height = 3, ecozone = "TP", variant = "dbh_height"), "Valid choices: BP\\+TP")
@@ -37,6 +37,15 @@ test_that("Voicu rejects unavailable fits and invalid predictors", {
   expect_error(agb_voicu2026(BD = Inf, variant = "bd"), "BD.*finite")
   expect_error(agb_voicu2026(1:3, ecozone = c("BP", "TP")), "Incompatible input lengths")
   expect_error(agb_voicu2026(1e200), "positive, finite biomass")
+})
+
+test_that("Voicu infers the diameter basis and whether to use height", {
+  expect_identical(agb_voicu2026(2, 3), agb_voicu2026(2, 3, variant = "dbh_height"))
+  expect_identical(agb_voicu2026(BD = 2), agb_voicu2026(BD = 2, variant = "bd"))
+  expect_identical(
+    agb_voicu2026(BD = 2, height = 1),
+    agb_voicu2026(BD = 2, height = 1, variant = "bd_height")
+  )
 })
 
 test_that("Voicu accepts shared ecozone identifiers without changing pooled fits", {

@@ -59,14 +59,22 @@ test_that("Xu warns without clamping extrapolations", {
   expect_no_warning(agb_xu2021(
     c(1.5, 44.5), c("POPU.TRE", "LARI.LAR"), FFP = c(40, 999), MAT = c(-99, 6.6)
   ))
-  expect_warning(
-    out <- agb_xu2021(
+  warnings <- character()
+  out <- withCallingHandlers(
+    agb_xu2021(
       c(48, 20, 30), c("POPU.TRE", "LARI.LAR", "POPU.TRE"),
       FFP = c(80, NA, 130), MAT = c(NA, 8, NA)
     ),
-    "3 rows outside",
-    class = "CanadaForestAllometry_agb_out_of_range"
+    CanadaForestAllometry_agb_out_of_range = function(cnd) {
+      warnings <<- c(warnings, conditionMessage(cnd))
+      invokeRestart("muffleWarning")
+    }
   )
+  expect_length(warnings, 1)
+  expect_match(warnings, "3 rows outside")
+  expect_match(warnings, "DBH.*\\(1\\)")
+  expect_match(warnings, "FFP.*\\(3\\)")
+  expect_match(warnings, "MAT.*\\(2\\)")
   expect_gt(out$agb_total[1], agb_xu2021(47.2, "POPU.TRE", FFP = 80)$agb_total)
   expect_gt(out$agb_total[2], agb_xu2021(20, "LARI.LAR", MAT = 6.6)$agb_total)
   expect_gt(out$agb_total[3], agb_xu2021(30, "POPU.TRE", FFP = 122)$agb_total)

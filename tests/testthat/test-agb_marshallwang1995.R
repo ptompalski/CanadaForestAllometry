@@ -50,6 +50,10 @@ test_that("Marshall-Wang rejects unsupported predictors and incompatible inputs"
 })
 
 test_that("Marshall-Wang flags extrapolation and retains negative fitted values", {
+  expect_identical(
+    agb_marshallwang1995(20, 15, factor("PSEUMENGLA")),
+    agb_marshallwang1995(20, 15)
+  )
   expect_warning(
     agb_marshallwang1995(c(4, 20, 54), c(5, 15, 30), variant = "no_intercept"),
     "2 rows outside", class = "CanadaForestAllometry_agb_out_of_range"
@@ -60,7 +64,7 @@ test_that("Marshall-Wang flags extrapolation and retains negative fitted values"
   )
   expect_warning(
     small <- agb_marshallwang1995(6.7, 5.8, crown_width = 2.325, variant = "psp"),
-    class = "CanadaForestAllometry_agb_negative_prediction"
+    class = "CanadaForestAllometry_agb_nonphysical_prediction"
   )
   expect_equal(small$agb_branches, -56.0638 + 6.9452 * 5.8 + 11.8575 * 2.325 -
     0.4891 * 6.7 * 5.8 + 0.0110 * 6.7^2 * 5.8)

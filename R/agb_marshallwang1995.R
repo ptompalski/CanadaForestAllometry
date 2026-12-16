@@ -7,7 +7,7 @@
 #' @param DBH Numeric vector of outside-bark diameter at breast height (cm).
 #'   Values must be positive and finite.
 #' @param height Numeric vector of total tree height (m), at least 1.3 m.
-#' @param species Character vector of NFI species codes. Only interior
+#' @param species Character vector or factor of NFI species codes. Only interior
 #'   Douglas-fir (`"PSEU.MEN.GLA"`, the default) is supported; compact
 #'   `"PSEUMENGLA"` is also accepted.
 #' @param crown_width Numeric vector of mean crown width (m), positive and
@@ -40,6 +40,7 @@
 #' Canada–British Columbia Partnership Agreement on Forest Resource
 #' Development (FRDA II).
 #' @seealso [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_marshallwang1995(c(20, 35), c(15, 25))
 #' agb_marshallwang1995(20, 15, crown_width = 3, variant = "psp")
@@ -60,8 +61,8 @@ agb_marshallwang1995 <- function(
   }
   assert_numeric_vec(DBH, "DBH", gt = 0)
   assert_numeric_vec(height, "height", gte = 1.3)
-  if (!is.character(species)) {
-    cli::cli_abort("{.arg species} must be a character vector.")
+  if (!(is.character(species) || is.factor(species))) {
+    cli::cli_abort("{.arg species} must be a character vector or factor.")
   }
 
   params <- .get_internal_data("parameters_MarshallWang1995")
@@ -93,31 +94,30 @@ agb_marshallwang1995 <- function(
   biomass <- terms %*% t(coefficients)
   colnames(biomass) <- paste0("agb_", params$component)
   if (variant == "additive") {
-    biomass <- cbind(
-      biomass,
-      agb_crown = biomass[, "agb_branches"] + biomass[, "agb_foliage"],
-      agb_total = rowSums(biomass)
-    )
+    agb_crown <- biomass[, "agb_branches"] + biomass[, "agb_foliage"]
+    agb_total <- rowSums(biomass)
+    biomass <- cbind(biomass, agb_crown = agb_crown, agb_total = agb_total)
   }
   if (any(!is.finite(biomass))) {
     cli::cli_abort("The supplied inputs do not yield finite biomass.")
   }
 
-  outside <- DBH < 5.4 | DBH > 53.7 | height < 5.7 | height > 31.1
+  values <- list(DBH = DBH, height = height)
+  lower <- list(DBH = 5.4, height = 5.7)
+  upper <- list(DBH = 53.7, height = 31.1)
   if (use_crown_width) {
-    outside <- outside | crown_width < 1.55 | crown_width > 7.95
+    values$crown_width <- crown_width
+    lower$crown_width <- 1.55
+    upper$crown_width <- 7.95
   }
-  if (any(outside)) {
-    n_out <- sum(outside)
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Marshall and Wang observed ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  .agb_warn_out_of_range(values, lower, upper, fn = "agb_marshallwang1995")
   if (any(biomass < 0)) {
     cli::cli_warn(
       "The Marshall and Wang equations returned negative biomass for some inputs.",
-      class = "CanadaForestAllometry_agb_negative_prediction"
+      class = c(
+        "CanadaForestAllometry_agb_nonphysical_prediction",
+        "CanadaForestAllometry_agb_negative_prediction"
+      )
     )
   }
 

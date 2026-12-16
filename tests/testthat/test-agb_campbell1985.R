@@ -56,9 +56,9 @@ test_that("tree inputs recycle and unused or invalid inputs fail explicitly", {
   expect_error(agb_campbell1985(Inf, study_area = area), "DBH.*finite")
   expect_error(agb_campbell1985(20, species = 1, study_area = area), "species.*character")
   expect_error(agb_campbell1985(20, species = "POPU.BAL", study_area = area), "Invalid: POPU.BAL")
-  expect_error(agb_campbell1985(20, 15, study_area = area), "does not use.*height")
+  expect_error(agb_campbell1985(20, 15, study_area = area, variant = "dbh"), "does not use.*height")
   expect_error(agb_campbell1985(20, study_area = area, variant = "dbh_height"), "height.*NULL")
-  expect_error(agb_campbell1985(20, 0, study_area = area, variant = "dbh_height"), "height.*> 0")
+  expect_error(agb_campbell1985(20, 1.29, study_area = area), "height.*>= 1.3")
   expect_error(agb_campbell1985(20, study_area = area, variant = "auto"), "variant")
   expect_error(agb_campbell1985(20, study_area = area, bias_correct = NA), "bias_correct.*logical")
   expect_error(
@@ -66,6 +66,13 @@ test_that("tree inputs recycle and unused or invalid inputs fail explicitly", {
     "Incompatible input lengths"
   )
   expect_error(agb_campbell1985(1e200, study_area = area), "positive, finite biomass")
+})
+
+test_that("Campbell infers the height variant and accepts species factors", {
+  expect_identical(
+    agb_campbell1985(20, c(1.3, 15), factor("POPU.TRE"), "yukon"),
+    agb_campbell1985(20, c(1.3, 15), "POPU.TRE", "yukon", variant = "dbh_height")
+  )
 })
 
 test_that("DBH-plus-height predictions have plausible magnitudes and trends", {

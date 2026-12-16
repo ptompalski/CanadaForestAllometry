@@ -17,7 +17,8 @@ agb_flade2020(
 \item{measurement}{Positive, finite numeric vector of measurements in the
 units given for \code{predictor}.}
 
-\item{species}{Optional character vector selecting a taxon or species pool.
+\item{species}{Optional character vector or factor selecting a taxon or
+species pool.
 For shrubs: \code{ALNU.SPP}, \code{BETU.SPP}, \code{SALI.SPP}, \code{"Dasiphora fruticosa"}, or
 \code{"Shepherdia canadensis"}. For trees: \code{BETU.PAP}, \code{PICE.GLA}, \code{PICE.MAR},
 \code{POPU.BAL}, \code{POPU.TRE}, \code{PICE.SPP} (pooled white and black spruce), or
@@ -31,8 +32,8 @@ general shrub-and-tree fit. The combined fit does not accept \code{species}.}
 
 \item{ecozone}{Optional vector selecting regional shrub-volume fits:
 Taiga Plains (4) or Taiga Shield (5). Accepts codes (numbers or
-strings), English or French names, or \code{"TP"} for Taiga Plains. Must not
-be supplied with \code{species}.}
+strings), English or French names, or \code{"TP"} and \code{"TS"}, respectively.
+Must not be supplied with \code{species}.}
 
 \item{predictor}{Scalar character selecting the measurement. Defaults to
 \code{"shrub_volume"} for shrubs, \code{"area_at_0_3m"} for trees, and
@@ -87,3 +88,20 @@ Flade, L., Hopkinson, C., and Chasmer, L. (2020). Allometric equations for
 shrub and short-stature tree aboveground biomass within boreal ecosystems
 of northwestern Canada. Forests, 11(11), 1207. \doi{10.3390/f11111207}.
 }
+\seealso{
+\code{\link[=agb_voicu2026]{agb_voicu2026()}} for small black spruce on treed peatlands.
+
+Other aboveground biomass models:
+\code{\link[=agb_bondlamberty2002]{agb_bondlamberty2002()}},
+\code{\link[=agb_campbell1985]{agb_campbell1985()}},
+\code{\link[=agb_casehall2008]{agb_casehall2008()}},
+\code{\link[=agb_freedman1982]{agb_freedman1982()}},
+\code{\link[=agb_ker1980]{agb_ker1980()}},
+\code{\link[=agb_ker1984]{agb_ker1984()}},
+\code{\link[=agb_lambert_ung]{agb_lambert_ung()}},
+\code{\link[=agb_marshallwang1995]{agb_marshallwang1995()}},
+\code{\link[=agb_voicu2026]{agb_voicu2026()}},
+\code{\link[=agb_xing2019]{agb_xing2019()}},
+\code{\link[=agb_xu2021]{agb_xu2021()}}
+}
+\concept{aboveground biomass models}

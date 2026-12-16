@@ -44,6 +44,7 @@
 #' Forestry Service, Fredericton, New Brunswick.
 #' @seealso [agb_ker1980()] for Cumberland County, Nova Scotia, and
 #'   [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_freedman1982(c(10, 20), "ACER.RUB")
 #' agb_freedman1982(15, c("PICE.GLA", "BETU.PAP"), weight_basis = "fresh")
@@ -84,14 +85,10 @@ agb_freedman1982 <- function(DBH, species, weight_basis = c("oven_dry", "fresh")
   })
 
   limits <- fits$total[match(species, fits$total$nfi_species), ]
-  outside <- DBH < limits$dbh_min | DBH > limits$dbh_max
-  if (any(outside)) {
-    n_out <- sum(outside)
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Freedman observed DBH ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  .agb_warn_out_of_range(
+    list(DBH = DBH), lower = list(DBH = limits$dbh_min),
+    upper = list(DBH = limits$dbh_max), fn = "agb_freedman1982"
+  )
 
   names(biomass) <- paste0("agb_", components)
   tibble::as_tibble(biomass)

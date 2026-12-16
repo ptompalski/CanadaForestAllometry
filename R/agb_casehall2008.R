@@ -5,7 +5,7 @@
 #'
 #' @param DBH Numeric vector of diameter at breast height (cm).
 #'   Values must be positive and finite.
-#' @param species Character vector of NFI species codes: `PICE.GLA`,
+#' @param species Character vector or factor of NFI species codes: `PICE.GLA`,
 #'   `PICE.MAR`, `PINU.CON.LAT` (interior lodgepole pine), `PINU.BAN`,
 #'   `LARI.LAR`, `ABIE.LAS`, `ABIE.BAL`, `POPU.TRE`, `POPU.BAL`, or
 #'   `BETU.PAP`. Compact codes such as `PICEMAR` are accepted.
@@ -25,6 +25,7 @@
 #' \doi{10.1139/X07-212}. Erratum (Figure 2 only): \doi{10.1139/X08-906}.
 #'
 #' @seealso [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_casehall2008(c(15, 25), c("PICE.MAR", "PINU.CON.LAT"))
 #' @export
@@ -33,8 +34,8 @@ agb_casehall2008 <- function(DBH, species) {
     cli::cli_abort("{.arg DBH} and {.arg species} must be vectors.")
   }
   assert_numeric_vec(DBH, "DBH", gt = 0)
-  if (!is.character(species)) {
-    cli::cli_abort("{.arg species} must be a character vector.")
+  if (!(is.character(species) || is.factor(species))) {
+    cli::cli_abort("{.arg species} must be a character vector or factor.")
   }
 
   params <- .get_internal_data("parameters_CaseHall2008")
@@ -56,12 +57,9 @@ agb_casehall2008 <- function(DBH, species) {
     cli::cli_abort("The supplied inputs do not yield positive, finite biomass.")
   }
 
-  n_out <- sum(DBH < p$DBH_min | DBH > p$DBH_max)
-  if (n_out > 0L) {
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Case and Hall observed DBH ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  .agb_warn_out_of_range(
+    list(DBH = DBH), lower = list(DBH = p$DBH_min),
+    upper = list(DBH = p$DBH_max), fn = "agb_casehall2008"
+  )
   tibble::tibble(agb_total = agb_total)
 }

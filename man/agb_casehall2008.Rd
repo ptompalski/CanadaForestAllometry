@@ -10,7 +10,7 @@ agb_casehall2008(DBH, species)
 \item{DBH}{Numeric vector of diameter at breast height (cm).
 Values must be positive and finite.}
 
-\item{species}{Character vector of NFI species codes: \code{PICE.GLA},
+\item{species}{Character vector or factor of NFI species codes: \code{PICE.GLA},
 \code{PICE.MAR}, \code{PINU.CON.LAT} (interior lodgepole pine), \code{PINU.BAN},
 \code{LARI.LAR}, \code{ABIE.LAS}, \code{ABIE.BAL}, \code{POPU.TRE}, \code{POPU.BAL}, or
 \code{BETU.PAP}. Compact codes such as \code{PICEMAR} are accepted.}
@@ -39,4 +39,18 @@ of west-central Canada. Canadian Journal of Forest Research, 38, 878–889.
 }
 \seealso{
 \code{\link[=agb_lambert_ung]{agb_lambert_ung()}} for national biomass equations.
+
+Other aboveground biomass models:
+\code{\link[=agb_bondlamberty2002]{agb_bondlamberty2002()}},
+\code{\link[=agb_campbell1985]{agb_campbell1985()}},
+\code{\link[=agb_flade2020]{agb_flade2020()}},
+\code{\link[=agb_freedman1982]{agb_freedman1982()}},
+\code{\link[=agb_ker1980]{agb_ker1980()}},
+\code{\link[=agb_ker1984]{agb_ker1984()}},
+\code{\link[=agb_lambert_ung]{agb_lambert_ung()}},
+\code{\link[=agb_marshallwang1995]{agb_marshallwang1995()}},
+\code{\link[=agb_voicu2026]{agb_voicu2026()}},
+\code{\link[=agb_xing2019]{agb_xing2019()}},
+\code{\link[=agb_xu2021]{agb_xu2021()}}
 }
+\concept{aboveground biomass models}

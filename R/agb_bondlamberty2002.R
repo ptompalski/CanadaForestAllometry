@@ -15,9 +15,10 @@
 #'   otherwise leave `NULL`.
 #' @param variant One of `"dbh"` (default; Table 3) or `"d0"` (Table 2).
 #'
-#' @return A tibble with `agb_total`, `agb_stem`, `agb_branches`,
+#' @return A tibble with `agb_stem`, `agb_branches`,
 #'   `agb_branches_new`, `agb_branches_old`, `agb_foliage`, `agb_foliage_new`,
-#'   `agb_foliage_old`, and `agb_wood`, in kg of oven-dry biomass per tree.
+#'   `agb_foliage_old`, `agb_wood`, and `agb_total`, in kg of oven-dry
+#'   biomass per tree.
 #'   New and old foliage fits are available only for black spruce and jack pine;
 #'   other species return `NA` for those two components. `agb_wood` is the
 #'   paper's separate Wood fit, which is not assumed to be bark-free stem wood.
@@ -37,6 +38,7 @@
 #' for six boreal tree species of northern Manitoba. Canadian Journal of Forest
 #' Research, 32, 1441–1450. \doi{10.1139/X02-063}.
 #' @seealso [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_bondlamberty2002(DBH = c(4, 8), species = "PICE.MAR", stand_age = 32)
 #' agb_bondlamberty2002(species = "SALI.SPP", stand_age = 10, D0 = 1, variant = "d0")
@@ -80,7 +82,6 @@ agb_bondlamberty2002 <- function(
   log_diameter <- log10(diameter)
 
   components <- c(
-    agb_total = "Total",
     agb_stem = "Stem",
     agb_branches = "Total branch",
     agb_branches_new = "New branch",
@@ -88,7 +89,8 @@ agb_bondlamberty2002 <- function(
     agb_foliage = "Total foliage",
     agb_foliage_new = "New foliage",
     agb_foliage_old = "Old foliage",
-    agb_wood = "Wood"
+    agb_wood = "Wood",
+    agb_total = "Total"
   )
   fits <- split(params, params$source_component)
   out <- lapply(components, function(component) {
@@ -106,14 +108,12 @@ agb_bondlamberty2002 <- function(
   })
 
   total <- fits$Total[match(species, fits$Total$nfi_species), ]
-  outside <- diameter < total$diameter_min | diameter > total$diameter_max |
-    stand_age < 4 | stand_age > 130
-  if (any(outside)) {
-    n_out <- sum(outside)
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Bond-Lamberty et al. observed ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  predictors <- c(diameter_arg, "stand_age")
+  .agb_warn_out_of_range(
+    stats::setNames(list(diameter, stand_age), predictors),
+    lower = stats::setNames(list(total$diameter_min, 4), predictors),
+    upper = stats::setNames(list(total$diameter_max, 130), predictors),
+    fn = "agb_bondlamberty2002"
+  )
   tibble::as_tibble(out)
 }

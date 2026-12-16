@@ -12,8 +12,8 @@ agb_xu2021(DBH, species, FFP = NULL, MAT = NULL)
 \item{species}{NFI species codes: \code{POPU.TRE} (trembling aspen) or \code{LARI.LAR}
 (tamarack). Compact codes such as \code{POPUTRE} are also accepted.}
 
-\item{FFP}{Numeric site frost-free period (days), required for trembling
-aspen rows and ignored for tamarack rows.}
+\item{FFP}{Numeric site frost-free period (days). Required and nonnegative
+for trembling aspen rows; ignored for tamarack rows.}
 
 \item{MAT}{Numeric site mean annual temperature (degrees Celsius), required
 for tamarack rows and ignored for trembling aspen rows.}
@@ -54,4 +54,18 @@ Research, 51, 1633--1642. \doi{10.1139/cjfr-2020-0485}.
 }
 \seealso{
 \code{\link[=agb_lambert_ung]{agb_lambert_ung()}} for estimates without climate inputs.
+
+Other aboveground biomass models:
+\code{\link[=agb_bondlamberty2002]{agb_bondlamberty2002()}},
+\code{\link[=agb_campbell1985]{agb_campbell1985()}},
+\code{\link[=agb_casehall2008]{agb_casehall2008()}},
+\code{\link[=agb_flade2020]{agb_flade2020()}},
+\code{\link[=agb_freedman1982]{agb_freedman1982()}},
+\code{\link[=agb_ker1980]{agb_ker1980()}},
+\code{\link[=agb_ker1984]{agb_ker1984()}},
+\code{\link[=agb_lambert_ung]{agb_lambert_ung()}},
+\code{\link[=agb_marshallwang1995]{agb_marshallwang1995()}},
+\code{\link[=agb_voicu2026]{agb_voicu2026()}},
+\code{\link[=agb_xing2019]{agb_xing2019()}}
 }
+\concept{aboveground biomass models}

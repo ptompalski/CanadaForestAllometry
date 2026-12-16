@@ -15,8 +15,10 @@
 #'   available for `"BP+TP"`.
 #' @param BD Numeric basal diameter (cm), measured at the base of the tree.
 #'   Required for the `bd` and `bd_height` variants; otherwise leave `NULL`.
-#' @param variant One of `"dbh"` (default), `"bd"`, `"dbh_height"`, or
-#'   `"bd_height"`. Use basal diameter when DBH cannot be measured.
+#' @param variant One of `"dbh"`, `"bd"`, `"dbh_height"`, or `"bd_height"`.
+#'   If omitted, uses the supplied diameter and includes height when it is
+#'   not `NULL`. Supply only one diameter; use basal diameter when DBH cannot
+#'   be measured.
 #'
 #' @return A tibble with `agb_stem_wood` (inside bark), `agb_stem_bark`,
 #'   `agb_branches`, `agb_foliage`, and `agb_total` (the sum of the four
@@ -39,6 +41,7 @@
 #' implementation into the Canadian model for peatlands. Wetlands Ecology
 #' and Management, 34, 76. \doi{10.1007/s11273-026-10146-8}.
 #' @seealso [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_voicu2026(DBH = c(2, 4), ecozone = "TP")
 #' agb_voicu2026(BD = c(1, 2), height = c(0.6, 1.2), variant = "bd_height")
@@ -49,9 +52,12 @@ agb_voicu2026 <- function(
     species = "PICE.MAR",
     ecozone = "BP+TP",
     BD = NULL,
-    variant = c("dbh", "bd", "dbh_height", "bd_height")
+    variant = paste0(if (is.null(BD)) "dbh" else "bd", if (is.null(height)) "" else "_height")
 ) {
-  variant <- rlang::arg_match(variant)
+  if (!is.null(DBH) && !is.null(BD)) {
+    cli::cli_abort("Supply either {.arg DBH} or {.arg BD}, not both.")
+  }
+  variant <- rlang::arg_match(variant, c("dbh", "bd", "dbh_height", "bd_height"))
   model <- switch(variant, dbh = "DBH", bd = "BD", dbh_height = "DBH-H", bd_height = "BD-H")
   use_bd <- variant %in% c("bd", "bd_height")
   use_height <- variant %in% c("dbh_height", "bd_height")
@@ -111,17 +117,15 @@ agb_voicu2026 <- function(
   }
 
   limits <- if (use_bd) c(0.6, 12.3) else c(0.1, 7.7)
-  outside <- diameter < limits[1L] | diameter > limits[2L]
+  values <- stats::setNames(list(diameter), diameter_arg)
+  lower <- stats::setNames(list(limits[1L]), diameter_arg)
+  upper <- stats::setNames(list(limits[2L]), diameter_arg)
   if (use_height) {
-    outside <- outside | height < 0.4 | height > 7.74
+    values$height <- height
+    lower$height <- 0.4
+    upper$height <- 7.74
   }
-  if (any(outside)) {
-    n_out <- sum(outside)
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Voicu et al. observed ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  .agb_warn_out_of_range(values, lower, upper, fn = "agb_voicu2026")
 
   tibble::tibble(
     agb_stem_wood = out$stemwood,

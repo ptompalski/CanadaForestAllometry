@@ -16,10 +16,10 @@ agb_ker1984(
 \item{DBH}{Numeric vector of diameters outside bark at 1.30 m above ground,
 in cm. Values must be positive and finite.}
 
-\item{height}{Numeric vector of total tree heights in m, finite and greater
-than 1.30 m. Required for \code{"dbh_height"}; leave \code{NULL} for \code{"dbh"}.}
+\item{height}{Numeric vector of finite total tree heights of at least
+1.30 m. Required for \code{"dbh_height"}; leave \code{NULL} for \code{"dbh"}.}
 
-\item{species}{Character vector of NFI species codes: \code{ABIE.BAL}, \code{PICE.GLA},
+\item{species}{Character vector or factor of NFI species codes: \code{ABIE.BAL}, \code{PICE.GLA},
 \code{PICE.RUB}, \code{PICE.MAR}, \code{PINU.BAN}, \code{ACER.RUB}, \code{BETU.PAP}, or \code{POPU.TRE}.
 Compact codes are accepted. Red and black spruce use the same fit.}
 
@@ -60,4 +60,18 @@ Maritimes Forest Research Centre, Fredericton, NB.
 \seealso{
 \code{\link[=agb_ker1980]{agb_ker1980()}} for Cumberland County, Nova Scotia, and
 \code{\link[=agb_lambert_ung]{agb_lambert_ung()}} for national biomass equations.
+
+Other aboveground biomass models:
+\code{\link[=agb_bondlamberty2002]{agb_bondlamberty2002()}},
+\code{\link[=agb_campbell1985]{agb_campbell1985()}},
+\code{\link[=agb_casehall2008]{agb_casehall2008()}},
+\code{\link[=agb_flade2020]{agb_flade2020()}},
+\code{\link[=agb_freedman1982]{agb_freedman1982()}},
+\code{\link[=agb_ker1980]{agb_ker1980()}},
+\code{\link[=agb_lambert_ung]{agb_lambert_ung()}},
+\code{\link[=agb_marshallwang1995]{agb_marshallwang1995()}},
+\code{\link[=agb_voicu2026]{agb_voicu2026()}},
+\code{\link[=agb_xing2019]{agb_xing2019()}},
+\code{\link[=agb_xu2021]{agb_xu2021()}}
 }
+\concept{aboveground biomass models}

@@ -9,25 +9,26 @@ agb_campbell1985(
   height = NULL,
   species = "POPU.TRE",
   study_area,
-  variant = c("dbh", "dbh_height"),
+  variant = if (is.null(height)) "dbh" else "dbh_height",
   bias_correct = TRUE
 )
 }
 \arguments{
 \item{DBH}{Numeric vector of stem diameter at 1.3 m (cm), positive and finite.}
 
-\item{height}{Numeric vector of total tree height (m), positive and finite.
+\item{height}{Numeric vector of finite total tree height (m), at least 1.3 m.
 Required for \code{"dbh_height"}; leave \code{NULL} for \code{"dbh"}.}
 
-\item{species}{Character vector of NFI species codes. Only trembling aspen
+\item{species}{Character vector or factor of NFI species codes. Only trembling aspen
 (\code{"POPU.TRE"}, the default) is supported; compact \code{"POPUTRE"} is accepted.}
 
 \item{study_area}{Character vector selecting the local fits:
 \code{"fort_mcmurray"}, \code{"yukon"} (near Dawson City), \code{"carbondale_river"},
 or \code{"drywood_creek"}. The other three areas are in Alberta.}
 
-\item{variant}{One of \code{"dbh"} (default; Table 2 set 1) or \code{"dbh_height"}
-(Table 2 set 2).}
+\item{variant}{One of \code{"dbh"} (Table 2 set 1) or \code{"dbh_height"} (Table 2
+set 2). Defaults to \code{"dbh"} when \code{height} is \code{NULL} and to
+\code{"dbh_height"} otherwise.}
 
 \item{bias_correct}{Scalar logical. The default (\code{TRUE}) estimates mean
 biomass by multiplying the back-transformed prediction by \code{exp(SEE^2 / 2)},
@@ -64,4 +65,18 @@ Forest Ecology and Management, 11, 283–295.
 }
 \seealso{
 \code{\link[=agb_casehall2008]{agb_casehall2008()}}, \code{\link[=agb_lambert_ung]{agb_lambert_ung()}}
+
+Other aboveground biomass models:
+\code{\link[=agb_bondlamberty2002]{agb_bondlamberty2002()}},
+\code{\link[=agb_casehall2008]{agb_casehall2008()}},
+\code{\link[=agb_flade2020]{agb_flade2020()}},
+\code{\link[=agb_freedman1982]{agb_freedman1982()}},
+\code{\link[=agb_ker1980]{agb_ker1980()}},
+\code{\link[=agb_ker1984]{agb_ker1984()}},
+\code{\link[=agb_lambert_ung]{agb_lambert_ung()}},
+\code{\link[=agb_marshallwang1995]{agb_marshallwang1995()}},
+\code{\link[=agb_voicu2026]{agb_voicu2026()}},
+\code{\link[=agb_xing2019]{agb_xing2019()}},
+\code{\link[=agb_xu2021]{agb_xu2021()}}
 }
+\concept{aboveground biomass models}

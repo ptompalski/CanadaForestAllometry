@@ -29,6 +29,7 @@
 #' Cumberland County, Nova Scotia. Information Report M-X-108. Canadian
 #' Forestry Service, Maritimes Forest Research Centre, Fredericton, NB.
 #' @seealso [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_ker1980(c(10, 20), "ABIE.BAL")
 #' agb_ker1980(15, c("PICE.GLA", "BETU.PAP"), weight_basis = "fresh")
@@ -58,14 +59,10 @@ agb_ker1980 <- function(DBH, species, weight_basis = c("oven_dry", "fresh")) {
     cli::cli_abort("The supplied inputs do not yield positive, finite biomass.")
   }
 
-  outside <- DBH < fits$total$dbh_min | DBH > fits$total$dbh_max
-  if (any(outside)) {
-    n_out <- sum(outside)
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Ker observed DBH ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  .agb_warn_out_of_range(
+    list(DBH = DBH), lower = list(DBH = fits$total$dbh_min),
+    upper = list(DBH = fits$total$dbh_max), fn = "agb_ker1980"
+  )
 
   unavailable <- rep(NA_real_, length(DBH))
   tibble::tibble(

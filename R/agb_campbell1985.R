@@ -4,15 +4,16 @@
 #' in Table 2 of Campbell et al. (1985).
 #'
 #' @param DBH Numeric vector of stem diameter at 1.3 m (cm), positive and finite.
-#' @param height Numeric vector of total tree height (m), positive and finite.
+#' @param height Numeric vector of finite total tree height (m), at least 1.3 m.
 #'   Required for `"dbh_height"`; leave `NULL` for `"dbh"`.
-#' @param species Character vector of NFI species codes. Only trembling aspen
+#' @param species Character vector or factor of NFI species codes. Only trembling aspen
 #'   (`"POPU.TRE"`, the default) is supported; compact `"POPUTRE"` is accepted.
 #' @param study_area Character vector selecting the local fits:
 #'   `"fort_mcmurray"`, `"yukon"` (near Dawson City), `"carbondale_river"`,
 #'   or `"drywood_creek"`. The other three areas are in Alberta.
-#' @param variant One of `"dbh"` (default; Table 2 set 1) or `"dbh_height"`
-#'   (Table 2 set 2).
+#' @param variant One of `"dbh"` (Table 2 set 1) or `"dbh_height"` (Table 2
+#'   set 2). Defaults to `"dbh"` when `height` is `NULL` and to
+#'   `"dbh_height"` otherwise.
 #' @param bias_correct Scalar logical. The default (`TRUE`) estimates mean
 #'   biomass by multiplying the back-transformed prediction by `exp(SEE^2 / 2)`,
 #'   assuming normal errors with constant variance on the log scale. `SEE` is
@@ -38,6 +39,7 @@
 #' Forest Ecology and Management, 11, 283–295.
 #'
 #' @seealso [agb_casehall2008()], [agb_lambert_ung()]
+#' @family aboveground biomass models
 #' @examples
 #' agb_campbell1985(c(15, 20), study_area = "yukon")
 #' agb_campbell1985(20, 15, study_area = "drywood_creek", variant = "dbh_height")
@@ -47,10 +49,10 @@ agb_campbell1985 <- function(
     height = NULL,
     species = "POPU.TRE",
     study_area,
-    variant = c("dbh", "dbh_height"),
+    variant = if (is.null(height)) "dbh" else "dbh_height",
     bias_correct = TRUE
 ) {
-  variant <- rlang::arg_match(variant)
+  variant <- rlang::arg_match(variant, c("dbh", "dbh_height"))
   use_height <- variant == "dbh_height"
   inputs <- list(DBH = DBH, species = species, study_area = study_area)
   if (any(vapply(c(inputs, list(height)), function(x) {
@@ -62,11 +64,11 @@ agb_campbell1985 <- function(
     cli::cli_abort("{.arg bias_correct} must be a single non-missing logical value.")
   }
   assert_numeric_vec(DBH, "DBH", gt = 0)
-  if (!is.character(species)) {
-    cli::cli_abort("{.arg species} must be a character vector.")
+  if (!(is.character(species) || is.factor(species))) {
+    cli::cli_abort("{.arg species} must be a character vector or factor.")
   }
   if (use_height) {
-    assert_numeric_vec(height, "height", gt = 0)
+    assert_numeric_vec(height, "height", gte = 1.3)
     inputs$height <- height
   } else if (!is.null(height)) {
     cli::cli_abort("Variant {.val {variant}} does not use {.arg height}.")

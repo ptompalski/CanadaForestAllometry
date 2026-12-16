@@ -5,9 +5,9 @@
 #'
 #' @param DBH Numeric vector of diameters outside bark at 1.30 m above ground,
 #'   in cm. Values must be positive and finite.
-#' @param height Numeric vector of total tree heights in m, finite and greater
-#'   than 1.30 m. Required for `"dbh_height"`; leave `NULL` for `"dbh"`.
-#' @param species Character vector of NFI species codes: `ABIE.BAL`, `PICE.GLA`,
+#' @param height Numeric vector of finite total tree heights of at least
+#'   1.30 m. Required for `"dbh_height"`; leave `NULL` for `"dbh"`.
+#' @param species Character vector or factor of NFI species codes: `ABIE.BAL`, `PICE.GLA`,
 #'   `PICE.RUB`, `PICE.MAR`, `PINU.BAN`, `ACER.RUB`, `BETU.PAP`, or `POPU.TRE`.
 #'   Compact codes are accepted. Red and black spruce use the same fit.
 #' @param variant One of `"dbh"` or `"dbh_height"`. Defaults to `"dbh"` when
@@ -35,6 +35,7 @@
 #' Maritimes Forest Research Centre, Fredericton, NB.
 #' @seealso [agb_ker1980()] for Cumberland County, Nova Scotia, and
 #'   [agb_lambert_ung()] for national biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_ker1984(c(12, 24), species = "ABIE.BAL")
 #' agb_ker1984(20, 13, c("PICE.GLA", "ACER.RUB"), weight_basis = "fresh")
@@ -52,12 +53,12 @@ agb_ker1984 <- function(
     cli::cli_abort("Tree inputs must be vectors.")
   }
   assert_numeric_vec(DBH, "DBH", gt = 0)
-  if (!is.character(species)) {
-    cli::cli_abort("{.arg species} must be a character vector.")
+  if (!(is.character(species) || is.factor(species))) {
+    cli::cli_abort("{.arg species} must be a character vector or factor.")
   }
   inputs <- list(DBH = DBH, species = standardize_species_code(species))
   if (variant == "dbh_height") {
-    assert_numeric_vec(height, "height", gt = 1.3)
+    assert_numeric_vec(height, "height", gte = 1.3)
     inputs$height <- height
   } else if (!is.null(height)) {
     cli::cli_abort("Variant {.val {variant}} does not use {.arg height}.")

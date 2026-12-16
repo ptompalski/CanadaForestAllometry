@@ -30,9 +30,10 @@ otherwise leave \code{NULL}.}
 \item{variant}{One of \code{"dbh"} (default; Table 3) or \code{"d0"} (Table 2).}
 }
 \value{
-A tibble with \code{agb_total}, \code{agb_stem}, \code{agb_branches},
+A tibble with \code{agb_stem}, \code{agb_branches},
 \code{agb_branches_new}, \code{agb_branches_old}, \code{agb_foliage}, \code{agb_foliage_new},
-\code{agb_foliage_old}, and \code{agb_wood}, in kg of oven-dry biomass per tree.
+\code{agb_foliage_old}, \code{agb_wood}, and \code{agb_total}, in kg of oven-dry
+biomass per tree.
 New and old foliage fits are available only for black spruce and jack pine;
 other species return \code{NA} for those two components. \code{agb_wood} is the
 paper's separate Wood fit, which is not assumed to be bark-free stem wood.
@@ -62,4 +63,18 @@ Research, 32, 1441–1450. \doi{10.1139/X02-063}.
 }
 \seealso{
 \code{\link[=agb_lambert_ung]{agb_lambert_ung()}} for national biomass equations.
+
+Other aboveground biomass models:
+\code{\link[=agb_campbell1985]{agb_campbell1985()}},
+\code{\link[=agb_casehall2008]{agb_casehall2008()}},
+\code{\link[=agb_flade2020]{agb_flade2020()}},
+\code{\link[=agb_freedman1982]{agb_freedman1982()}},
+\code{\link[=agb_ker1980]{agb_ker1980()}},
+\code{\link[=agb_ker1984]{agb_ker1984()}},
+\code{\link[=agb_lambert_ung]{agb_lambert_ung()}},
+\code{\link[=agb_marshallwang1995]{agb_marshallwang1995()}},
+\code{\link[=agb_voicu2026]{agb_voicu2026()}},
+\code{\link[=agb_xing2019]{agb_xing2019()}},
+\code{\link[=agb_xu2021]{agb_xu2021()}}
 }
+\concept{aboveground biomass models}

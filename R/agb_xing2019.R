@@ -4,7 +4,7 @@
 #' Highlands of northwestern Alberta using DBH alone or with total height.
 #'
 #' @param DBH Numeric stem diameter at breast height (cm), greater than zero.
-#' @param height Optional numeric total tree height (m), greater than zero
+#' @param height Optional numeric total tree height (m), at least 1.3 m
 #'   when supplied. Rows with missing height use the DBH-only equation.
 #' @param species NFI species codes: `PICE.GLA` (white spruce), `POPU.TRE`
 #'   (trembling aspen), or `POPU.BAL` (balsam poplar). Compact codes are
@@ -35,6 +35,7 @@
 #' use of allometric equations for three boreal tree species. Canadian
 #' Journal of Forest Research, 49(12), 1613–1622. \doi{10.1139/cjfr-2019-0258}.
 #' @seealso [agb_lambert_ung()] for national aboveground biomass equations.
+#' @family aboveground biomass models
 #' @examples
 #' agb_xing2019(
 #'   DBH = c(25, 30),
@@ -55,7 +56,7 @@ agb_xing2019 <- function(
     height <- as.numeric(height)
   }
   assert_numeric_vec(DBH, "DBH", gt = 0)
-  assert_numeric_vec(height, "height", gt = 0, allow_na = TRUE)
+  assert_numeric_vec(height, "height", gte = 1.3, allow_na = TRUE)
 
   params <- .get_internal_data("parameters_Xing2019")
   params <- params[params$fit == variant, ]

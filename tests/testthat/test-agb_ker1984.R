@@ -39,12 +39,24 @@ test_that("Ker 1984 rejects invalid inputs and nonrepresentable fits", {
   expect_error(agb_ker1984(matrix(10), species = "ABIE.BAL"), "must be vectors")
   expect_error(agb_ker1984(10, species = 1), "species.*character")
   expect_error(agb_ker1984(10, species = "PICE.SPP"), "Invalid: PICE.SPP")
-  expect_error(agb_ker1984(10, 1.3, "ABIE.BAL"), "height.*> 1.3")
+  expect_error(agb_ker1984(10, 1.29, "ABIE.BAL"), "height.*>= 1.3")
   expect_error(agb_ker1984(10, species = "ABIE.BAL", variant = "dbh_height"), "height")
   expect_error(agb_ker1984(10, 9, "ABIE.BAL", variant = "dbh"), "does not use")
   expect_error(agb_ker1984(1:3, 5:6, "ABIE.BAL"), "Incompatible input lengths")
   expect_error(agb_ker1984(10, species = "ABIE.BAL", weight_basis = "green"), "weight_basis")
   expect_error(agb_ker1984(1e200, species = "ABIE.BAL"), "positive, finite")
+})
+
+test_that("Ker 1984 accepts breast height and factor species in inferred fits", {
+  expect_warning(
+    inferred <- agb_ker1984(10, 1.3, factor("ABIE.BAL")),
+    class = "CanadaForestAllometry_agb_nonphysical_prediction"
+  )
+  expect_warning(
+    explicit <- agb_ker1984(10, 1.3, "ABIE.BAL", variant = "dbh_height"),
+    class = "CanadaForestAllometry_agb_nonphysical_prediction"
+  )
+  expect_identical(inferred, explicit)
 })
 
 test_that("Ker 1984 does not clamp nonphysical component predictions", {

@@ -50,6 +50,10 @@ test_that("extrapolation is flagged per row, not per component", {
     "2 rows.*extrapolated",
     class = "CanadaForestAllometry_agb_out_of_range"
   )
+  expect_named(out, paste0("agb_", c(
+    "stem", "branches", "branches_new", "branches_old", "foliage", "foliage_new",
+    "foliage_old", "wood", "total"
+  )))
   expect_true(all(is.finite(out$agb_total)))
 })
 

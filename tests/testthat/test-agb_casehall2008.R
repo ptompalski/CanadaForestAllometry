@@ -51,6 +51,10 @@ test_that("invalid inputs and numerically unusable results fail explicitly", {
   expect_error(agb_casehall2008(1e200, "PICE.MAR"), "positive, finite biomass")
 })
 
+test_that("Case and Hall accept factor species codes", {
+  expect_identical(agb_casehall2008(20, factor("picemar")), agb_casehall2008(20, "PICE.MAR"))
+})
+
 test_that("regional and national biomass are of comparable magnitude (plausibility only)", {
   species <- c("PICE.GLA", "PICE.MAR", "PINU.CON.LAT", "POPU.BAL")
   national_species <- c("PICE.GLA", "PICE.MAR", "PINU.CON", "POPU.BAL")

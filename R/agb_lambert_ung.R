@@ -206,6 +206,8 @@
 #' @return A tibble with AGB components: `Bwood`, `Bbark`, `Bstem`, `Bfoliage`,
 #'   `Bbranches`, `Bcrown`, `Btotal`. If `keep_model_id = TRUE`, includes `model_id`.
 #'
+#' @seealso [agb_model_registry()] to discover regional and other AGB models.
+#' @family aboveground biomass models
 #' @export
 #' @examples
 #'

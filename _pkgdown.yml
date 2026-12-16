@@ -16,9 +16,10 @@ navbar:
 
 reference:
   - title: Aboveground biomass
-    desc: Functions for AGB estimation.
+    desc: Functions for AGB estimation and model discovery.
     contents:
       - starts_with("agb_")
+      - find_agb_models
 
   - title: Volume models
     desc: Functions for volume estimation.

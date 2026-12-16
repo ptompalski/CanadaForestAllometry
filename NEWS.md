@@ -15,6 +15,8 @@
 - Added `agb_flade2020()` for aboveground biomass of boreal shrubs and short-stature trees in the Northwest Territories.
 - Added `agb_xing2019()` for individual-tree aboveground and belowground biomass in northwestern Alberta.
 - Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.
+- Added `agb_model_registry()` and `find_agb_models()` to discover AGB fits by coverage, predictors, and weight basis without running predictions.
+- Harmonized regional AGB factor inputs, height limits and variant selection, extrapolation warnings, and total biomass column order. Ecozone-aware functions accept two-letter abbreviations for all 15 ecozones.
 - Added `hg_penner2010()` for annual small-tree height increment following FVS-ON coefficients, species mappings and numerical guards.
 - Marked `vol()`, `si()`, `hd()` and their public registry/discovery helpers as experimental with lifecycle documentation badges. Individual model functions and runtime behavior are unchanged.
 - Added `si()` for conventional non-climate site-index/height-age dispatch with explicit input age bases, native SI-definition provenance, reproducible model IDs, conservative applicability checks and candidate diagnostics. No generic age/SI conversion or specialized-family selection is performed.

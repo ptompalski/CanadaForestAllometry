@@ -516,7 +516,8 @@ vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
 #'
 #' @inheritParams vol_huang94
 #' @param ecozone Manitoba ecozone (Boreal Shield, 6, or Boreal Plains, 9).
-#'   Accepts a code (number or string), English or French name, or `"BP"`.
+#'   Accepts a code (number or string), English or French name, or the
+#'   abbreviations `"BS"` and `"BP"`, respectively.
 #'   Defaults to `"Province"` (province-wide parameters). If a valid ecozone
 #'   lacks a fit for the species, the province-wide fit is used with a warning.
 #'

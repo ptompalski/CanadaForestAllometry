@@ -22,9 +22,9 @@ vol_total_to_merchantable(
 
 \item{jurisdiction}{Character vector. Jurisdiction code (e.g. \code{"AB"}).}
 
-\item{ecozone}{Ecozone code (1–15, number or string) or English or French
-name, matched without regard to case or accents. \code{"BP"} and \code{"TP"} are
-accepted for Boreal Plains and Taiga Plains.}
+\item{ecozone}{Ecozone code (1–15, number or string), English or French
+name, or two-letter abbreviation (e.g. \code{"BP"} for Boreal Plains),
+matched without regard to case or accents.}
 
 \item{include_props}{Logical. If TRUE, return the predicted merchantable proportion.}
 

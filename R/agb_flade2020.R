@@ -5,7 +5,8 @@
 #'
 #' @param measurement Positive, finite numeric vector of measurements in the
 #'   units given for `predictor`.
-#' @param species Optional character vector selecting a taxon or species pool.
+#' @param species Optional character vector or factor selecting a taxon or
+#'   species pool.
 #'   For shrubs: `ALNU.SPP`, `BETU.SPP`, `SALI.SPP`, `"Dasiphora fruticosa"`, or
 #'   `"Shepherdia canadensis"`. For trees: `BETU.PAP`, `PICE.GLA`, `PICE.MAR`,
 #'   `POPU.BAL`, `POPU.TRE`, `PICE.SPP` (pooled white and black spruce), or
@@ -17,8 +18,8 @@
 #'   general shrub-and-tree fit. The combined fit does not accept `species`.
 #' @param ecozone Optional vector selecting regional shrub-volume fits:
 #'   Taiga Plains (4) or Taiga Shield (5). Accepts codes (numbers or
-#'   strings), English or French names, or `"TP"` for Taiga Plains. Must not
-#'   be supplied with `species`.
+#'   strings), English or French names, or `"TP"` and `"TS"`, respectively.
+#'   Must not be supplied with `species`.
 #' @param predictor Scalar character selecting the measurement. Defaults to
 #'   `"shrub_volume"` for shrubs, `"area_at_0_3m"` for trees, and
 #'   `"cross_sectional_area"` for the combined fit.
@@ -61,6 +62,8 @@
 #' shrub and short-stature tree aboveground biomass within boreal ecosystems
 #' of northwestern Canada. Forests, 11(11), 1207. \doi{10.3390/f11111207}.
 #'
+#' @seealso [agb_voicu2026()] for small black spruce on treed peatlands.
+#' @family aboveground biomass models
 #' @examples
 #' agb_flade2020(0.7, "SALI.SPP", plant_group = "shrub")
 #' agb_flade2020(pi * (c(2, 3) / 2)^2, "PICE.MAR", plant_group = "tree")
@@ -96,8 +99,7 @@ agb_flade2020 <- function(
   }
 
   source_group <- tolower(p$source_group)
-  pooled <- gsub("-", "", source_group, fixed = TRUE) %in%
-    c("multispecies shrubs", "multispecies trees", "general shrubs and trees")
+  pooled <- .flade_is_pooled(source_group)
   if (!is.null(ecozone)) {
     if (!is.null(species)) {
       cli::cli_abort(
@@ -122,12 +124,12 @@ agb_flade2020 <- function(
         "This predictor and plant group use a pooled fit; omit {.arg species}."
       )
     }
-    if (!is.character(species) || !is.null(dim(species))) {
-      cli::cli_abort("{.arg species} must be a character vector.")
+    if (!(is.character(species) || is.factor(species)) || !is.null(dim(species))) {
+      cli::cli_abort("{.arg species} must be a character vector or factor.")
     }
     named <- !pooled & is.na(p$nfi_species) & is.na(p$ecozone)
     keys <- ifelse(named, source_group, p$nfi_species)
-    species <- tolower(trimws(species))
+    species <- tolower(trimws(as.character(species)))
     nfi <- !species %in% keys[named]
     species[nfi] <- standardize_species_code(species[nfi])
     assert_choice(species, "species", keys[!is.na(keys)], multiple = TRUE)
@@ -153,4 +155,9 @@ agb_flade2020 <- function(
   }
 
   tibble::tibble(agb_total = biomass)
+}
+
+.flade_is_pooled <- function(source_group) {
+  gsub("-", "", tolower(source_group), fixed = TRUE) %in%
+    c("multispecies shrubs", "multispecies trees", "general shrubs and trees")
 }

@@ -47,6 +47,11 @@ test_that("ecozone spelling, codes, and aliases resolve to the same zone", {
   )
   expect_identical(standardize_ecozone(c(4, 9)), c(4L, 9L))
   expect_identical(standardize_ecozone(factor(c("TP", "Boreal Plains"))), c(4L, 9L))
+  expect_identical(
+    standardize_ecozone(c("AC", "NA", "SA", " TP ", "ts", "BS", "AM", "MP", "BP",
+                          "PR", "TC", "BC", "PM", "MC", "HP")),
+    1:15
+  )
   expect_error(standardize_ecozone(c(4, 4.9)), "Invalid ecozone number")
   expect_error(standardize_ecozone("4.9"), "Invalid ecozone number")
   expect_error(standardize_ecozone(TRUE), "must be")

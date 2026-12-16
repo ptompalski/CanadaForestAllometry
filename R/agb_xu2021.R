@@ -7,8 +7,8 @@
 #' @param DBH Numeric stem diameter at breast height (cm), greater than zero.
 #' @param species NFI species codes: `POPU.TRE` (trembling aspen) or `LARI.LAR`
 #'   (tamarack). Compact codes such as `POPUTRE` are also accepted.
-#' @param FFP Numeric site frost-free period (days), required for trembling
-#'   aspen rows and ignored for tamarack rows.
+#' @param FFP Numeric site frost-free period (days). Required and nonnegative
+#'   for trembling aspen rows; ignored for tamarack rows.
 #' @param MAT Numeric site mean annual temperature (degrees Celsius), required
 #'   for tamarack rows and ignored for trembling aspen rows.
 #'
@@ -31,6 +31,7 @@
 #' equations for five major Canadian timber species. Canadian Journal of Forest
 #' Research, 51, 1633--1642. \doi{10.1139/cjfr-2020-0485}.
 #' @seealso [agb_lambert_ung()] for estimates without climate inputs.
+#' @family aboveground biomass models
 #' @examples
 #' agb_xu2021(20, "POPU.TRE", FFP = 80)
 #' agb_xu2021(
@@ -74,15 +75,13 @@ agb_xu2021 <- function(DBH, species, FFP = NULL, MAT = NULL) {
     cli::cli_abort("The supplied inputs do not yield positive, finite biomass.")
   }
 
-  outside <- x$DBH < p$dbh_min | x$DBH > p$dbh_max |
-    climate < p$climate_min | climate > p$climate_max
-  if (any(outside)) {
-    n_out <- sum(outside)
-    cli::cli_warn(
-      "{n_out} row{?s} outside the Xu et al. calibration ranges; predictions are extrapolated.",
-      class = "CanadaForestAllometry_agb_out_of_range"
-    )
-  }
+  .agb_warn_out_of_range(
+    list(DBH = x$DBH, FFP = ifelse(use_ffp, x$FFP, NA_real_),
+         MAT = ifelse(use_ffp, NA_real_, x$MAT)),
+    lower = list(DBH = p$dbh_min, FFP = p$climate_min, MAT = p$climate_min),
+    upper = list(DBH = p$dbh_max, FFP = p$climate_max, MAT = p$climate_max),
+    fn = "agb_xu2021"
+  )
 
   tibble::tibble(agb_total = agb_total)
 }

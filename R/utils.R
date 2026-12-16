@@ -192,8 +192,11 @@ standardize_ecozone <- function(ecozone) {
   }
 
   aliases <- c(
-    "taiga plains" = 4L, "tp" = 4L, "mixedwood plains" = 8L,
-    "boreal plains" = 9L, "bp" = 9L, "hudson plains" = 15L
+    ac = 1L, na = 2L, sa = 3L, tp = 4L, ts = 5L,
+    bs = 6L, am = 7L, mp = 8L, bp = 9L, pr = 10L,
+    tc = 11L, bc = 12L, pm = 13L, mc = 14L, hp = 15L,
+    "taiga plains" = 4L, "mixedwood plains" = 8L,
+    "boreal plains" = 9L, "hudson plains" = 15L
   )
   lookup <- c(
     stats::setNames(
@@ -207,7 +210,7 @@ standardize_ecozone <- function(ecozone) {
   if (anyNA(out)) {
     bad <- unique(ecozone[is.na(out)])
     cli::cli_abort(
-      "Unknown ecozone name(s): {.val {bad}}. Use numbers 1-15 or official ecozone names.",
+      "Unknown ecozone name(s): {.val {bad}}. Use numbers 1-15, official ecozone names, or two-letter abbreviations.",
       class = "ctae_unknown_ecozone"
     )
   }
@@ -222,6 +225,58 @@ standardize_ecozone <- function(ecozone) {
   out
 }
 
+.agb_warn_out_of_range <- function(x, lower, upper, fn) {
+  .warn_out_of_range(
+    x, lower, upper, fn,
+    range_desc = "the model's reported input ranges",
+    class = "CanadaForestAllometry_agb_out_of_range"
+  )
+}
+
+# Each named bound has length 1 or the common length of x. NA marks an
+# absent bound. Count each affected row once, even if several inputs exceed it.
+.warn_out_of_range <- function(x, lower, upper, fn, range_desc, class, max_rows = 10L) {
+  if (!is.list(x) || length(x) == 0L || is.null(names(x))) {
+    cli::cli_abort("{.arg x} must be a non-empty named list.")
+  }
+  extra <- setdiff(c(names(lower), names(upper)), names(x))
+  if (length(extra)) {
+    cli::cli_abort("Limits supplied for unknown input{?s}: {.arg {extra}}.")
+  }
+
+  bullets <- character()
+  rows_all <- integer()
+  for (nm in names(x)) {
+    v <- x[[nm]]
+    lo <- lower[[nm]] %||% NA_real_
+    hi <- upper[[nm]] %||% NA_real_
+    out <- !is.na(v) & ((!is.na(lo) & v < lo) | (!is.na(hi) & v > hi))
+    rows <- which(out)
+    if (length(rows) == 0L) next
+
+    rows_all <- union(rows_all, rows)
+    shown <- rows[seq_len(min(length(rows), max_rows))]
+    more <- if (length(rows) > max_rows) paste0(" and ", length(rows) - max_rows, " more") else ""
+    bullets <- c(bullets, paste0(
+      "`", nm, "`: ", length(rows), " row", if (length(rows) > 1L) "s" else "",
+      " (", paste(shown, collapse = ", "), more, ")"
+    ))
+  }
+  if (length(bullets) == 0L) {
+    return(invisible(integer()))
+  }
+
+  n_out <- length(rows_all)
+  names(bullets) <- rep("*", length(bullets))
+  cli::cli_warn(
+    c(
+      "{.fn {fn}}: {n_out} row{?s} outside {range_desc}; predictions are extrapolated.",
+      bullets
+    ),
+    class = class
+  )
+  invisible(sort(rows_all))
+}
 
 # internal
 .get_internal_data <- function(name) {

@@ -14,7 +14,8 @@ vol_klos2007(DBH, height, species, ecozone = "Province")
 \item{species}{Character vector. Species code (e.g., "PICE.MAR").}
 
 \item{ecozone}{Manitoba ecozone (Boreal Shield, 6, or Boreal Plains, 9).
-Accepts a code (number or string), English or French name, or \code{"BP"}.
+Accepts a code (number or string), English or French name, or the
+abbreviations \code{"BS"} and \code{"BP"}, respectively.
 Defaults to \code{"Province"} (province-wide parameters). If a valid ecozone
 lacks a fit for the species, the province-wide fit is used with a warning.}
 }
