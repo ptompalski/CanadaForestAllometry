@@ -9,6 +9,9 @@ readme.html
 **/.quarto/
 vignettes/.quarto/
 vignettes/.quarto/_freeze/
+/revisions/
+/ai-work/
+# Ignore scratch files in tmp/ while allowing shared benchmarks.
 /tmp/*
 !/tmp/agb_campbell1985_comparison_values.csv
 !/tmp/generate_agb_campbell1985_comparison_values.R
