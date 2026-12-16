@@ -37,8 +37,10 @@ Predicts oven-dry biomass for mature upland trees in the Lower Boreal
 Highlands of northwestern Alberta using DBH alone or with total height.
 }
 \details{
-Inputs must have a common length or length one (recycled). Each component
-is back-transformed without a log-bias correction, as in the source.
+Inputs must have a common length or length one (recycled). A zero-length
+height vector returns zero rows when the other inputs are scalar or empty.
+Each component is back-transformed without a log-bias correction, as in the
+source.
 The calibration samples occupied DBH classes spanning 10–40 cm for white
 spruce, 15–40 cm for trembling aspen, and 20–45 cm for balsam poplar.
 These are class bounds, not exact observed limits. Roots were sampled

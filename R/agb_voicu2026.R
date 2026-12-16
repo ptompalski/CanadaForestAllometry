@@ -18,7 +18,7 @@
 #' @param variant One of `"dbh"` (default), `"bd"`, `"dbh_height"`, or
 #'   `"bd_height"`. Use basal diameter when DBH cannot be measured.
 #'
-#' @return A tibble with `agb_stemwood` (inside bark), `agb_bark`,
+#' @return A tibble with `agb_stem_wood` (inside bark), `agb_stem_bark`,
 #'   `agb_branches`, `agb_foliage`, and `agb_total` (the sum of the four
 #'   components), in kg of oven-dry biomass per tree.
 #'
@@ -124,8 +124,8 @@ agb_voicu2026 <- function(
   }
 
   tibble::tibble(
-    agb_stemwood = out$stemwood,
-    agb_bark = out$bark,
+    agb_stem_wood = out$stemwood,
+    agb_stem_bark = out$bark,
     agb_branches = out$branches,
     agb_foliage = out$foliage,
     agb_total = agb_total

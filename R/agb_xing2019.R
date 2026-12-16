@@ -20,8 +20,10 @@
 #'   last two columns are `NA` for `"additive_aboveground"`.
 #'
 #' @details
-#' Inputs must have a common length or length one (recycled). Each component
-#' is back-transformed without a log-bias correction, as in the source.
+#' Inputs must have a common length or length one (recycled). A zero-length
+#' height vector returns zero rows when the other inputs are scalar or empty.
+#' Each component is back-transformed without a log-bias correction, as in the
+#' source.
 #' The calibration samples occupied DBH classes spanning 10–40 cm for white
 #' spruce, 15–40 cm for trembling aspen, and 20–45 cm for balsam poplar.
 #' These are class bounds, not exact observed limits. Roots were sampled
@@ -49,7 +51,7 @@ agb_xing2019 <- function(
 ) {
   variant <- rlang::arg_match(variant)
   height <- height %||% NA_real_
-  if (is.logical(height) && all(is.na(height))) {
+  if (is.logical(height) && is.null(dim(height)) && all(is.na(height))) {
     height <- as.numeric(height)
   }
   assert_numeric_vec(DBH, "DBH", gt = 0)
@@ -60,7 +62,7 @@ agb_xing2019 <- function(
   species <- standardize_species_code(species)
   assert_choice(species, "species", unique(params$nfi_species), multiple = TRUE)
 
-  empty <- !length(DBH) || !length(species)
+  empty <- any(lengths(list(DBH, height, species)) == 0L)
   x <- assert_len_compat(DBH = DBH, height = height, species = species, .n = if (empty) 0L)
   if (empty) {
     x <- lapply(x, utils::head, n = 0L)

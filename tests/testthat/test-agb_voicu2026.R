@@ -1,18 +1,18 @@
 test_that("Voicu returns additive biomass components and recycles by tree", {
   out <- agb_voicu2026(2, species = "picemar", ecozone = c("BP", "TP", "BP+TP"))
   expect_s3_class(out, "tbl_df")
-  expect_named(out, c("agb_stemwood", "agb_bark", "agb_branches", "agb_foliage", "agb_total"))
+  expect_named(out, c("agb_stem_wood", "agb_stem_bark", "agb_branches", "agb_foliage", "agb_total"))
   expect_equal(
-    out$agb_stemwood,
+    out$agb_stem_wood,
     c(0.072154 * 2^2.223913, 0.069451 * 2^2.21091, 0.073357 * 2^2.185561)
   )
   expect_equal(out$agb_total, rowSums(out[1:4]))
   expect_equal(
-    agb_voicu2026(BD = 2, ecozone = c("BP", "TP", "BP+TP"), variant = "bd")$agb_bark,
+    agb_voicu2026(BD = 2, ecozone = c("BP", "TP", "BP+TP"), variant = "bd")$agb_stem_bark,
     c(0.008109 * 2^2.294431, 0.004045 * 2^2.607812, 0.005157 * 2^2.510758)
   )
   expect_equal(
-    agb_voicu2026(BD = c(1, 2), height = 0.8, variant = "bd_height")$agb_stemwood,
+    agb_voicu2026(BD = c(1, 2), height = 0.8, variant = "bd_height")$agb_stem_wood,
     0.024534 * c(1, 2)^1.303152 * 0.8^1.345007
   )
   expect_equal(

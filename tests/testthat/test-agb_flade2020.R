@@ -198,5 +198,39 @@ test_that("Flade accepts shared ecozone identifiers for regional shrub fits", {
   for (zone in list(4, "4", "TP", "Taïga des plaines")) {
     expect_equal(agb_flade2020(2, plant_group = "shrub", ecozone = zone), expected)
   }
-  expect_error(agb_flade2020(2, plant_group = "shrub", ecozone = c(4, 5)), "length 1")
+})
+
+test_that("Flade selects regional shrub fits row by row inside mutate", {
+  shrubs <- tibble::tibble(
+    volume = c(1, 2, 3),
+    zone = c("TP", "5", "Taiga Plains")
+  )
+  out <- dplyr::mutate(
+    shrubs,
+    agb = agb_flade2020(volume, plant_group = "shrub", ecozone = zone)
+  )
+  expect_equal(out$agb$agb_total, c(
+    agb_flade2020(1, plant_group = "shrub", ecozone = 4)$agb_total,
+    agb_flade2020(2, plant_group = "shrub", ecozone = 5)$agb_total,
+    agb_flade2020(3, plant_group = "shrub", ecozone = 4)$agb_total
+  ))
+  expect_equal(
+    agb_flade2020(2, plant_group = "shrub", ecozone = c(4, 5))$agb_total,
+    c(
+      agb_flade2020(2, plant_group = "shrub", ecozone = 4)$agb_total,
+      agb_flade2020(2, plant_group = "shrub", ecozone = 5)$agb_total
+    )
+  )
+  expect_identical(
+    agb_flade2020(2, plant_group = "shrub", ecozone = integer())$agb_total,
+    numeric()
+  )
+  expect_error(
+    agb_flade2020(1:3, plant_group = "shrub", ecozone = c(4, 5)),
+    "ecozone.*length 1 or 3"
+  )
+  expect_error(
+    agb_flade2020(2, plant_group = "shrub", ecozone = c("TP", "Boreal Plains")),
+    "No regional shrub-volume fit.*Boreal Plains"
+  )
 })

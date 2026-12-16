@@ -18,8 +18,28 @@ test_that("Xu predicts total dry biomass for mixed species in input order", {
   expect_identical(agb_xu2021(numeric(), character())$agb_total, numeric())
 })
 
+test_that("Xu accepts bare NA in unused climate inputs", {
+  expect_identical(
+    agb_xu2021(20, "POPU.TRE", FFP = 80, MAT = NA),
+    agb_xu2021(20, "POPU.TRE", FFP = 80)
+  )
+  expect_identical(
+    agb_xu2021(c(15, 20), "LARI.LAR", FFP = c(NA, NA), MAT = 2),
+    agb_xu2021(c(15, 20), "LARI.LAR", MAT = 2)
+  )
+  expect_error(agb_xu2021(20, "POPU.TRE", FFP = NA), "FFP.*cannot contain NA")
+  expect_error(agb_xu2021(20, "LARI.LAR", FFP = FALSE, MAT = 2), "FFP.*numeric")
+})
+
+test_that("Xu recycles scalar inputs against empty climate predictors", {
+  expect_identical(agb_xu2021(20, "POPU.TRE", FFP = numeric())$agb_total, numeric())
+  expect_identical(agb_xu2021(20, "LARI.LAR", MAT = numeric())$agb_total, numeric())
+})
+
 test_that("Xu requires valid DBH, supported species, and the relevant climate input", {
   expect_error(agb_xu2021(0, "POPU.TRE", FFP = 80), "DBH.*> 0")
+  expect_error(agb_xu2021(matrix(c(20, 25)), "POPU.TRE", FFP = 80), "DBH.*numeric vector")
+  expect_error(agb_xu2021(20, "POPU.TRE", FFP = 80, MAT = matrix(NA)), "MAT.*numeric vector")
   expect_error(agb_xu2021(20, NA_character_, FFP = 80), "species.*NA")
   expect_error(agb_xu2021(20, "PICE.MAR", FFP = 80), "Invalid: PICE.MAR")
   expect_error(agb_xu2021(20, "POPU.TRE", FFP = "80"), "FFP.*numeric")

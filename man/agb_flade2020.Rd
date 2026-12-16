@@ -29,9 +29,9 @@ fit are not automatically assigned to another taxon or pool.}
 \item{plant_group}{One of \code{"shrub"}, \code{"tree"}, or \code{"combined"} for the
 general shrub-and-tree fit. The combined fit does not accept \code{species}.}
 
-\item{ecozone}{Optional single ecozone: Taiga Plains (4) or Taiga Shield
-(5), selecting a regional shrub-volume fit. Accepts the code (number or
-string), English or French name, or \code{"TP"} for Taiga Plains. Must not
+\item{ecozone}{Optional vector selecting regional shrub-volume fits:
+Taiga Plains (4) or Taiga Shield (5). Accepts codes (numbers or
+strings), English or French names, or \code{"TP"} for Taiga Plains. Must not
 be supplied with \code{species}.}
 
 \item{predictor}{Scalar character selecting the measurement. Defaults to
@@ -60,7 +60,8 @@ correction) or \code{"nls"} (nonlinear least squares).}
 }
 \value{
 A tibble with \code{agb_total}, total oven-dry aboveground biomass in kg
-per plant. Length-one measurements and species selections are recycled.
+per plant. Measurements and species or ecozone selections must have a
+common length or length one (recycled).
 }
 \description{
 Predicts total oven-dry aboveground biomass per plant using the Flade et

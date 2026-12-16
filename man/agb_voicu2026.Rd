@@ -35,7 +35,7 @@ Required for the \code{bd} and \code{bd_height} variants; otherwise leave \code{
 \code{"bd_height"}. Use basal diameter when DBH cannot be measured.}
 }
 \value{
-A tibble with \code{agb_stemwood} (inside bark), \code{agb_bark},
+A tibble with \code{agb_stem_wood} (inside bark), \code{agb_stem_bark},
 \code{agb_branches}, \code{agb_foliage}, and \code{agb_total} (the sum of the four
 components), in kg of oven-dry biomass per tree.
 }

@@ -127,7 +127,22 @@ get_volume_params <- function(
       subregion != "ALL"
   ) {
     keep <- if (model_id == "regional_klos2007") {
-      .ecozone_fit_key(out$Subregion, "Province") == .ecozone_fit_key(subregion, "Province")
+      no_match <- function(cnd) {
+        if (isTRUE(strict)) {
+          stop(cnd)
+        }
+        NULL
+      }
+      sub_key <- tryCatch(
+        .ecozone_fit_key(subregion, "Province"),
+        ctae_invalid_ecozone = no_match,
+        ctae_unknown_ecozone = no_match
+      )
+      if (is.null(sub_key)) {
+        rep(FALSE, nrow(out))
+      } else {
+        .ecozone_fit_key(out$Subregion, "Province") == sub_key
+      }
     } else {
       out$Subregion == subregion
     }

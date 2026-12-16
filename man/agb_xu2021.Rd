@@ -33,8 +33,9 @@ The observed ranges were 1.5--47.2 cm DBH and 40--122 days FFP for trembling
 aspen, and 1.9--44.5 cm DBH and -3.8 to 6.6 degrees Celsius MAT for tamarack.
 Predictions outside these ranges are extrapolated with a warning.
 
-Inputs must have a common length or length one (recycled). For mixed
-species, use \code{NA} in the climate vector where that predictor is not used.
+Inputs must have a common length or length one (recycled). A zero-length
+climate vector returns zero rows when the other inputs are scalar or
+empty. Use \code{NA} in the climate vector where that predictor is not used.
 Height is not required, and biomass components are not estimated.
 }
 \examples{

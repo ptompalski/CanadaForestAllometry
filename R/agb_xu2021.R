@@ -21,8 +21,9 @@
 #' aspen, and 1.9--44.5 cm DBH and -3.8 to 6.6 degrees Celsius MAT for tamarack.
 #' Predictions outside these ranges are extrapolated with a warning.
 #'
-#' Inputs must have a common length or length one (recycled). For mixed
-#' species, use `NA` in the climate vector where that predictor is not used.
+#' Inputs must have a common length or length one (recycled). A zero-length
+#' climate vector returns zero rows when the other inputs are scalar or
+#' empty. Use `NA` in the climate vector where that predictor is not used.
 #' Height is not required, and biomass components are not estimated.
 #'
 #' @references
@@ -42,6 +43,12 @@
 agb_xu2021 <- function(DBH, species, FFP = NULL, MAT = NULL) {
   FFP <- FFP %||% NA_real_
   MAT <- MAT %||% NA_real_
+  if (is.logical(FFP) && is.null(dim(FFP)) && all(is.na(FFP))) {
+    FFP <- as.numeric(FFP)
+  }
+  if (is.logical(MAT) && is.null(dim(MAT)) && all(is.na(MAT))) {
+    MAT <- as.numeric(MAT)
+  }
   assert_numeric_vec(DBH, "DBH", gt = 0)
   assert_numeric_vec(FFP, "FFP", allow_na = TRUE, finite = FALSE)
   assert_numeric_vec(MAT, "MAT", allow_na = TRUE, finite = FALSE)
@@ -50,7 +57,7 @@ agb_xu2021 <- function(DBH, species, FFP = NULL, MAT = NULL) {
   params <- .get_internal_data("parameters_Xu2021")
   assert_choice(species, "species", params$nfi_species, multiple = TRUE)
 
-  n <- if (!length(DBH) || !length(species)) 0L else NULL
+  n <- if (any(lengths(list(DBH, species, FFP, MAT)) == 0L)) 0L
   x <- assert_len_compat(DBH = DBH, species = species, FFP = FFP, MAT = MAT, .n = n)
   if (identical(n, 0L)) {
     return(tibble::tibble(agb_total = numeric()))

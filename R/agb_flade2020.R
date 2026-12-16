@@ -15,9 +15,9 @@
 #'   fit are not automatically assigned to another taxon or pool.
 #' @param plant_group One of `"shrub"`, `"tree"`, or `"combined"` for the
 #'   general shrub-and-tree fit. The combined fit does not accept `species`.
-#' @param ecozone Optional single ecozone: Taiga Plains (4) or Taiga Shield
-#'   (5), selecting a regional shrub-volume fit. Accepts the code (number or
-#'   string), English or French name, or `"TP"` for Taiga Plains. Must not
+#' @param ecozone Optional vector selecting regional shrub-volume fits:
+#'   Taiga Plains (4) or Taiga Shield (5). Accepts codes (numbers or
+#'   strings), English or French names, or `"TP"` for Taiga Plains. Must not
 #'   be supplied with `species`.
 #' @param predictor Scalar character selecting the measurement. Defaults to
 #'   `"shrub_volume"` for shrubs, `"area_at_0_3m"` for trees, and
@@ -43,7 +43,8 @@
 #'   correction) or `"nls"` (nonlinear least squares).
 #'
 #' @return A tibble with `agb_total`, total oven-dry aboveground biomass in kg
-#'   per plant. Length-one measurements and species selections are recycled.
+#'   per plant. Measurements and species or ecozone selections must have a
+#'   common length or length one (recycled).
 #'
 #' @details
 #' Shrub fits were calibrated in the Taiga Plains and Taiga Shield. The tree
@@ -75,9 +76,6 @@ agb_flade2020 <- function(
 ) {
   plant_group <- rlang::arg_match(plant_group, c("shrub", "tree", "combined"))
   variant <- rlang::arg_match(variant)
-  if (!is.null(dim(measurement))) {
-    cli::cli_abort("{.arg measurement} must be a numeric vector.")
-  }
   assert_numeric_vec(measurement, "measurement", gt = 0)
 
   p <- .get_internal_data("parameters_Flade2020")
@@ -109,13 +107,11 @@ agb_flade2020 <- function(
     if (plant_group != "shrub" || predictor != "shrub_volume") {
       cli::cli_abort("{.arg ecozone} is only supported for shrub volume fits.")
     }
-    if (length(ecozone) != 1L) {
-      cli::cli_abort("{.arg ecozone} must be length 1.")
-    }
     regional <- which(!is.na(p$ecozone))
     idx <- match(standardize_ecozone(ecozone), standardize_ecozone(p$ecozone[regional]))
-    if (is.na(idx)) {
-      cli::cli_abort("No regional shrub-volume fit for {.arg ecozone} {.val {ecozone}}.")
+    if (anyNA(idx)) {
+      bad <- unique(ecozone[is.na(idx)])
+      cli::cli_abort("No regional shrub-volume fit for {.arg ecozone} {.val {bad}}.")
     }
     row <- regional[idx]
   } else if (is.null(species)) {
@@ -139,15 +135,14 @@ agb_flade2020 <- function(
   }
 
   empty <- !length(measurement) || !length(row)
-  x <- assert_len_compat(
-    measurement = measurement,
-    species = row,
-    .n = if (empty) 0L
-  )
+  selector <- if (is.null(ecozone)) "species" else "ecozone"
+  inputs <- list(measurement = measurement)
+  inputs[[selector]] <- row
+  x <- do.call(assert_len_compat, c(inputs, list(.n = if (empty) 0L)))
   if (empty) {
     return(tibble::tibble(agb_total = numeric()))
   }
-  p <- p[x$species, ]
+  p <- p[x[[selector]], ]
   biomass <- p$beta * x$measurement^p$alpha
   if (variant == "llrc") {
     biomass <- biomass * p$cf

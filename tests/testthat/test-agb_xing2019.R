@@ -40,6 +40,7 @@ test_that("additive aboveground and total fits use different coefficient sets", 
 test_that("input validation preserves vector semantics and never substitutes another fit", {
   empty <- agb_xing2019(numeric(), species = character())
   expect_identical(empty, agb_xing2019(25, species = "PICE.GLA")[0, ])
+  expect_identical(agb_xing2019(25, numeric(), "PICE.GLA"), empty)
   expect_identical(
     agb_xing2019(25, NA, "PICE.GLA"),
     agb_xing2019(25, species = "PICE.GLA")
@@ -48,6 +49,8 @@ test_that("input validation preserves vector semantics and never substitutes ano
   expect_error(agb_xing2019(25, -1, "PICE.GLA"), "height.*> 0")
   expect_error(agb_xing2019(25, Inf, "PICE.GLA"), "height.*finite")
   expect_error(agb_xing2019(25, "24", "PICE.GLA"), "height.*numeric")
+  expect_error(agb_xing2019(matrix(c(20, 25)), species = "PICE.GLA"), "DBH.*numeric vector")
+  expect_error(agb_xing2019(25, matrix(NA), "PICE.GLA"), "height.*numeric vector")
   expect_error(agb_xing2019(25, species = NA_character_), "species.*NA")
   expect_error(agb_xing2019(25, species = "PICE.MAR"), "Invalid: PICE.MAR")
   expect_error(agb_xing2019(25, species = "POPU.BAL", variant = "additive_total"), "Invalid: POPU.BAL")
