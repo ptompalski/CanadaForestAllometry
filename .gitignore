@@ -11,6 +11,7 @@ vignettes/.quarto/
 vignettes/.quarto/_freeze/
 /revisions/
 /ai-work/
+/AI_logs/
 # Ignore scratch files in tmp/ while allowing shared benchmarks.
 /tmp/*
 !/tmp/agb_campbell1985_comparison_values.csv
