@@ -43,13 +43,14 @@
 #' trees |>
 #'   dplyr::mutate(vol = vol_sharma2021(dbh, ht, species)) |>
 #'   tidyr::unnest(vol)
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_sharma2021 <- function(DBH, height, species) {
-  n <- max(length(DBH), length(height), length(species))
-  DBH <- rep(DBH, length.out = n)
-  height <- rep(height, length.out = n)
-  species <- rep(species, length.out = n)
+  .volume_predict(.vol_sharma2021, DBH = DBH, height = height, species = species)
+}
 
+.vol_sharma2021 <- function(DBH, height, species) {
+  n <- length(DBH)
   sp_std <- standardize_species_code(species)
 
   df <- dplyr::tibble(

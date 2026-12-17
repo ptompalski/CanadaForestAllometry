@@ -20,6 +20,15 @@ data.frame with vol_total and vol_merchantable
 Estimates total and merchantable stem volume using the
 Honer et al. (1983) model, developed for central and eastern Canada.
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_honer83(

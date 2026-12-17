@@ -281,29 +281,19 @@ hd <- function(
 }
 
 # internal
-# BEC zone -> BC coastal/interior. "AT" (legacy Alpine Tundra) spans both.
-.hd_bec_regions <- c(
-  CWH = "coastal", CDF = "coastal", MH = "coastal", CMA = "coastal",
-  BG = "interior", BWBS = "interior", ESSF = "interior", ICH = "interior",
-  IDF = "interior", IMA = "interior", MS = "interior", PP = "interior",
-  SBPS = "interior", SBS = "interior", SWB = "interior", BAFA = "interior",
-  AT = NA_character_
-)
-
-# internal
 # Per-tree BC region ("coastal"/"interior"/NA) from `bec_zone` and/or
 # `bc_region`; NA outside BC.
 .hd_tree_bc_region <- function(bec_zone, bc_region, jurisdiction,
                                call = rlang::caller_env()) {
   bec <- toupper(trimws(as.character(bec_zone)))
-  bad <- setdiff(unique(bec[!is.na(bec)]), names(.hd_bec_regions))
+  bad <- setdiff(unique(bec[!is.na(bec)]), names(.bc_bec_regions))
   if (length(bad)) {
     cli::cli_abort(c(
       "Unknown {.arg bec_zone} code{?s}: {.val {bad}}.",
-      "i" = "Valid codes: {.val {names(.hd_bec_regions)}}."
+      "i" = "Valid codes: {.val {names(.bc_bec_regions)}}."
     ), call = call)
   }
-  from_bec <- unname(.hd_bec_regions[bec])
+  from_bec <- unname(.bc_bec_regions[bec])
 
   region <- tolower(trimws(as.character(bc_region)))
   bad <- setdiff(unique(region[!is.na(region)]), c("coastal", "interior"))

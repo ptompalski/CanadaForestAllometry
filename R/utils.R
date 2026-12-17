@@ -194,6 +194,15 @@ standardize_ecozone <- function(ecozone) {
   out
 }
 
+# Legacy Alpine Tundra (AT) spans both regions.
+.bc_bec_regions <- c(
+  CWH = "coastal", CDF = "coastal", MH = "coastal", CMA = "coastal",
+  BG = "interior", BWBS = "interior", ESSF = "interior", ICH = "interior",
+  IDF = "interior", IMA = "interior", MS = "interior", PP = "interior",
+  SBPS = "interior", SBS = "interior", SWB = "interior", BAFA = "interior",
+  AT = NA_character_
+)
+
 .agb_warn_out_of_range <- function(x, lower, upper, fn) {
   .warn_out_of_range(
     x, lower, upper, fn,

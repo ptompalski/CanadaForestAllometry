@@ -48,6 +48,15 @@ Species \tab BEC zones\cr
 \code{TSUG.SPP} \tab CWH, ESSF, ICH, IDF, MH, SBS\cr
 }
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_kozak94(

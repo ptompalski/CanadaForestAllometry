@@ -231,3 +231,21 @@ testthat::test_that("get_volume_params errors when Species column is missing", {
     fixed = FALSE
   )
 })
+
+test_that("ALL and Province both select province-wide fits, not regional strata", {
+  species <- c(regional_huang94 = "PICE.MAR", regional_klos2007 = "POPU.TRE", regional_NL = "PICE.MAR")
+  for (model in names(species)) {
+    sp <- species[[model]]
+    out <- get_volume_params(model, sp, subregion = " all ", strict = TRUE)
+    expect_true(all(out$Subregion %in% c("ALL", "Province")))
+    expect_identical(out, get_volume_params(model, sp, subregion = "province", strict = TRUE))
+    expect_gt(nrow(get_volume_params(model, sp)), nrow(out))
+  }
+  for (model in c("regional_kozak94", "regional_nigh2016")) {
+    expect_equal(nrow(get_volume_params(model, "PICE.GLA", subregion = "ALL")), 0)
+    expect_error(
+      get_volume_params(model, "PICE.GLA", subregion = "Province", strict = TRUE),
+      class = "ctae_missing_volume_params"
+    )
+  }
+})

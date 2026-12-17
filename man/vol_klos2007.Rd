@@ -22,6 +22,15 @@ lacks a fit for the species, the province-wide fit is used with a warning.}
 \description{
 Estimate tree volume in Manitoba using Kozak (1988) form with Klos (2004) parameters
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \references{
 Klos, R. J., Wang, G. G., Dang, Q.-L., & East, E. W. (2007).
 \emph{Taper equations for five major commercial tree species in Manitoba, Canada}.

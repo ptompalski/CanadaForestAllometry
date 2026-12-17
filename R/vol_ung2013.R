@@ -1,17 +1,27 @@
 #' Canadian national taper volume model (Ung et al. 2013)
 #'
 #' Uses the national Ung et al. (2013) taper model to estimate total and merchantable
-#' volume. If `height` is not provided (or is all `NA`), the DBH-only variant is used.
-#' If `height` is provided, the DBH+height variant is used.
+#' volume. The DBH+height variant is used where height is available; other rows
+#' use the DBH-only variant.
 #'
-#' @param DBH Numeric vector of diameter at breast height (cm).
-#' @param height Optional numeric vector of total height (m). If `NULL` (default) or all `NA`,
-#'   the DBH-only model is used.
+#' @param DBH Numeric vector of diameter at breast height (cm). Non-missing
+#'   values must be finite and positive.
+#' @param height Optional numeric vector of total height (m). Non-missing values
+#'   must be finite and at least 1.3 m. If `NULL` (default), the DBH-only
+#'   variant is used for all rows. At exactly 1.3 m the taper is undefined and
+#'   both volumes are returned as zero.
 #' @param species Character vector of species codes (e.g., "PICE.GLA").
 #' @param jurisdiction Character vector of jurisdiction codes (e.g., "BC", "ON").
 #'   Used to select merchantability criteria.
 #'
-#' @return A tibble with columns `vol_merchantable` and `vol_total` (m^3).
+#' @return A tibble with columns `vol_total` and `vol_merchantable` (m^3).
+#'
+#' @details Total volume includes a cylindrical 0.3 m base and Smalian
+#'   sections to the exact tip, independent of local merchantability rules.
+#'   Merchantable volume excludes wood below the local stump height and only
+#'   includes sections whose upper-end diameter meets the local top limit.
+#'
+#' @inheritSection vol_honer83 Vector inputs
 #'
 #' @references
 #' Ung, C.H., Guo, X.J., Fortin, M. (2013). Canadian national taper models.
@@ -55,60 +65,37 @@
 #'
 #' @export
 vol_ung2013 <- function(DBH, height = NULL, species, jurisdiction) {
-  if (!is.numeric(DBH)) {
-    stop("`DBH` must be numeric.")
-  }
-
-  use_dbh_only <- is.null(height) || (is.numeric(height) && all(is.na(height)))
-
-  if (use_dbh_only) {
-    return(vol_national_dbh_engine(
-      DBH = DBH,
-      species = species,
-      jurisdiction = jurisdiction
-    ))
-  }
-
-  if (!is.numeric(height)) {
-    stop("`height` must be numeric (total height in m), or NULL.")
-  }
-
-  vol_national_dbh_ht_engine(
-    DBH = DBH,
-    height = height,
-    species = species,
-    jurisdiction = jurisdiction
+  .volume_predict(
+    .vol_ung2013, DBH = DBH, height = if (is.null(height)) NA_real_ else height,
+    species = species, jurisdiction = jurisdiction, .optional = "height"
   )
 }
 
+.vol_ung2013 <- function(DBH, height, species, jurisdiction) {
+  measured <- !is.na(height)
+  out <- .volume_output(length(DBH))
+  if (any(measured)) {
+    out[measured, ] <- vol_national_dbh_ht_engine(
+      DBH[measured], height[measured], species[measured], jurisdiction[measured]
+    )
+  }
+  if (any(!measured)) {
+    out[!measured, ] <- vol_national_dbh_engine(
+      DBH[!measured], species[!measured], jurisdiction[!measured]
+    )
+  }
+  out
+}
 
-# internal: standardize + recycle + join params + join merch criteria
+# internal: standardize + join params + join merch criteria
 .ung_prepare_df <- function(DBH, height, species, jurisdiction, model_id) {
-  # recycle
-  if (is.null(height)) {
-    n <- max(length(DBH), length(species), length(jurisdiction))
-    DBH <- rep(DBH, length.out = n)
-    species <- rep(species, length.out = n)
-    jurisdiction <- rep(jurisdiction, length.out = n)
-
-    df <- dplyr::tibble(
-      dbh = as.numeric(DBH),
-      Species = standardize_species_code(species),
-      jurisdiction = standardize_jurisdiction_code(jurisdiction)
-    )
-  } else {
-    n <- max(length(DBH), length(height), length(species), length(jurisdiction))
-    DBH <- rep(DBH, length.out = n)
-    height <- rep(height, length.out = n)
-    species <- rep(species, length.out = n)
-    jurisdiction <- rep(jurisdiction, length.out = n)
-
-    df <- dplyr::tibble(
-      dbh = as.numeric(DBH),
-      ht = as.numeric(height),
-      Species = standardize_species_code(species),
-      jurisdiction = standardize_jurisdiction_code(jurisdiction)
-    )
+  df <- tibble::tibble(
+    dbh = DBH,
+    Species = standardize_species_code(species),
+    jurisdiction = standardize_jurisdiction_code(jurisdiction)
+  )
+  if (!is.null(height)) {
+    df$ht <- height
   }
 
   # params per species (ensure 1 row per Species to avoid many-to-many surprises)
@@ -185,28 +172,20 @@ vol_national_dbh_engine <- function(DBH, species, jurisdiction) {
       return(c(vol_total = NA_real_, vol_merch = NA_real_))
       # nocov end
     }
-    # nocov start
-    # Defensive branch for non-finite DBH; function returns NA row instead of abort.
-    if (!is.finite(dbh_i)) {
-      return(c(vol_total = NA_real_, vol_merch = NA_real_))
-    }
-    # nocov end
-
     V1 <- Di1^2 + Dij1^2
     V2 <- Di2^2 + Dij2^2 + Dijk^2
 
-    stp <- 0.1
     Hd <- 1.3
 
     Htot <- b0 * dbh_i^b1
-    # nocov start
-    # Defensive degenerate-height path: return zeros when total height is unusable.
-    if (!is.finite(Htot) || Htot <= stumpht_m || Htot <= Hd) {
+    if (!is.finite(Htot)) {
+      cli::cli_abort("Ung DBH-only taper predicted a non-finite tree height.")
+    }
+    if (Htot <= Hd) {
       return(c(vol_total = 0, vol_merch = 0))
     }
-    # nocov end
 
-    H <- seq(stumpht_m, Htot, by = stp)
+    H <- .ung_section_heights(Htot)
 
     cee <- (Htot - H) / (Htot - Hd)
     cee[cee < 0] <- 0
@@ -226,8 +205,7 @@ vol_national_dbh_engine <- function(DBH, species, jurisdiction) {
 
     D2C <- D2 + 0.5 * V1 * Der1 + 0.5 * V2 * Der2
 
-    vols <- .ctae_vol_from_segments(H, D2C, stp, topdbh_cm, mindbh_cm, dbh_i)
-    c(vol_total = vols[["vol_total"]], vol_merch = vols[["vol_merch"]])
+    .ung_integrate_profile(H, D2C, Htot, stumpht_m, topdbh_cm, mindbh_cm, dbh_i)
   }
 
   purrr::pmap_dfr(
@@ -262,8 +240,8 @@ vol_national_dbh_engine <- function(DBH, species, jurisdiction) {
         ..12
       )
       tibble::tibble(
-        vol_merchantable = pmax(0, v[["vol_merch"]]),
-        vol_total = pmax(0, v[["vol_total"]])
+        vol_total = v[["vol_total"]],
+        vol_merchantable = v[["vol_merch"]]
       )
     }
   )
@@ -309,26 +287,15 @@ vol_national_dbh_ht_engine <- function(DBH, height, species, jurisdiction) {
       return(c(vol_total = NA_real_, vol_merch = NA_real_))
       # nocov end
     }
-    # nocov start
-    # Defensive branch for non-finite DBH/height; function returns NA row.
-    if (!is.finite(dbh_i) || !is.finite(ht_i)) {
-      return(c(vol_total = NA_real_, vol_merch = NA_real_))
-    }
-    # nocov end
-
-    stp <- 0.1
     Hd <- 1.3
     V2 <- Di2^2 + Dij2^2 + Dijk^2
 
-    Htot <- if (ht_i < stumpht_m) stumpht_m else ht_i
-    # nocov start
-    # Defensive degenerate-height path: return zeros when total height is unusable.
-    if (!is.finite(Htot) || Htot <= stumpht_m || Htot <= Hd) {
+    Htot <- ht_i
+    if (Htot <= Hd) {
       return(c(vol_total = 0, vol_merch = 0))
     }
-    # nocov end
 
-    Hseq <- seq(stumpht_m, Htot, by = stp)
+    Hseq <- .ung_section_heights(Htot)
 
     cee <- (Htot - Hseq) / (Htot - Hd)
     cee[cee < 0] <- 0
@@ -337,8 +304,7 @@ vol_national_dbh_ht_engine <- function(DBH, height, species, jurisdiction) {
     Der2 <- D2 * (log(Hseq / Hd))^2
     D2C <- D2 + 0.5 * V2 * Der2
 
-    vols <- .ctae_vol_from_segments(Hseq, D2C, stp, topdbh_cm, mindbh_cm, dbh_i)
-    c(vol_total = vols[["vol_total"]], vol_merch = vols[["vol_merch"]])
+    .ung_integrate_profile(Hseq, D2C, Htot, stumpht_m, topdbh_cm, mindbh_cm, dbh_i)
   }
 
   purrr::pmap_dfr(
@@ -357,55 +323,49 @@ vol_national_dbh_ht_engine <- function(DBH, height, species, jurisdiction) {
     ~ {
       v <- vol_one(..1, ..2, ..3, ..4, ..5, ..6, ..7, ..8, ..9)
       tibble::tibble(
-        vol_merchantable = pmax(0, v[["vol_merch"]]),
-        vol_total = pmax(0, v[["vol_total"]])
+        vol_total = v[["vol_total"]],
+        vol_merchantable = v[["vol_merch"]]
       )
     }
   )
 }
 
-# ---- internal: integrate segments + apply merch rule ----
-# H and D2C must be same length, ordered from stump->top; stp is step size (m)
-# Returns c(vol_total=..., vol_merch=...)
-.ctae_vol_from_segments <- function(H, D2C, stp, topdbh, mindbh, dbh_i) {
-  ok <- is.finite(D2C) & D2C > 0
-  # nocov start
-  # Defensive no-information path: not enough positive diameter segments.
-  if (!any(ok) || sum(ok) < 2L) {
-    return(c(vol_total = 0, vol_merch = 0))
+.ung_section_heights <- function(height) {
+  h <- seq(0.3, height, by = 0.1)
+  h[h < height]
+}
+
+.ung_integrate_profile <- function(h, d2, height, stump, topdbh, mindbh, dbh) {
+  # Avoid evaluating the taper at its singular base; the tip has zero area.
+  .ctae_vol_from_segments(
+    c(0, h, height), c(d2[1L], d2, 0), stump, topdbh, mindbh, dbh
+  )
+}
+
+.ctae_vol_from_segments <- function(H, D2C, stump, topdbh, mindbh, dbh_i) {
+  if (any(!is.finite(D2C))) {
+    cli::cli_abort("Ung taper predicted a non-finite stem diameter.")
   }
-  # nocov end
-
-  H <- H[ok]
-  D2C <- D2C[ok]
-
+  D2C <- pmax(D2C, 0)
+  H_lo <- H[-length(H)]
+  H_hi <- H[-1L]
+  len <- H_hi - H_lo
   D2_lo <- D2C[-length(D2C)]
-  D2_hi <- D2C[-1]
+  D2_hi <- D2C[-1L]
+  factor <- pi / 80000
 
-  Vi <- (pi / 80000) * (D2_lo + D2_hi) * stp
-
-  volt <- sum(Vi)
-  # nocov start
-  # Defensive overflow guard on integrated total volume.
-  if (!is.finite(volt) || is.infinite(volt)) {
-    volt <- 0
-  }
-  # nocov end
-
-  # merch threshold uses lower-end diameter per segment (closest to original behavior)
-  if (topdbh > 0) {
-    D_lo <- sqrt(D2_lo)
-    volm <- sum(Vi[D_lo > topdbh])
-  } else {
-    # nocov start
-    # Defensive fallback: if topdbh is absent/non-positive, treat merch as total.
-    # If no topdbh is defined, treat merch as total (same logic as legacy)
-    volm <- volt
-    # nocov end
+  volt <- factor * sum((D2_lo + D2_hi) * len)
+  if (!is.finite(volt)) {
+    cli::cli_abort("Ung taper predicted a non-finite total volume.")
   }
 
-  if (dbh_i < mindbh) {
-    volm <- 0
+  volm <- 0
+  if (dbh_i >= mindbh) {
+    keep <- H_hi > stump & D2_hi >= topdbh^2
+    # Interpolate area when the local stump cuts through an integration section.
+    clip <- pmax(stump - H_lo[keep], 0)
+    d2_clip <- D2_lo[keep] + (D2_hi[keep] - D2_lo[keep]) * (clip / len[keep])
+    volm <- factor * sum((d2_clip + D2_hi[keep]) * (len[keep] - clip))
   }
 
   c(vol_total = volt, vol_merch = volm)

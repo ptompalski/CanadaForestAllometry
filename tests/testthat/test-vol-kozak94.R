@@ -44,82 +44,6 @@ testthat::test_that("vol_kozak94: basic output structure and types", {
 })
 
 
-testthat::test_that("vol_kozak94: input length checks", {
-  testthat::expect_error(
-    vol_kozak94(
-      DBH = c(10, 20),
-      height = 20,
-      species = "PSEU.MEN",
-      bec_zone = "CWH"
-    ),
-    "must have the same length"
-  )
-
-  testthat::expect_error(
-    vol_kozak94(
-      DBH = 20,
-      height = c(10, 20),
-      species = "PSEU.MEN",
-      bec_zone = "CWH"
-    ),
-    "must have the same length"
-  )
-
-  testthat::expect_error(
-    vol_kozak94(
-      DBH = 20,
-      height = 20,
-      species = c("PSEU.MEN", "PSEU.MEN"),
-      bec_zone = "CWH"
-    ),
-    "must have the same length"
-  )
-
-  testthat::expect_error(
-    vol_kozak94(
-      DBH = 20,
-      height = 20,
-      species = "PSEU.MEN",
-      bec_zone = c("CWH", "CWH")
-    ),
-    "must have the same length"
-  )
-})
-
-
-testthat::test_that("vol_kozak94: rejects invalid numeric inputs", {
-  testthat::expect_error(
-    vol_kozak94(
-      DBH = NA_real_,
-      height = 20,
-      species = "PSEU.MEN",
-      bec_zone = "CWH"
-    ),
-    "finite"
-  )
-
-  testthat::expect_error(
-    vol_kozak94(
-      DBH = 20,
-      height = NA_real_,
-      species = "PSEU.MEN",
-      bec_zone = "CWH"
-    ),
-    "finite"
-  )
-
-  testthat::expect_error(
-    vol_kozak94(DBH = -1, height = 20, species = "PSEU.MEN", bec_zone = "CWH"),
-    "DBH must be > 0"
-  )
-
-  testthat::expect_error(
-    vol_kozak94(DBH = 20, height = -1, species = "PSEU.MEN", bec_zone = "CWH"),
-    "height must be > 0"
-  )
-})
-
-
 testthat::test_that("vol_kozak94: BEC zone is case/whitespace insensitive", {
   out1 <- vol_kozak94(
     DBH = 20,
@@ -490,14 +414,7 @@ testthat::test_that("vol_kozak94: errors on no params, bad form factor, bad DIB,
     fixed = FALSE
   )
 })
-testthat::test_that("vol_kozak94 clamps height below 1.3 m consistently", {
-  out_low <- vol_kozak94(
-    DBH = 20,
-    height = 0.8,
-    species = "PSEU.MEN",
-    bec_zone = "CWH"
-  )
-
+testthat::test_that("vol_kozak94 accepts a height of exactly 1.3 m", {
   out_13 <- vol_kozak94(
     DBH = 20,
     height = 1.3,
@@ -505,8 +422,8 @@ testthat::test_that("vol_kozak94 clamps height below 1.3 m consistently", {
     bec_zone = "CWH"
   )
 
-  testthat::expect_equal(out_low$vol_total, out_13$vol_total, tolerance = 1e-12)
-  testthat::expect_equal(out_low$vol_merchantable, out_13$vol_merchantable, tolerance = 1e-12)
+  testthat::expect_gt(out_13$vol_total, 0)
+  testthat::expect_gte(out_13$vol_merchantable, 0)
 })
 
 testthat::test_that("vol_kozak94 can return zero merchantable above mindbh for very short trees", {
@@ -531,7 +448,7 @@ testthat::test_that("vol_kozak94 can return zero merchantable above mindbh for v
 
   testthat::expect_true(out$vol_total > 0)
   # Cross-platform numerics can yield tiny positive merchantable volumes at
-  # this edge case (height very near the 1.3 m clamp).
+  # this edge case (height very near the 1.3 m minimum).
   testthat::expect_gte(out$vol_merchantable, 0)
   testthat::expect_lte(out$vol_merchantable, 0.005)
 })
@@ -547,4 +464,16 @@ testthat::test_that("vol_kozak94 errors clearly for unsupported BEC zones (no mo
     "No Kozak94 parameters found",
     ignore.case = TRUE
   )
+})
+test_that("Kozak Table 1 transcription fixes yield usable BEC taper fits", {
+  species <- c("ABIE.BAL", "PINU.ALB", "TSUG.HET", "PINU.MON", "PSEU.MEN", "PINU.PON")
+  zone <- c("CWH", "ESSF", "SBS", "IDF", "ICH", "PP")
+  out <- vol_kozak94(rep(30.5, 6), rep(18, 6), species, zone)
+  expect_true(all(out$vol_total > 0.2 & out$vol_total < 1))
+  expect_true(all(out$vol_merchantable > 0 & out$vol_merchantable < out$vol_total))
+
+  whitebark <- get_volume_params("regional_kozak94", "PINU.ALB", subregion = "ESSF")
+  expect_equal(c(whitebark$b4, whitebark$b5, whitebark$bias_signf), c(-43.7179, -0.423541, 0))
+  white_pine <- get_volume_params("regional_kozak94", "PINU.MON", subregion = "IDF")
+  expect_equal(c(white_pine$a2, white_pine$b3), c(1.000253, -37.1234))
 })

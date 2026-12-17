@@ -199,7 +199,17 @@ parameters_Kozak94 <-
   ) %>%
   select(-source_page, -species_name, -species_code_bc, -n_sample) %>%
   rename(Species = species, Subregion = bec_zone)
-# usethis::use_data(parameters_Kozak94, overwrite = T, internal = T)
+
+kozak94_coefficients <- select(parameters_Kozak94, a0:bias_signf)
+stopifnot(
+  all(is.finite(as.matrix(kozak94_coefficients))),
+  all(parameters_Kozak94$a0 > 0),
+  all(parameters_Kozak94$a2 > 0),
+  all(abs(parameters_Kozak94$b5) < 5),
+  all(abs(parameters_Kozak94$b6) < 0.1),
+  all(parameters_Kozak94$bias_signf %in% c(0, 1)),
+  !anyDuplicated(select(parameters_Kozak94, Species, Subregion))
+)
 
 # data - Zakrzewski 2013 model for ON ####
 
@@ -337,6 +347,16 @@ ON_vol_coef <- read_csv(
 
 parameters_Zakrzewski2013 <-
   ON_vol_coef %>%
+  mutate(
+    # Table 2 shape equations follow the donor fit for tamarack (25) and hemlock (19).
+    s_form = case_when(
+      tree_spec %in% c(20L, 3L, 2L, 13L, 25L) ~ "log",
+      tree_spec == 22L ~ "linear",
+      tree_spec == 1L ~ "exp",
+      tree_spec %in% c(12L, 19L) ~ "power",
+      chi > 0 ~ "constant"
+    )
+  ) %>%
   left_join(ON_species_dict, by = join_by(tree_spec == Spp_num)) %>%
   relocate(Spp_alpha) %>%
   mutate(Spp_alpha = toupper(Spp_alpha)) %>%
@@ -355,7 +375,7 @@ parameters_Zakrzewski2013 <-
   rename(Species = NFI_code) %>%
   select(-Spp_alpha, -tree_spec)
 
-# usethis::use_data(parameters_Zakrzewski2013, overwrite = T, internal = T)
+stopifnot(!anyNA(parameters_Zakrzewski2013$s_form))
 
 # ------------------------------------------------------------------------------
 # NOTE: The three datasets imported below (Huang, GalBella, Klos) contain parameters for the same model - Kozak88 taper equation.
@@ -370,12 +390,13 @@ parameters_HuangV <- read.csv("data-raw/parameters_HuangV.csv")
 parameters_Huang94 <-
   parameters_HuangV %>%
   select(Species, parameter, estimate, Subregion) %>%
-  pivot_wider(names_from = parameter, values_from = estimate)
+  pivot_wider(names_from = parameter, values_from = estimate) %>%
+  mutate(p = 0.225) # Huang (1994), Alberta taper equations
 
 # usethis::use_data(parameters_Huang94, overwrite = T, internal = T)
 
 # data - Gal & Bella 1994 parameters for SK ####
-# equation 6
+# Equation 6 (Table 5) and species-specific p values (p. 2).
 parameters_GalBella94 <- read.csv(
   "data-raw/GalBella1994_Table5_K2_params_with_NFI_species.csv"
 )
@@ -387,7 +408,8 @@ parameters_GalBella94 <- parameters_GalBella94 %>%
 # usethis::use_data(parameters_GalBella94, overwrite = T, internal = T)
 
 # data - Klos et al 2007 (previously Klos 2004 Master Thesis) - parameters for MN ####
-parameters_Klos2007 <- readxl::read_excel("data-raw/Klos2007_parameters.xlsx")
+parameters_Klos2007 <- readxl::read_excel("data-raw/Klos2007_parameters.xlsx") %>%
+  mutate(p = 0.25) # Klos (2004), Appendix V
 # usethis::use_data(parameters_Klos2007, overwrite = T, internal = T)
 
 # parameters_Klos2004 <- read_csv("data-raw/klos_manitoba_parameters.csv")
@@ -474,7 +496,11 @@ parameters_fortin2007 <-
 
 # data - parameters for the BC total and merch volume model (Nigh 2016) ####
 
-parameters_Nigh2016 <- readxl::read_excel("data-raw/Nigh2016_parameters.xlsx")
+parameters_Nigh2016 <- bind_rows(
+  readxl::read_excel("data-raw/Nigh2016_parameters.xlsx"),
+  # Final pages omitted from the original workbook (pp. 17 and 22).
+  read_csv("data-raw/Nigh2016_bec_tables_9_11.csv", show_col_types = FALSE)
+)
 parameters_Nigh2016 <-
   parameters_Nigh2016 %>%
   select(Species = species_nfi, Subregion = region, volume_type, b0, b1, b2) %>%
@@ -486,7 +512,11 @@ parameters_Nigh2016 <-
     )
   )
 
-# usethis::use_data(parameters_Nigh2016, overwrite = T, internal = T)
+stopifnot(
+  !anyDuplicated(select(parameters_Nigh2016, Species, Subregion, volume_type)),
+  all(count(parameters_Nigh2016, Species, Subregion)$n == 2),
+  setequal(parameters_Nigh2016$volume_type, c("total", "merchantable"))
+)
 
 # data - Boudewyn et al 2007 #####
 

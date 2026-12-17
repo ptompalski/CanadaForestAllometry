@@ -20,27 +20,23 @@ vol_kozak88_engine <- function(
   # user-facing argument name used in messages
   subregion_name = "subregion"
 ) {
-  # ---- recycle scalars (common in usage) ----
-  n <- max(length(DBH), length(height), length(species), length(subregion))
-  if (
-    length(DBH) %in%
-      c(1L, n) &&
-      length(height) %in% c(1L, n) &&
-      length(species) %in% c(1L, n) &&
-      length(subregion) %in% c(1L, n)
-  ) {
-    DBH <- rep(DBH, length.out = n)
-    height <- rep(height, length.out = n)
-    species <- rep(species, length.out = n)
-    subregion <- rep(subregion, length.out = n)
-  } else {
-    rlang::abort(paste0(
-      "DBH, height, species, and ",
-      subregion_name,
-      " must have compatible lengths (each length 1 or the same length)."
-    ))
+  engine <- function(DBH, height, species, subregion, .rows) {
+    .vol_kozak88(
+      DBH, height, species, subregion, jurisdiction, model_id,
+      fallback_subregion, subregion_map, subregion_name, .rows
+    )
   }
+  .volume_predict(engine, DBH = DBH, height = height, species = species, subregion = subregion)
+}
 
+.vol_kozak88 <- function(
+  DBH, height, species, subregion, jurisdiction, model_id,
+  fallback_subregion, subregion_map, subregion_name, .rows
+) {
+  n <- length(DBH)
+  if (model_id == "regional_klos2007") {
+    subregion <- .ecozone_fit_key(subregion, fallback_subregion)
+  }
   # ---- standardize inputs ----
   jurisdiction_std <- standardize_jurisdiction_code(jurisdiction)
   species_std <- standardize_species_code(species)
@@ -60,10 +56,10 @@ vol_kozak88_engine <- function(
   cons <- 0.00007854
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_kozak88_engine() failed for row ",
-      i,
+      .rows[i],
       " (model_id=",
       model_id,
       ", jurisdiction=",
@@ -80,7 +76,7 @@ vol_kozak88_engine <- function(
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- merchantability criteria (cache once; species-specific if supported) ----
@@ -137,9 +133,9 @@ vol_kozak88_engine <- function(
     mc
   }
 
-  # ---- internal: check wide params row (now supports optional p) ----
+  # ---- internal: check wide params row ----
   check_params_wide <- function(p_w) {
-    need <- c("a0", "a1", "a2", "b1", "b2", "b3", "b4", "b5")
+    need <- c("a0", "a1", "a2", "b1", "b2", "b3", "b4", "b5", "p")
     # nocov start
     # Defensive-only: data accessor is expected to return one fully-formed row.
     if (nrow(p_w) != 1) {
@@ -147,12 +143,6 @@ vol_kozak88_engine <- function(
     }
     if (!all(need %in% names(p_w))) {
       return(NULL)
-    }
-
-    # p is optional in your tables; default to Kozak88 constant if absent
-    p_val <- 0.225
-    if ("p" %in% names(p_w)) {
-      p_val <- p_w$p[[1]]
     }
 
     p <- list(
@@ -164,7 +154,7 @@ vol_kozak88_engine <- function(
       b3 = p_w$b3[[1]],
       b4 = p_w$b4[[1]],
       b5 = p_w$b5[[1]],
-      p = p_val
+      p = p_w$p[[1]]
     )
 
     if (any(!is.finite(unlist(p)))) {
@@ -325,19 +315,6 @@ vol_kozak88_engine <- function(
     dbh <- DBH[i]
     HT <- height[i]
 
-    if (is.na(dbh) || is.na(HT) || !is.finite(dbh) || !is.finite(HT)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (HT <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-    if (HT < 1.3) {
-      HT <- 1.3
-    }
-
     # merch criteria (can be species-specific)
     mc <- get_mc_row(species_std[i])
     stumpht <- mc$stumpht_m[[1]]
@@ -368,7 +345,7 @@ vol_kozak88_engine <- function(
           "); using ",
           fallback_subregion,
           " parameters instead (row ",
-          i,
+          .rows[i],
           ")."
         ))
       }
@@ -392,7 +369,8 @@ vol_kozak88_engine <- function(
           "' nor fallback_subregion='",
           fallback_subregion,
           "')."
-        )
+        ),
+        class = "ctae_missing_volume_params"
       )
     }
 
@@ -400,7 +378,7 @@ vol_kozak88_engine <- function(
     if (is.null(p)) {
       abort_i(
         i,
-        "Returned parameter row is missing required coefficients (a0,a1,a2,b1..b5[,p]) or contains NA/Inf."
+        "Returned parameter row has missing required coefficients (a0, a1, a2, b1-b5, p), non-finite values, or p outside (0, 1)."
       )
     }
 
@@ -496,6 +474,7 @@ vol_kozak88_engine <- function(
 #'
 #' Kozak, A. (1988). A variable-exponent taper equation. \emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
   # Huang 1994 note: UB treated as LBH
@@ -528,13 +507,14 @@ vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
 #'
 #' Kozak, A. (1988). A variable-exponent taper equation. \emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
   vol_kozak88_engine(
     DBH = DBH,
     height = height,
     species = species,
-    subregion = .ecozone_fit_key(ecozone, "Province"),
+    subregion = ecozone,
     jurisdiction = "MB",
     model_id = "regional_klos2007",
     fallback_subregion = "Province",
@@ -552,6 +532,7 @@ vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
 
 #' Kozak, A. (1988). A variable-exponent taper equation.\emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_galbella94 <- function(DBH, height, species) {
   vol_kozak88_engine(

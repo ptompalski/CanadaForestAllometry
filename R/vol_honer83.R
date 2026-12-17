@@ -37,19 +37,24 @@
 #'   species = c("PICE.GLA", "PICE.GLA", "ABIE.BAL", "PINU.BAN")
 #' )
 #' trees |> dplyr::mutate(vol=vol_honer83(dbh, ht, species)) |> tidyr::unnest(vol)
+#' @section Vector inputs:
+#' Scalars are recycled; non-scalar inputs must share a length. Zero-length
+#' inputs combined with scalars produce a zero-row tibble. Rows missing a
+#' required input return missing volumes. Non-missing DBH must be finite and
+#' positive, and measured height must be finite and at least 1.3 m unless a
+#' stricter model-specific limit is documented.
+#'
 #' @export
 
 vol_honer83 <- function(DBH, height, species) {
+  .volume_predict(.vol_honer83, DBH = DBH, height = height, species = species)
+}
+
+.vol_honer83 <- function(DBH, height, species) {
   # ---- internal constants (match original Honer implementation intent) ----
   stumpht <- 0.3048 # m  (1 ft)
   topdbh <- 10 # cm (merchantable top diameter; commonly 10 cm)
   mindbh <- 9 # cm (minimum DBH for merchantable volume)
-
-  # ---- input handling / recycling ----
-  n <- max(length(DBH), length(height), length(species))
-  DBH <- rep(DBH, length.out = n)
-  height <- rep(height, length.out = n)
-  species <- rep(species, length.out = n)
 
   sp_std <- standardize_species_code(species)
 

@@ -52,14 +52,16 @@
 #' )
 #'
 #' @return A tibble with volumes (m^3): total, merchantable.
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_kozak94 <- function(DBH, height, species, bec_zone) {
+  .volume_predict(
+    .vol_kozak94, DBH = DBH, height = height, species = species, bec_zone = bec_zone
+  )
+}
+
+.vol_kozak94 <- function(DBH, height, species, bec_zone, .rows) {
   n <- length(DBH)
-  if (length(height) != n || length(species) != n || length(bec_zone) != n) {
-    rlang::abort(
-      "DBH, height, species, and bec_zone must have the same length."
-    )
-  }
 
   species_std <- standardize_species_code(species)
   bec_std <- stringr::str_squish(stringr::str_to_upper(bec_zone))
@@ -71,10 +73,10 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
   per <- (1.0 - sqrt(0.01))
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_kozak94() failed for row ",
-      i,
+      .rows[i],
       " (species=",
       species_std[i],
       ", bec_zone=",
@@ -85,7 +87,7 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- internal: DIB at height h (m), inside bark (cm) ----
@@ -258,19 +260,6 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
     dbh <- DBH[i]
     HT <- height[i]
 
-    if (is.na(dbh) || is.na(HT) || !is.finite(dbh) || !is.finite(HT)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (HT <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-    if (HT < 1.3) {
-      HT <- 1.3
-    }
-
     # merch criteria
     mc <- mc_cache |>
       dplyr::filter(
@@ -307,7 +296,10 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
     )
 
     if (nrow(p) == 0) {
-      abort_i(i, "No Kozak94 parameters found for this species x bec_zone.")
+      abort_i(
+        i, "No Kozak94 parameters found for this species x bec_zone.",
+        class = "ctae_missing_volume_params"
+      )
     }
     if (nrow(p) > 1) {
       abort_i(
@@ -351,7 +343,7 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
     }
 
     dbhht <- dbh / HT
-    # Unreachable with validated inputs: DBH > 0 and HT is clamped >= 1.3.
+    # Unreachable with validated inputs: DBH > 0 and HT >= 1.3.
     # nocov start
     if (!is.finite(dbhht)) {
       abort_i(i, "dbh/height ratio is not finite.")

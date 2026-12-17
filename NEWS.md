@@ -2,8 +2,14 @@
 
 ## Bug fixes
 
+- Corrected the Saskatchewan and Manitoba taper inflection points, British Columbia Kozak (1994) coefficient transcriptions, and Ontario Zakrzewski (2013) poplar fits, conifer shape equations, and reference height (1.37 m).
+- Restored 50 published Nigh (2016) BEC-zone coefficient rows and made zone and region names case-insensitive.
+- `vol()` now validates dimensions and subregions before selecting models and only falls back when a fit is unavailable. It prefers models that estimate both volumes, while retaining the merchantable-only Fortin tariff as a Québec candidate. Yellow birch (`BETU.ALL`) is no longer treated as a birch wildcard.
+- Tree-volume functions now recycle scalars consistently, preserve missing rows, return zero rows for compatible empty inputs, and reject invalid dimensions. Ung uses its DBH-only variant for individual rows with missing height.
+- Ung (2013) total volume includes the base and fractional tip and no longer varies by jurisdiction. Merchantable bolts must meet the top-diameter limit at the upper end.
+- Boudewyn total-to-merchantable conversion clamps only the predictor when requested and never returns more than the input total volume.
 - Restored Ung (2013) taper lookups for American basswood and BC merchantability rules for yellow-cedar. Volume requests for Nunavut now report that no default merchantability criteria are available.
-- Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; an explicit `subregion = "ALL"` selects province-wide rows.
+- Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; `subregion = NULL` searches all strata and `"ALL"` or `"Province"` selects province-wide rows where available.
 - Species-code validation rejects internal spaces and punctuation instead of turning free text into NFI codes. Translation handles empty inputs and ignores missing codes during inference, preserves unrelated jurisdiction matches, and recognizes six additional species used by published models.
 
 ## New features

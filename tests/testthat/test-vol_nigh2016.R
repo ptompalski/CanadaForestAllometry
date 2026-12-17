@@ -131,18 +131,7 @@ testthat::test_that("vol_nigh2016: input validation errors", {
       species = c("PICE.GLA", "ABIE.BAL"),
       bec_zone = c("Coast", "Interior", "CWH")
     ),
-    "bec_zone must have length 1 or the same length as DBH",
-    ignore.case = TRUE
-  )
-
-  testthat::expect_error(
-    CanadaForestAllometry::vol_nigh2016(
-      DBH = c(20, 30),
-      height = 20,
-      species = "PICE.GLA",
-      bec_zone = "Coast"
-    ),
-    "DBH, height, and species must have the same length",
+    "Incompatible input lengths",
     ignore.case = TRUE
   )
 })
@@ -178,7 +167,7 @@ testthat::test_that("vol_nigh2016: rejects invalid geometry values", {
       species = sp,
       bec_zone = subr
     ),
-    "DBH must be > 0",
+    "DBH.*> 0",
     ignore.case = TRUE
   )
 
@@ -189,7 +178,7 @@ testthat::test_that("vol_nigh2016: rejects invalid geometry values", {
       species = sp,
       bec_zone = subr
     ),
-    "height must be > 0",
+    "height.*>= 1\\.3",
     ignore.case = TRUE
   )
 
@@ -200,18 +189,7 @@ testthat::test_that("vol_nigh2016: rejects invalid geometry values", {
       species = sp,
       bec_zone = subr
     ),
-    "height must be >= 1.3",
-    ignore.case = TRUE
-  )
-
-  testthat::expect_error(
-    CanadaForestAllometry::vol_nigh2016(
-      DBH = NA_real_,
-      height = 20,
-      species = sp,
-      bec_zone = subr
-    ),
-    "finite numeric values",
+    "height.*>= 1\\.3",
     ignore.case = TRUE
   )
 })
@@ -476,5 +454,26 @@ testthat::test_that("vol_nigh2016 catches non-finite parameters and non-finite p
     get_volume_params = function(...) inf_prediction,
     standardize_species_code = function(x, ...) x,
     .package = "CanadaForestAllometry"
+  )
+})
+test_that("Nigh restores both volume fits from the final pages of Tables 9 and 11", {
+  species <- c("PINU.CON", "PICE.GLA", "PINU.MON", "PINU.PON", "PICE.SIT", "CHAM.NOO")
+  zone <- c(" sbps ", "sbs", " idf", "PP", "cwh", "CWH")
+  out <- vol_nigh2016(rep(25, 6), rep(20, 6), species, zone)
+
+  predict <- function(b0, b1, b2) exp(b0) * 25^b1 * 20^b2
+  expect_equal(out$vol_total, predict(
+    c(-10.114, -10.024, -10.386, -10.431, -9.841, -9.686),
+    c(1.974, 1.801, 1.706, 1.956, 1.820, 1.930),
+    c(0.996, 1.107, 1.331, 1.067, 1.035, 0.878)
+  ))
+  expect_equal(out$vol_merchantable, predict(
+    c(-10.305, -10.280, -10.497, -10.698, -10.050, -9.954),
+    c(1.979, 1.769, 1.692, 1.980, 1.795, 1.936),
+    c(1.043, 1.206, 1.369, 1.111, 1.111, 0.941)
+  ))
+  expect_equal(
+    vol_nigh2016(25, 20, "PINU.CON", " coast "),
+    vol_nigh2016(25, 20, "PINU.CON", "Coast")
   )
 })

@@ -7,10 +7,13 @@
 vol_ung2013(DBH, height = NULL, species, jurisdiction)
 }
 \arguments{
-\item{DBH}{Numeric vector of diameter at breast height (cm).}
+\item{DBH}{Numeric vector of diameter at breast height (cm). Non-missing
+values must be finite and positive.}
 
-\item{height}{Optional numeric vector of total height (m). If \code{NULL} (default) or all \code{NA},
-the DBH-only model is used.}
+\item{height}{Optional numeric vector of total height (m). Non-missing values
+must be finite and at least 1.3 m. If \code{NULL} (default), the DBH-only
+variant is used for all rows. At exactly 1.3 m the taper is undefined and
+both volumes are returned as zero.}
 
 \item{species}{Character vector of species codes (e.g., "PICE.GLA").}
 
@@ -18,13 +21,28 @@ the DBH-only model is used.}
 Used to select merchantability criteria.}
 }
 \value{
-A tibble with columns \code{vol_merchantable} and \code{vol_total} (m^3).
+A tibble with columns \code{vol_total} and \code{vol_merchantable} (m^3).
 }
 \description{
 Uses the national Ung et al. (2013) taper model to estimate total and merchantable
-volume. If \code{height} is not provided (or is all \code{NA}), the DBH-only variant is used.
-If \code{height} is provided, the DBH+height variant is used.
+volume. The DBH+height variant is used where height is available; other rows
+use the DBH-only variant.
 }
+\details{
+Total volume includes a cylindrical 0.3 m base and Smalian
+sections to the exact tip, independent of local merchantability rules.
+Merchantable volume excludes wood below the local stump height and only
+includes sections whose upper-end diameter meets the local top limit.
+}
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # --- DBH-only model (height not provided) ---
 vol_ung2013(

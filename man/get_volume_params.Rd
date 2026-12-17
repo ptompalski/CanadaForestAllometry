@@ -8,7 +8,7 @@ get_volume_params(
   model_id,
   species,
   jurisdiction = NA_character_,
-  subregion = "ALL",
+  subregion = NULL,
   strict = FALSE
 )
 }
@@ -26,7 +26,8 @@ Used for regional models when the parameter table includes a \code{Province} col
 \item{subregion}{Subregion identifier (BEC zone in BC).
 Used for regional models when the parameter table includes a \code{Subregion}
 column. Omit it or use \code{NULL} or \code{NA} to search all subregions.
-Supply \code{"ALL"} explicitly to select only province-wide rows.
+Supply \code{"ALL"} or \code{"Province"} to select only province-wide
+rows, if the model has them. This does not substitute a broader regional fit.
 For Klos, accepts the same ecozone identifiers as \code{\link[=vol_klos2007]{vol_klos2007()}}.}
 
 \item{strict}{Logical. If \code{TRUE}, throw an error when no matching parameters

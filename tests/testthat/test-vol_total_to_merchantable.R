@@ -203,3 +203,25 @@ testthat::test_that("vol_total_to_merchantable clamps prop to [0,1] when clamp_p
   ))
   testthat::expect_true(all(out$vol_merchantable >= 0, na.rm = TRUE))
 })
+
+test_that("clamping Boudewyn's predictor does not create additional volume", {
+  total <- c(0, 0.5, 200, NA_real_)
+  out <- vol_total_to_merchantable(
+    total, "POPU.SPP", "AB", 4,
+    clamp_x = TRUE, include_props = TRUE, warn_outside = FALSE
+  )
+
+  expect_gt(out$vol_total_used[2], total[2])
+  expect_equal(out$vol_merchantable, out$prop_merch * total)
+  expect_true(all(out$vol_merchantable <= total, na.rm = TRUE))
+})
+
+test_that("Boudewyn can report a raw proportion without returning impossible volumes", {
+  local_mocked_bindings(total_to_merch_prop = function(...) c(-0.2, 1.1))
+  out <- vol_total_to_merchantable(
+    c(50, 100), "POPU.SPP", "AB", 4,
+    include_props = TRUE, clamp_prop = FALSE, warn_outside = FALSE
+  )
+  expect_equal(out$prop_merch, c(-0.2, 1.1))
+  expect_equal(out$vol_merchantable, c(0, 100))
+})

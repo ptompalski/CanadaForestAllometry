@@ -6,55 +6,19 @@ test_that("vol_zakrzewski2013() validates input lengths", {
   )
 
   testthat::expect_error(
-    vol_zakrzewski2013(DBH = c(10, 20), height = 20, species = "PICE.MAR"),
-    "must have the same length"
+    vol_zakrzewski2013(DBH = c(10, 20), height = c(20, 22, 24), species = "PICE.MAR"),
+    "Incompatible input lengths"
   )
 })
 
-test_that("vol_zakrzewski2013() fails fast on non-finite / non-positive DBH/height with row context", {
-  testthat::local_mocked_bindings(
-    standardize_species_code = function(x) x,
-    get_merch_criteria = function(jurisdiction, species) {
-      dplyr::tibble(
-        jurisdiction = jurisdiction,
-        species = species,
-        stumpht_m = 0.3,
-        topdbh_cm = 999, # avoid merch-height solver in tests
-        mindbh_cm = 10
-      )
-    },
-    get_volume_params = function(model_id, species) {
-      dplyr::tibble(
-        model_id = model_id,
-        Species = species,
-        delta = 0.95,
-        nu = 0.10,
-        rho = 1.20,
-        beta = 0.02,
-        gamma = 0.03,
-        chi = 0
-      )
-    }
-  )
-
-  # First row is valid, second is NA -> should fail for row 2 (now it reaches row 2)
+test_that("vol_zakrzewski2013() fails fast on non-finite DBH", {
   testthat::expect_error(
     vol_zakrzewski2013(
-      DBH = c(20, NA),
+      DBH = c(20, Inf),
       height = c(22, 22),
       species = c("PICE.MAR", "PICE.MAR")
     ),
-    "failed for row 2"
-  )
-
-  testthat::expect_error(
-    vol_zakrzewski2013(DBH = c(-1), height = c(22), species = c("PICE.MAR")),
-    "DBH must be > 0"
-  )
-
-  testthat::expect_error(
-    vol_zakrzewski2013(DBH = c(20), height = c(0), species = c("PICE.MAR")),
-    "height must be > 0"
+    "DBH.*finite"
   )
 })
 
@@ -79,7 +43,8 @@ test_that("vol_zakrzewski2013() returns zeros when DBH < mindbh", {
         rho = 1.20,
         beta = 0.02,
         gamma = 0.03,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -127,7 +92,8 @@ test_that("vol_zakrzewski2013() errors when merch criteria missing for a species
         rho = 1.20,
         beta = 0.02,
         gamma = 0.03,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -160,7 +126,8 @@ test_that("vol_zakrzewski2013() errors when Zakrzewski parameters missing for a 
           rho = numeric(),
           beta = numeric(),
           gamma = numeric(),
-          chi = numeric()
+          chi = numeric(),
+          s_form = character()
         )
       } else {
         dplyr::tibble(
@@ -171,7 +138,8 @@ test_that("vol_zakrzewski2013() errors when Zakrzewski parameters missing for a 
           rho = 1.20,
           beta = 0.02,
           gamma = 0.03,
-          chi = 0
+          chi = 0,
+          s_form = "log"
         )
       }
     }
@@ -204,7 +172,8 @@ test_that("vol_zakrzewski2013() errors when gamma is zero", {
         rho = 1.20,
         beta = 0.02,
         gamma = 0,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -236,7 +205,8 @@ test_that("vol_zakrzewski2013() is vectorized and returns finite volumes for typ
         rho = 1.20,
         beta = 0.02,
         gamma = 0.03,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -280,7 +250,8 @@ test_that("vol_zakrzewski2013() respects standardized species codes (one call, c
         rho = 1.20,
         beta = 0.02,
         gamma = 0.03,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -323,7 +294,8 @@ testthat::test_that("vol_zakrzewski2013() errors when merch criteria table is mi
         rho = 1.20,
         beta = 0.02,
         gamma = 0.03,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -355,7 +327,8 @@ testthat::test_that("vol_zakrzewski2013() errors when parameter table is missing
         nu = 0.10,
         rho = 1.20,
         beta = 0.02,
-        gamma = 0.03
+        gamma = 0.03,
+        s_form = "log"
         # chi missing
       )
     }
@@ -378,7 +351,8 @@ testthat::test_that("vol_zakrzewski2013() errors on invalid merch criteria value
       rho = 1.20,
       beta = 0.02,
       gamma = 0.03,
-      chi = 0
+      chi = 0,
+      s_form = "log"
     )
   }
 
@@ -463,7 +437,8 @@ testthat::test_that("vol_zakrzewski2013() errors on non-finite model parameters"
         rho = rho,
         beta = beta,
         gamma = gamma,
-        chi = chi
+        chi = chi,
+        s_form = "log"
       )
     }
   }
@@ -487,15 +462,13 @@ testthat::test_that("vol_zakrzewski2013() errors on non-finite model parameters"
   testthat::expect_error(vol_zakrzewski2013(20, 22, "PICE.MAR"), "Parameter 'chi' is not finite")
 })
 
-testthat::test_that("vol_zakrzewski2013() clamps height below BH and can fail on invalid bark fraction", {
-  # Height < 1.3 path is clamped internally; current implementation may still fail
-  # downstream for some combinations. Assert that failure is explicit.
-  testthat::expect_error(
-    vol_zakrzewski2013(DBH = 20, height = 1, species = "PICE.MAR"),
-    "Total volume computation produced non-finite/negative value",
-    fixed = FALSE
-  )
+testthat::test_that("vol_zakrzewski2013() rejects height at or below 1.37 m", {
+  for (ht in c(1, 1.3, 1.37)) {
+    expect_error(vol_zakrzewski2013(20, ht, "PICE.MAR"), "height.*> 1\\.37")
+  }
+})
 
+testthat::test_that("vol_zakrzewski2013() catches an invalid bark fraction", {
   # Force bark fraction <= 0 in conifer path: barkf = delta + nu*(BH/H)
   testthat::local_mocked_bindings(
     standardize_species_code = function(x) x,
@@ -517,7 +490,8 @@ testthat::test_that("vol_zakrzewski2013() clamps height below BH and can fail on
         rho = 1.20,
         beta = 0.02,
         gamma = 0.03,
-        chi = 0
+        chi = 0,
+        s_form = "log"
       )
     }
   )
@@ -533,4 +507,28 @@ test_that("Zakrzewski uses the fitted species equation for a variety fallback", 
     vol_zakrzewski2013(30, 20, "PICE.MAR.ZZZ"),
     vol_zakrzewski2013(30, 20, "PICE.MAR")
   )
+})
+
+test_that("Zakrzewski uses Table 2 fits and their 1.37 m reference height", {
+  # Report 176, eqs. (1)-(3): numerically integrate normalized stem area.
+  total <- function(beta, gamma, bark, s, ht = 20) {
+    shape <- function(z) (z^2 + beta * z^3 + gamma * z^4) / (z - s)
+    area <- function(h) pi / 40000 * (25 * bark)^2 *
+      shape(1 - h / ht) / shape(1 - 1.37 / ht)
+    stats::integrate(area, 0, ht)$value
+  }
+  hardwood_bark <- function(chi) 1 - exp(1 - (20 / 1.37)^chi)
+  expected <- c(
+    total(-1.5740, 0.7315, hardwood_bark(0.5193), 2),
+    total(-1.7750, 0.8974, hardwood_bark(0.5038), 2),
+    total(-1.5558, 0.7264, hardwood_bark(0.5547), 2),
+    total(-1.8347, 0.9598, 1.04 - 1.06 * 1.37 / 20, 2 + 0.96 * log(20 / 25)),
+    total(-1.4544, 0.6622, 1.08 - 0.85 * 1.37 / 14, 1 + (14 / 25)^1.74, ht = 14)
+  )
+
+  out <- vol_zakrzewski2013(
+    rep(25, 5), c(20, 20, 20, 20, 14),
+    c("POPU.GRA", "POPU.BAL", "POPU.TRE", "LARI.LAR", "TSUG.CAN")
+  )
+  expect_equal(out$vol_total, expected, tolerance = 3e-6)
 })

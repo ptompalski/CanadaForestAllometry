@@ -98,50 +98,7 @@ test_that("length incompatibility aborts with clear message", {
       jurisdiction = "AB",
       model_id = "regional_huang94"
     ),
-    "compatible lengths",
-    fixed = FALSE
-  )
-})
-
-test_that("invalid DBH/height inputs abort with row-context", {
-  eng <- CanadaForestAllometry:::vol_kozak88_engine
-
-  expect_error(
-    eng(
-      DBH = c(20, NA_real_),
-      height = c(20, 20),
-      species = "PICE.MAR",
-      subregion = "Province",
-      jurisdiction = "AB",
-      model_id = "regional_huang94"
-    ),
-    "failed for row 2",
-    fixed = FALSE
-  )
-
-  expect_error(
-    eng(
-      DBH = c(0, 20),
-      height = c(20, 20),
-      species = "PICE.MAR",
-      subregion = "Province",
-      jurisdiction = "AB",
-      model_id = "regional_huang94"
-    ),
-    "DBH must be > 0",
-    fixed = FALSE
-  )
-
-  expect_error(
-    eng(
-      DBH = c(20, 20),
-      height = c(-1, 20),
-      species = "PICE.MAR",
-      subregion = "Province",
-      jurisdiction = "AB",
-      model_id = "regional_huang94"
-    ),
-    "height must be > 0",
+    "Incompatible input lengths",
     fixed = FALSE
   )
 })
@@ -320,7 +277,7 @@ test_that("vol_kozak88_engine errors when returned parameter row is invalid", {
       get_volume_params = function(...) p_bad,
       .package = "CanadaForestAllometry"
     ),
-    "missing required coefficients|contains NA/Inf",
+    "p outside",
     fixed = FALSE
   )
 })
@@ -356,24 +313,23 @@ test_that("vol_kozak88_engine errors when merch criteria are unavailable for spe
   )
 })
 
-test_that("vol_kozak88_engine covers height clamp and bad stump DIB path", {
+test_that("vol_kozak88_engine handles breast height and detects invalid stump diameter", {
   ns <- asNamespace("CanadaForestAllometry")
 
   mc_ok <- tibble::tibble(stumpht_m = 0.3, topdbh_cm = 10, mindbh_cm = 5)
 
-  # p omitted -> default p=0.225 path
-  p_no_p <- tibble::tibble(
+  valid_p <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
-    b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0
+    b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, p = 0.225
   )
 
   out <- testthat::with_mocked_bindings(
     ns$vol_kozak88_engine(
-      DBH = 20, height = 1.2, species = "PICE.MAR", subregion = "Province",
+      DBH = 20, height = 1.3, species = "PICE.MAR", subregion = "Province",
       jurisdiction = "AB", model_id = "regional_huang94"
     ),
     get_merch_criteria = function(...) mc_ok,
-    get_volume_params = function(...) p_no_p,
+    get_volume_params = function(...) valid_p,
     .package = "CanadaForestAllometry"
   )
 
@@ -400,4 +356,38 @@ test_that("vol_kozak88_engine covers height clamp and bad stump DIB path", {
     "Failed computing DIB at stump height",
     fixed = FALSE
   )
+})
+test_that("Klos reproduces the published Manitoba balsam poplar volume table", {
+  local_mocked_bindings(
+    get_merch_criteria = function(...) {
+      tibble::tibble(stumpht_m = 0.3, topdbh_cm = 7, mindbh_cm = 9.1)
+    }
+  )
+
+  # Klos (2004), Appendix IV, pp. 126-127 (7 cm top diameter).
+  out <- vol_klos2007(c(20, 40), c(20, 26), "POPU.BAL")
+  expect_equal(round(out$vol_total, 4), c(0.2512, 0.9930))
+  expect_equal(round(out$vol_merchantable, 4), c(0.2350, 0.9520))
+})
+
+test_that("Gal and Bella use the published species-specific inflection points", {
+  # Gal & Bella (1994), p. 2 and Table 5: one species per p value.
+  species <- c("PICE.GLA", "PINU.CON", "PINU.BAN")
+  p <- c(0.15, 0.17, 0.19)
+  reference <- vapply(seq_along(species), function(i) {
+    coefs <- get_volume_params("regional_galbella94", species[i])
+    area <- function(h) {
+      z <- h / 20
+      x <- (1 - sqrt(z)) / (1 - sqrt(p[i]))
+      exponent <- with(coefs, b1 * z^2 + b2 * log(z + 0.001) +
+        b3 * sqrt(z) + b4 * exp(z) + b5 * 25 / 20)
+      pi / 40000 * (with(coefs, a0 * 25^a1 * a2^25) * x^exponent)^2
+    }
+    top <- stats::uniroot(function(h) area(h) - pi / 40000 * 7^2, c(0.3, 20))$root
+    stats::integrate(area, 0.3, top)$value
+  }, numeric(1))
+
+  out <- vol_galbella94(25, 20, species)
+  # The engine uses fixed-step Simpson integration rather than adaptive quadrature.
+  expect_equal(out$vol_merchantable, reference, tolerance = 0.003)
 })

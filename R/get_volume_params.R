@@ -21,7 +21,8 @@
 #' @param subregion Subregion identifier (BEC zone in BC).
 #'   Used for regional models when the parameter table includes a \code{Subregion}
 #'   column. Omit it or use \code{NULL} or \code{NA} to search all subregions.
-#'   Supply \code{"ALL"} explicitly to select only province-wide rows.
+#'   Supply \code{"ALL"} or \code{"Province"} to select only province-wide
+#'   rows, if the model has them. This does not substitute a broader regional fit.
 #'   For Klos, accepts the same ecozone identifiers as [vol_klos2007()].
 #' @param strict Logical. If \code{TRUE}, throw an error when no matching parameters
 #'   are found. If \code{FALSE} (default), returns an empty tibble.
@@ -45,7 +46,7 @@ get_volume_params <- function(
   model_id,
   species,
   jurisdiction = NA_character_,
-  subregion = "ALL",
+  subregion = NULL,
   strict = FALSE
 ) {
   stopifnot(length(model_id) == 1, is.character(model_id), !is.na(model_id), nzchar(model_id))
@@ -55,8 +56,10 @@ get_volume_params <- function(
   candidates <- .species_lookup_candidates(species_std)
   has_jurisdiction <- !is.null(jurisdiction) && !is.na(jurisdiction) &&
     nzchar(trimws(jurisdiction))
-  has_subregion <- !missing(subregion) && !is.null(subregion) &&
-    !is.na(subregion) && nzchar(subregion)
+  if (!is.null(subregion)) {
+    subregion <- trimws(as.character(subregion))
+  }
+  has_subregion <- !is.null(subregion) && !is.na(subregion) && nzchar(subregion)
   if (has_jurisdiction) {
     jurisdiction <- standardize_jurisdiction_code(jurisdiction)
   }
@@ -92,7 +95,9 @@ get_volume_params <- function(
 
   # Subregion filter (only if present & provided)
   if ("Subregion" %in% names(out) && has_subregion) {
-    keep <- if (model_id == "regional_klos2007" && subregion != "ALL") {
+    keep <- if (toupper(subregion) %in% c("ALL", "PROVINCE")) {
+      toupper(out$Subregion) %in% c("ALL", "PROVINCE")
+    } else if (model_id == "regional_klos2007") {
       no_match <- function(cnd) {
         if (isTRUE(strict)) {
           stop(cnd)
@@ -110,7 +115,7 @@ get_volume_params <- function(
         .ecozone_fit_key(out$Subregion, "Province") %in% sub_key
       }
     } else {
-      out$Subregion %in% subregion
+      toupper(out$Subregion) %in% toupper(subregion)
     }
     out <- out[keep, , drop = FALSE]
   }

@@ -45,23 +45,6 @@ testthat::test_that("merchantable volume is non-negative and is zero below minim
   testthat::expect_true(all(out$vol_total >= 0, na.rm = TRUE))
 })
 
-testthat::test_that("invalid DBH/height yield NA volumes (but do not error)", {
-  out <- vol_honer83(
-    DBH = c(30, NA, -5, 25),
-    height = c(22, 20, 18, 0),
-    species = c("PICE.GLA", "PICE.GLA", "PICE.GLA", "PICE.GLA")
-  )
-
-  # valid row (1) should be finite
-  testthat::expect_true(is.finite(out$vol_total[1]))
-  testthat::expect_true(is.finite(out$vol_merchantable[1]))
-
-  # NA / negative / zero height should propagate to NA (by current implementation)
-  testthat::expect_true(is.na(out$vol_total[2]))
-  testthat::expect_true(is.na(out$vol_total[3]))
-  testthat::expect_true(is.na(out$vol_total[4]))
-})
-
 testthat::test_that("species codes are standardized internally", {
   # This assumes standardize_species_code normalizes common variants.
   # Example: lowercase / whitespace / hyphenation. Adjust to match your helper’s behavior.

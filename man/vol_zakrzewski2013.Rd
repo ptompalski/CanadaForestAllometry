@@ -13,7 +13,7 @@ vol_zakrzewski2013(DBH, height, species)
 \arguments{
 \item{DBH}{Numeric vector of diameter at breast height (cm).}
 
-\item{height}{Numeric vector of total tree height (m).}
+\item{height}{Numeric vector of total tree height (m), greater than 1.37 m.}
 
 \item{species}{Character vector of species codes}
 }
@@ -28,7 +28,18 @@ Implementation is based on an original R script provided by
 Margaret Penner, refactored for CanadaForestAllometry
 (vectorized inputs, standardized species codes, and merchantability
 criteria via \code{\link{get_merch_criteria}}).
+The reference height for the fitted coefficients is 1.37 m (Report 176,
+Table 2). Balsam poplar uses the pooled \emph{Populus} fit from that table.
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_zakrzewski2013(
