@@ -386,3 +386,20 @@ test_that("yellow cedar uses its BC rule and Nunavut has no default criteria", {
   expect_error(vol(30, species = "TILI.AME", jurisdiction = "NU"),
                class = "ctae_missing_merch_criteria")
 })
+test_that("merchantability lookup validates scalar keys before normalizing them", {
+  expect_error(get_merch_criteria(c("ON", "BC")), "jurisdiction.*single")
+  expect_error(get_merch_criteria("BC", c("PICE.GLA", "PINU.CON")), "species.*single")
+  expect_error(get_merch_criteria("BC", "PICE.GLA", c("SBPS", "SBS")), "bec_zone.*single")
+  expect_identical(get_merch_criteria("ON", NA), get_merch_criteria("ON"))
+})
+
+test_that("BC boreal and alpine BEC zones are recognized for utilization", {
+  expect_no_warning(bwbs <- get_merch_criteria("BC", "PICE.GLA", " bwbs "))
+  expect_identical(bwbs, get_merch_criteria("BC", "PICE.GLA", "SBS"))
+  expect_no_warning(sbps <- get_merch_criteria("BC", "PINU.CON", "SBPS"))
+  expect_identical(sbps, get_merch_criteria("BC", "PINU.CON", "IDF"))
+  expect_warning(
+    get_merch_criteria("BC", "PICE.GLA", "BAFA"),
+    "has no matching utilization rule"
+  )
+})

@@ -25,6 +25,9 @@ of merchantability; merchantable volume is set to 0 when DBH is below the
 jurisdictional minimum DBH criterion.
 }
 \details{
+The logarithmic bias correction is applied only to the fits marked in
+Table 1 of the BEC-zone report.
+
 Kozak (1994) function parameters are available for the following species and
 BEC-zone combinations:
 

@@ -96,3 +96,13 @@ testthat::test_that("total volume is calculated for small trees (below minimum D
   # total volume should still be computed for valid positive DBH/height
   testthat::expect_true(all(out$vol_total > 0, na.rm = TRUE))
 })
+test_that("Honer black spruce matches the original Table 3 and Table 6 coefficients", {
+  d <- 25
+  h <- 20
+  adjusted_dbh <- d * (1 - 0.04365 * 0.164)
+  total <- 0.0043891 * adjusted_dbh^2 / (1.588 + 0.3048 * 333.364 / h)
+  x <- (10 / adjusted_dbh)^2 * (1 + 0.3048 / h)
+  out <- vol_honer83(d, h, "PICE.MAR")
+  expect_equal(out$vol_total, total)
+  expect_equal(out$vol_merchantable, total * (0.9526 - 0.1027 * x - 0.8199 * x^2))
+})

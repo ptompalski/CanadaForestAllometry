@@ -12,11 +12,11 @@ get_merch_criteria(
 )
 }
 \arguments{
-\item{jurisdiction}{Province/Territory code (e.g., \code{"BC"}, \code{"AB"}).}
+\item{jurisdiction}{Single Province/Territory code (e.g., \code{"BC"}, \code{"AB"}).}
 
-\item{species}{Species code. Optional for \code{"BC"}; if missing, falls back to \code{"ALL"} with a warning.}
+\item{species}{Single species code or \code{NA}. If missing in \code{"BC"}, falls back to \code{"ALL"} with a warning.}
 
-\item{bec_zone}{Optional BEC zone code (e.g., \code{"CWH"}, \code{"ICH"}). If missing for \code{"BC"},
+\item{bec_zone}{Single optional BEC zone code (e.g., \code{"CWH"}, \code{"ICH"}). If missing for \code{"BC"},
 conservative criteria are taken from \code{BEC_group == "UNKNOWN"}.}
 
 \item{verbose}{If TRUE, warns about fallback to conservative BC BEC criteria
@@ -44,6 +44,9 @@ Rules:
 \item If \code{species} is missing, the function falls back to \code{Species == "ALL"} and warns.
 \item If \code{bec_zone} is provided and can be mapped, criteria are looked up using
 (Province + Species + BEC_group).
+\item BWBS uses the interior-wet utilization group, SBPS uses interior-dry,
+and BAFA uses the high-elevation group. If the group has no matching
+rule, the lookup falls back to the conservative BC layer.
 \item If \code{bec_zone} is missing/unknown, criteria fall back to a conservative BC
 BEC-independent layer using \code{BEC_group == "UNKNOWN"} (species-specific if present,
 otherwise \code{Species == "ALL"}).

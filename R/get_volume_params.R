@@ -10,6 +10,8 @@
 #'
 #' This function does **not** refactor or run any volume engines; it only returns
 #' the parameter rows needed for a given model/context.
+#' For Sharma (2021) it includes the published outside-bark total-volume
+#' coefficients; [vol_sharma2021()] uses only the inside-bark fits.
 #'
 #' @param model_id A single model id from \code{volume_model_registry()$model_id},
 #'   e.g. \code{"national_ung_dbh"} or \code{"regional_NL"}.

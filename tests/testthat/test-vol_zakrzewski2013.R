@@ -532,3 +532,26 @@ test_that("Zakrzewski uses Table 2 fits and their 1.37 m reference height", {
   )
   expect_equal(out$vol_total, expected, tolerance = 3e-6)
 })
+test_that("Ontario volumes agree with numerical integration of published Table 2 fits", {
+  d <- 25
+  h <- 14
+  bh <- 1.37
+  # White spruce (power shape) and pooled poplar (constant shape).
+  s <- c(1 + (h / d)^1.74, 2)
+  bark <- c(1.08 - 0.85 * bh / h, 1 - exp(1 - (h / bh)^0.5038))
+  beta <- c(-1.4544, -1.7750)
+  gamma <- c(0.6622, 0.8974)
+  top <- c(9.1, 13.1)
+  out <- vol_zakrzewski2013(d, h, c("PICE.GLA", "POPU.BAL"))
+  for (i in seq_along(s)) {
+    profile <- function(y) {
+      z <- 1 - y / h
+      (z^2 + beta[i] * z^3 + gamma[i] * z^4) / (z - s[i])
+    }
+    diameter2 <- function(y) (d * bark[i])^2 * profile(y) / profile(bh)
+    area <- function(y) 0.00007854 * diameter2(y)
+    upper <- stats::uniroot(function(y) diameter2(y) - top[i]^2, c(bh, h), tol = 1e-10)$root
+    expect_equal(out$vol_total[i], stats::integrate(area, 0, h)$value, tolerance = 1e-8)
+    expect_equal(out$vol_merchantable[i], stats::integrate(area, 0.3, upper)$value, tolerance = 1e-4)
+  }
+})

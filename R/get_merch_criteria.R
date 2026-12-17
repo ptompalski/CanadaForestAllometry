@@ -12,6 +12,9 @@
 #'   - If `species` is missing, the function falls back to `Species == "ALL"` and warns.
 #'   - If `bec_zone` is provided and can be mapped, criteria are looked up using
 #'     (Province + Species + BEC_group).
+#'   - BWBS uses the interior-wet utilization group, SBPS uses interior-dry,
+#'     and BAFA uses the high-elevation group. If the group has no matching
+#'     rule, the lookup falls back to the conservative BC layer.
 #'   - If `bec_zone` is missing/unknown, criteria fall back to a conservative BC
 #'     BEC-independent layer using `BEC_group == "UNKNOWN"` (species-specific if present,
 #'     otherwise `Species == "ALL"`).
@@ -23,9 +26,9 @@
 #'
 #' Stump height is returned in metres (converted from centimetres).
 #'
-#' @param jurisdiction Province/Territory code (e.g., `"BC"`, `"AB"`).
-#' @param species Species code. Optional for `"BC"`; if missing, falls back to `"ALL"` with a warning.
-#' @param bec_zone Optional BEC zone code (e.g., `"CWH"`, `"ICH"`). If missing for `"BC"`,
+#' @param jurisdiction Single Province/Territory code (e.g., `"BC"`, `"AB"`).
+#' @param species Single species code or `NA`. If missing in `"BC"`, falls back to `"ALL"` with a warning.
+#' @param bec_zone Single optional BEC zone code (e.g., `"CWH"`, `"ICH"`). If missing for `"BC"`,
 #'   conservative criteria are taken from `BEC_group == "UNKNOWN"`.
 #' @param verbose If TRUE, warns about fallback to conservative BC BEC criteria
 #'   or fallback to `"ALL"` where species-specific rules are available.
@@ -47,11 +50,13 @@ get_merch_criteria <- function(
   bec_zone = NA_character_,
   verbose = TRUE
 ) {
-  stopifnot(
-    is.character(jurisdiction),
-    length(jurisdiction) == 1,
-    nzchar(jurisdiction)
-  )
+  assert_chr_scalar(jurisdiction, "jurisdiction")
+  if (identical(species, NA)) species <- NA_character_
+  if (identical(bec_zone, NA)) bec_zone <- NA_character_
+  assert_chr_scalar(species, "species", allow_na = TRUE, non_empty = FALSE)
+  assert_chr_scalar(bec_zone, "bec_zone", allow_na = TRUE, non_empty = FALSE)
+  species <- trimws(species)
+  bec_zone <- trimws(bec_zone)
 
   jurisdiction_std <- standardize_jurisdiction_code(jurisdiction)
 
@@ -92,13 +97,13 @@ get_merch_criteria <- function(
     if (z %in% c("CDF")) {
       return("Coast_dry")
     }
-    if (z %in% c("ICH", "SBS")) {
+    if (z %in% c("ICH", "SBS", "BWBS")) {
       return("Interior_wet")
     }
-    if (z %in% c("IDF", "PP", "BG", "MS")) {
+    if (z %in% c("IDF", "PP", "BG", "MS", "SBPS")) {
       return("Interior_dry")
     }
-    if (z %in% c("ESSF", "AT", "SWB", "IMA", "CMA")) {
+    if (z %in% c("ESSF", "AT", "SWB", "IMA", "CMA", "BAFA")) {
       return("High_elevation")
     }
 

@@ -89,6 +89,9 @@ testthat::test_that("vol_nl validates lengths and subregion inputs", {
     "Invalid NL district",
     ignore.case = TRUE
   )
+  for (district in list(2.7, "2.7")) {
+    expect_error(vol_nl(20, 20, "PICE.MAR", district), class = "ctae_invalid_volume_subregion")
+  }
 
   out <- CanadaForestAllometry::vol_nl(20, 20, "PICE.MAR", district = NA)
   testthat::expect_true(all(is.na(out[1, ])))

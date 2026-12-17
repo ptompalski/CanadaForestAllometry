@@ -180,7 +180,7 @@ testthat::test_that("vol_kozak94: errors when multiple parameter rows are return
     b4 = c(0, 0),
     b5 = c(0, 0),
     b6 = c(0, 0),
-    log_bias_factor = c(1, 1)
+    log_bias_factor = c(1, 1), bias_signf = c(0, 0)
   )
 
   testthat::expect_error(
@@ -207,17 +207,17 @@ testthat::test_that("vol_kozak94: errors on missing/non-finite/invalid parameter
   p_missing <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
     b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0,
-    log_bias_factor = 1
+    log_bias_factor = 1, bias_signf = 0
   )
   p_nonfinite <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
     b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = NA_real_, b5 = 0, b6 = 0,
-    log_bias_factor = 1
+    log_bias_factor = 1, bias_signf = 0
   )
   p_bias_bad <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
     b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0,
-    log_bias_factor = 0
+    log_bias_factor = 0, bias_signf = 1
   )
 
   testthat::expect_error(
@@ -260,7 +260,7 @@ testthat::test_that("vol_kozak94: errors on missing/invalid merchantability crit
   p_ok <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
     b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0,
-    log_bias_factor = 1
+    log_bias_factor = 1, bias_signf = 0
   )
 
   mc_missing_col <- tibble::tibble(stumpht_m = 0.3, topdbh_cm = 10)
@@ -340,22 +340,22 @@ testthat::test_that("vol_kozak94: errors on no params, bad form factor, bad DIB,
     a0 = numeric(0), a1 = numeric(0), a2 = numeric(0),
     b0 = numeric(0), b1 = numeric(0), b2 = numeric(0), b3 = numeric(0),
     b4 = numeric(0), b5 = numeric(0), b6 = numeric(0),
-    log_bias_factor = numeric(0)
+    log_bias_factor = numeric(0), bias_signf = numeric(0)
   )
   p_ff_bad <- tibble::tibble(
     a0 = -1, a1 = 1, a2 = 1.01,
     b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0,
-    log_bias_factor = 1
+    log_bias_factor = 1, bias_signf = 0
   )
   p_dib_bad <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
     b0 = -1e308, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0,
-    log_bias_factor = 1
+    log_bias_factor = 1, bias_signf = 0
   )
   p_solver_bad <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
     b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0,
-    log_bias_factor = 1
+    log_bias_factor = 1, bias_signf = 0
   )
   mc_hm_bad <- tibble::tibble(stumpht_m = 30, topdbh_cm = 10, mindbh_cm = 5)
 
@@ -424,6 +424,29 @@ testthat::test_that("vol_kozak94 accepts a height of exactly 1.3 m", {
 
   testthat::expect_gt(out_13$vol_total, 0)
   testthat::expect_gte(out_13$vol_merchantable, 0)
+})
+
+test_that("Kozak94 integrates a taller stump once and applies only marked bias corrections", {
+  p <- tibble::tibble(
+    a0 = 1, a1 = 1, a2 = 1, b0 = 1, b1 = 0, b2 = 0, b3 = 0,
+    b4 = 0, b5 = 0, b6 = 0, log_bias_factor = 1.02, bias_signf = 0
+  )
+  local_mocked_bindings(
+    get_volume_params = function(...) p,
+    get_merch_criteria = function(...) {
+      tibble::tibble(stumpht_m = 0.8, topdbh_cm = 999, mindbh_cm = 5)
+    }
+  )
+
+  h <- c(0, 0.3, 0.8, 1.8, 2)
+  d <- 25 * (1 - sqrt(pmax(h, 0.3) / 2)) / 0.9
+  expected <- 0.00007854 * sum(diff(h) * (head(d, -1)^2 + tail(d, -1)^2) / 2)
+  uncorrected <- vol_kozak94(25, 2, "PSEU.MEN", "CWH")
+  expect_equal(uncorrected$vol_total, expected)
+  expect_equal(uncorrected$vol_merchantable, 0)
+
+  p$bias_signf <- 1
+  expect_equal(vol_kozak94(25, 2, "PSEU.MEN", "CWH")$vol_total, expected * 1.02^2)
 })
 
 testthat::test_that("vol_kozak94 can return zero merchantable above mindbh for very short trees", {

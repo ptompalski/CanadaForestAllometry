@@ -23,6 +23,12 @@ A tibble with volumes (m^3): total and merchantable.
 \description{
 Estimate tree volume in Alberta using Kozak (1988) model form with Huang (1994) parameters
 }
+\section{Merchantable-height solver}{
+
+If the iteration does not converge, the engine warns and uses the final
+iterate when it is in range, or 90\% of total height otherwise.
+}
+
 \section{Vector inputs}{
 
 Scalars are recycled; non-scalar inputs must share a length. Zero-length

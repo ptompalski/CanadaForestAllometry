@@ -1,17 +1,5 @@
 # CanadaForestAllometry 0.8.8
 
-## Bug fixes
-
-- Corrected the Saskatchewan and Manitoba taper inflection points, British Columbia Kozak (1994) coefficient transcriptions, and Ontario Zakrzewski (2013) poplar fits, conifer shape equations, and reference height (1.37 m).
-- Restored 50 published Nigh (2016) BEC-zone coefficient rows and made zone and region names case-insensitive.
-- `vol()` now validates dimensions and subregions before selecting models and only falls back when a fit is unavailable. It prefers models that estimate both volumes, while retaining the merchantable-only Fortin tariff as a Québec candidate. Yellow birch (`BETU.ALL`) is no longer treated as a birch wildcard.
-- Tree-volume functions now recycle scalars consistently, preserve missing rows, return zero rows for compatible empty inputs, and reject invalid dimensions. Ung uses its DBH-only variant for individual rows with missing height.
-- Ung (2013) total volume includes the base and fractional tip and no longer varies by jurisdiction. Merchantable bolts must meet the top-diameter limit at the upper end.
-- Boudewyn total-to-merchantable conversion clamps only the predictor when requested and never returns more than the input total volume.
-- Restored Ung (2013) taper lookups for American basswood and BC merchantability rules for yellow-cedar. Volume requests for Nunavut now report that no default merchantability criteria are available.
-- Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; `subregion = NULL` searches all strata and `"ALL"` or `"Province"` selects province-wide rows where available.
-- Species-code validation rejects internal spaces and punctuation instead of turning free text into NFI codes. Translation handles empty inputs and ignores missing codes during inference, preserves unrelated jurisdiction matches, and recognizes six additional species used by published models.
-
 ## New features
 
 - Added `agb_campbell1985()` for aboveground biomass of trembling aspen in four Alberta and Yukon study areas, with log-bias correction enabled by default.
@@ -23,7 +11,6 @@
 - Added `agb_bondlamberty2002()` for aboveground biomass of six boreal tree groups in northern Manitoba.
 - Added `agb_voicu2026()` for individual-tree aboveground biomass of small peatland black spruce.
 - Standardized ecozone inputs across biomass and volume models while preserving model-specific fit choices.
-- Fixed `vol_klos2007()` so supported ecozones use the regional coefficients instead of the provincial fallback.
 - Added `agb_flade2020()` for aboveground biomass of boreal shrubs and short-stature trees in the Northwest Territories.
 - Added `agb_xing2019()` for individual-tree aboveground and belowground biomass in northwestern Alberta.
 - Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.
@@ -45,6 +32,30 @@
 - Corrected plantation input ages for Auger-Ward/Prégent, the Laflèche potential curve's corrected-age basis, cedar GI's SI-only capability, and required-species flags for Huang (1994) and Batho (2014). The age basis for the observed Laflèche curve remains unresolved.
 - Added focused scientific definitions, applicability, claim-level evidence, GI discrete-age support, and fixed-argument roles to `si_model_registry()`. The registry distinguishes site-index reference age bases, species-specific Payandeh reference ages, height/SI datums, and inherent HI; disputed interpretations remain unresolved.
 - Preserved Prégent's SI50 plot overrides and labelled them as plot-only, separate from native SI25 defaults. Updated article age/height labels and scientific caveats without changing equations, model IDs, rankings or parameter data.
+
+## Documentation and validation
+
+- Documented Honer's fixed merchantability limits: a 0.3048 m stump, a 10 cm inside-bark top, and a 9 cm minimum DBH. Removed unused internal stump and tip calculations without changing the returned columns.
+- Clarified that the 25 Sharma (2021) outside-bark fits remain available through `get_volume_params()`; `vol_sharma2021()` continues to predict inside-bark volumes. Verified all 75 fits against the published coefficient tables.
+- Corrected the Fortin (2007) merchantable-volume citation and linked the Rijal (2012) climate site-index rasters from the model documentation.
+- Expanded volume regression coverage using published coefficients and reference values, and checked a reference tree across 550 species and stratum combinations spanning all 12 registry entries.
+
+## Bug fixes
+
+- Restored all 50 missing Nigh (2016) coefficient rows from Tables 9 and 11: total and merchantable fits for 25 species × BEC zone combinations. Zone and region names now ignore case and surrounding whitespace.
+- Corrected the fitted taper inflection points for Gal & Bella (1994) in Saskatchewan and Klos (2007) in Manitoba. Supported Manitoba ecozones now use their regional coefficients instead of the provincial fallback. The shared Kozak (1988) solver checks the full iteration step and warns on non-convergence.
+- Corrected the BC Kozak (1994) coefficient transcriptions and restored the balsam fir fit for the IDF zone. Log-bias correction is applied only where recommended by the source, and stumps taller than 0.3 m no longer double-count volume above the cylindrical base.
+- Corrected the Ontario Zakrzewski (2013) poplar fits, conifer shape equations, and reference height (1.37 m). Trees at or below that reference height are rejected before taper calculations.
+- Capped Sharma and Nigh merchantable volume at total volume when the fitted equations cross. Sharma returns zero merchantable volume at or below 7 cm DBH. Corrected Honer's black spruce merchantable coefficient `r1` from `0.9560` to `0.9526` (Table 6).
+- `vol()` validates dimensions and subregions before selecting models and only falls back when a fit is unavailable. It prefers models that estimate both volumes, while retaining the merchantable-only Fortin tariff as a Québec candidate. Yellow birch (`BETU.ALL`) is no longer treated as a birch wildcard. Newfoundland district IDs must be whole numbers rather than being silently truncated.
+- Tree-volume functions now recycle scalars consistently, reject incompatible lengths and invalid dimensions, preserve missing rows, and return zero rows for compatible empty inputs. Ung uses its DBH-only variant for rows with missing height and returns `vol_total` before `vol_merchantable`, like the other engines.
+- Ung (2013) total volume includes a fixed cylindrical base and the fractional tip and no longer varies by jurisdiction. Merchantable bolts must meet the top-diameter limit at the upper end.
+- Boudewyn total-to-merchantable conversion clamps only the predictor when requested and never returns more than the input total volume.
+- Restored Ung (2013) taper lookups for American basswood and BC merchantability rules for yellow-cedar. Volume requests for Nunavut now report that no default merchantability criteria are available.
+- Merchantability lookups validate scalar inputs and recognize BWBS (interior-wet), SBPS (interior-dry), and BAFA (high-elevation). BAFA still falls back to conservative BC criteria when no high-elevation rule is available.
+- Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; `subregion = NULL` searches all strata and `"ALL"` or `"Province"` selects province-wide rows where available.
+- Species-code validation rejects internal spaces and punctuation instead of turning free text into NFI codes. Translation handles empty inputs and ignores missing codes during inference, preserves unrelated jurisdiction matches, and recognizes six additional species used by published models.
+- Flade shrub-volume fits now recycle compatible inputs and report unsupported ecozones. Voicu labels stem wood and bark separately. Xing and Xu handle compatible empty height and climate inputs, respectively, and accept logical missing values for those predictors.
 
 # CanadaForestAllometry 0.8.7
 

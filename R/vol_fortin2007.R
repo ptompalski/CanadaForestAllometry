@@ -35,10 +35,10 @@
 #' }
 #'
 #' @source
-#' Fortin, M., DeBlois, J., Bédard, S., Meunier, S. (2007).
+#' Fortin, M., DeBlois, J., Bernier, S., & Blais, G. (2007).
 #' \emph{Mise au point d’un tarif de cubage général pour les forêts québécoises :
 #' une approche pour mieux tenir compte des effets de la dimension des arbres.}
-#' Gouvernement du Québec, Ministère des Ressources naturelles et de la Faune.
+#' The Forestry Chronicle, 83(5), 754–765. \doi{10.5558/tfc83754-5}
 #'
 #' Full reference implementation:
 #' \url{https://github.com/CWFC-CCFB/CFSForestTools}

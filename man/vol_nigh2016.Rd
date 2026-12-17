@@ -46,7 +46,8 @@ where \eqn{V} is volume (m\eqn{^3}), \eqn{DBH} is in cm, and \eqn{H} is in m.
 
 Merchantable volume in Nigh (2016) is defined as total volume minus stump
 (0.3 m) and top volume above a 4 cm inside-bark diameter threshold (fixed
-definition in the original report).
+definition in the original report). If the two fitted equations cross,
+the merchantable estimate is capped at total volume.
 
 Nigh (2016) function parameters are available for the following species and
 \code{bec_zone} combinations. When no BEC fit exists, supply \code{"Coast"}

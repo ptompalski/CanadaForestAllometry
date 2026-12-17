@@ -14,7 +14,8 @@
 #'
 #' Merchantable volume in Nigh (2016) is defined as total volume minus stump
 #' (0.3 m) and top volume above a 4 cm inside-bark diameter threshold (fixed
-#' definition in the original report).
+#' definition in the original report). If the two fitted equations cross,
+#' the merchantable estimate is capped at total volume.
 #'
 #' @param DBH Numeric vector of diameter at breast height (cm).
 #' @param height Numeric vector of total tree height (m).
@@ -238,7 +239,7 @@ vol_nigh2016 <- function(DBH, height, species, bec_zone) {
     # nocov end
 
     vol_total[i] <- vt
-    vol_merch[i] <- vm
+    vol_merch[i] <- min(vm, vt)
   }
 
   dplyr::tibble(

@@ -50,6 +50,8 @@ parameter table), typically by \code{species}, and for regional models also by
 
 This function does \strong{not} refactor or run any volume engines; it only returns
 the parameter rows needed for a given model/context.
+For Sharma (2021) it includes the published outside-bark total-volume
+coefficients; \code{\link[=vol_sharma2021]{vol_sharma2021()}} uses only the inside-bark fits.
 }
 \examples{
 # National DBH-only (Ung et al.)

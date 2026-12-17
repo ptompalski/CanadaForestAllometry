@@ -320,7 +320,7 @@ test_that("vol_kozak88_engine handles breast height and detects invalid stump di
 
   valid_p <- tibble::tibble(
     a0 = 1, a1 = 1, a2 = 1.01,
-    b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, p = 0.225
+    b1 = 1, b2 = 0, b3 = 0, b4 = 0, b5 = 0, p = 0.225
   )
 
   out <- testthat::with_mocked_bindings(
@@ -372,13 +372,17 @@ test_that("Klos reproduces the published Manitoba balsam poplar volume table", {
 
 test_that("Gal and Bella use the published species-specific inflection points", {
   # Gal & Bella (1994), p. 2 and Table 5: one species per p value.
-  species <- c("PICE.GLA", "PINU.CON", "PINU.BAN")
-  p <- c(0.15, 0.17, 0.19)
-  reference <- vapply(seq_along(species), function(i) {
-    coefs <- get_volume_params("regional_galbella94", species[i])
+  fits <- tibble::tribble(
+    ~species, ~p, ~a0, ~a1, ~a2, ~b1, ~b2, ~b3, ~b4, ~b5,
+    "PICE.GLA", 0.15, 1.028894, 0.942483, 0.999984, 2.162679, -0.520780, 3.553711, -1.922393, 0.154525,
+    "PINU.CON", 0.17, 0.965401, 0.970357, 1.000435, 1.507149, -0.263651, 1.450598, -0.942382, 0.191585,
+    "PINU.BAN", 0.19, 0.738222, 1.080307, 0.994994, 0.946525, -0.215280, 1.529815, -0.769171, 0.167008
+  )
+  reference <- vapply(seq_len(nrow(fits)), function(i) {
+    coefs <- fits[i, ]
     area <- function(h) {
       z <- h / 20
-      x <- (1 - sqrt(z)) / (1 - sqrt(p[i]))
+      x <- (1 - sqrt(z)) / (1 - sqrt(coefs$p))
       exponent <- with(coefs, b1 * z^2 + b2 * log(z + 0.001) +
         b3 * sqrt(z) + b4 * exp(z) + b5 * 25 / 20)
       pi / 40000 * (with(coefs, a0 * 25^a1 * a2^25) * x^exponent)^2
@@ -387,7 +391,27 @@ test_that("Gal and Bella use the published species-specific inflection points", 
     stats::integrate(area, 0.3, top)$value
   }, numeric(1))
 
-  out <- vol_galbella94(25, 20, species)
+  out <- vol_galbella94(25, 20, fits$species)
   # The engine uses fixed-step Simpson integration rather than adaptive quadrature.
   expect_equal(out$vol_merchantable, reference, tolerance = 0.003)
+})
+
+test_that("Kozak88 warns when the merchantable-height iteration does not converge", {
+  local_mocked_bindings(
+    get_volume_params = function(...) {
+      tibble::tibble(
+        a0 = 1, a1 = 1, a2 = 1, b1 = -5, b2 = 0, b3 = 0, b4 = -0.5,
+        b5 = 0, p = 0.225
+      )
+    },
+    get_merch_criteria = function(...) {
+      tibble::tibble(stumpht_m = 0.3, topdbh_cm = 10, mindbh_cm = 5)
+    }
+  )
+
+  expect_warning(
+    out <- vol_huang94(20, 20, "PICE.MAR"),
+    class = "ctae_volume_solver_nonconvergence"
+  )
+  expect_true(is.finite(out$vol_total))
 })

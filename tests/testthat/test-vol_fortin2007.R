@@ -293,3 +293,13 @@ testthat::test_that("vol_fortin2007 errors when one species lacks Fortin paramet
     fixed = FALSE
   )
 })
+test_that("Fortin matches Eq. 6 with fixed effects from the published appendix", {
+  # The appendix rounds beta2 and beta3, while the implementation stores full precision.
+  d <- 25
+  h <- 20
+  cyl_m3 <- pi * (d / 200)^2 * h
+  expected <- -16.0001 * h / d / 1000 +
+    c(0.4387, 0.5104 - 0.00344 * d) * cyl_m3
+  out <- vol_fortin2007(d, h, c("BETU.PAP", "PICE.MAR"))
+  expect_lt(max(abs(out$vol_merchantable - expected)), 0.00006)
+})

@@ -220,14 +220,14 @@ vol_kozak88_engine <- function(
   }
 
   # ---- internal: colleague-compatible solver for g (with reset-to-0.9 behavior) ----
-  solve_g_colleague <- function(DBH, HT, p, topdbh) {
+  solve_g_colleague <- function(DBH, HT, p, topdbh, row) {
     g0 <- 0.9
-    g1 <- 0
     maxiter <- 500
     tol <- 1e-9
     per <- (1.0 - sqrt(p$p))
+    ff <- p$a0 * (DBH^p$a1) * (p$a2^DBH)
 
-    for (iii in seq_len(maxiter)) {
+    for (iter in seq_len(maxiter)) {
       cee <- p$b1 *
         (g0^2) +
         p$b2 * log(g0 + 0.001) +
@@ -235,35 +235,29 @@ vol_kozak88_engine <- function(
         p$b4 * exp(g0) +
         p$b5 * (DBH / HT)
 
-      ff <- p$a0 * (DBH^p$a1) * (p$a2^DBH)
-
-      # If things go odd, break and reset later
       if (!is.finite(cee) || cee == 0 || !is.finite(ff) || ff <= 0) {
         g0 <- NA_real_
         break
       }
 
       g1 <- (1 - ((topdbh / ff)^(1 / cee)) * per)^2
-      g0 <- (g0 + g1) / 2
-
-      # nocov start
-      # Defensive-only: reset behavior mirrors legacy implementation.
-      if (is.nan(g0) || is.infinite(g0)) {
+      if (!is.finite(g1)) {
+        g0 <- NA_real_
         break
       }
-      if (abs(g0 - g1) < tol) break
+      if (abs(g0 - g1) < tol && g1 <= 1) {
+        return(g1)
+      }
+      g0 <- (g0 + g1) / 2
     }
 
-    # Reset behavior exactly like colleague
-    if (!is.finite(g0) || is.nan(g0) || is.infinite(g0) || g0 > 1) {
-      g0 <- 0.9
-    }
-    if (g0 < 0) {
-      g0 <- 0.9
-    }
-    # nocov end
-
-    g0
+    valid <- is.finite(g0) && g0 >= 0 && g0 <= 1
+    used <- if (valid) "the last in-range estimate" else "0.9 times total height"
+    cli::cli_warn(
+      "Kozak (1988) merchantable-height solver did not converge for row {row}; using {used}.",
+      class = "ctae_volume_solver_nonconvergence"
+    )
+    if (valid) g0 else 0.9
   }
 
   # ---- internal: Simpson integration (20 sub-sections => 10 Simpson segments) ----
@@ -396,7 +390,7 @@ vol_kozak88_engine <- function(
     # nocov end
 
     # ---- colleague logic: compute hi via solver (with reset behavior), then totvol = section + tip + stump ----
-    g0 <- solve_g_colleague(dbh, HT, p, topdbh)
+    g0 <- solve_g_colleague(dbh, HT, p, topdbh, .rows[i])
     hi <- g0 * HT
 
     # guard: if hi ends up below stump, clamp (prevents negative integration lengths)
@@ -469,6 +463,10 @@ vol_kozak88_engine <- function(
 #'
 #' @return A tibble with volumes (m^3): total and merchantable.
 #'
+#' @section Merchantable-height solver:
+#' If the iteration does not converge, the engine warns and uses the final
+#' iterate when it is in range, or 90% of total height otherwise.
+#'
 #' @references
 #' Huang, S. (1994). Ecologically Based Individual Tree Volume Estimation for Major Alberta Tree Species. Report 1 - Individual tree volume estimation procedures for Alberta: Methods of Formulation and Statistical Foundations. Alberta Environmental Protection, Land and Forest Service, Forest Management Division, Edmonton, AB.
 #'
@@ -508,6 +506,7 @@ vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
 #' Kozak, A. (1988). A variable-exponent taper equation. \emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
 #' @inheritSection vol_honer83 Vector inputs
+#' @inheritSection vol_huang94 Merchantable-height solver
 #' @export
 vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
   vol_kozak88_engine(
@@ -533,6 +532,7 @@ vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
 #' Kozak, A. (1988). A variable-exponent taper equation.\emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
 #' @inheritSection vol_honer83 Vector inputs
+#' @inheritSection vol_huang94 Merchantable-height solver
 #' @export
 vol_galbella94 <- function(DBH, height, species) {
   vol_kozak88_engine(

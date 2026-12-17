@@ -49,3 +49,32 @@ test_that("missing required species, height or stratum skip regional parameter l
   expect_true(all(is.na(vol_klos2007(25, 20, "POPU.TRE", NA))))
   expect_true(all(is.na(vol(25, 20, "PICE.MAR", NA))))
 })
+
+test_that("every registered volume fit is usable at a standard tree size", {
+  registry <- volume_model_registry()
+  for (i in seq_len(nrow(registry))) {
+    model <- registry[i, ]
+    params <- get_params_tbl(model$params_key)
+    keys <- unique(params[intersect(c("Species", "Subregion"), names(params))])
+    args <- list(DBH = 25, height = if (model$requires_ht) 20 else NULL, species = keys$Species)
+    if (!is.na(model$subregion_arg)) {
+      args[[model$subregion_arg]] <- keys$Subregion
+    }
+    if (model$scope == "national") {
+      args$jurisdiction <- "AB"
+    }
+    predict <- getExportedValue("CanadaForestAllometry", model$engine)
+    out <- withCallingHandlers(
+      do.call(predict, args),
+      ctae_merch_criteria_fallback = function(w) invokeRestart("muffleWarning")
+    )
+    expect_identical(nrow(out), nrow(keys), info = model$model_id)
+    expect_true(all(is.finite(out$vol_merchantable) & out$vol_merchantable >= 0), info = model$model_id)
+    if (model$model_id == "regional_fortin2007") {
+      expect_true(all(is.na(out$vol_total)))
+    } else {
+      expect_true(all(is.finite(out$vol_total) & out$vol_total > 0), info = model$model_id)
+      expect_true(all(out$vol_total >= out$vol_merchantable), info = model$model_id)
+    }
+  }
+})

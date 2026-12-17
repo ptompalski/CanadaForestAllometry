@@ -477,3 +477,21 @@ test_that("Nigh restores both volume fits from the final pages of Tables 9 and 1
     vol_nigh2016(25, 20, "PINU.CON", "Coast")
   )
 })
+
+test_that("Nigh caps merchantable volume where the independent equations cross", {
+  out <- vol_nigh2016(20, 70, "POPU.TRI", "Coast")
+  expect_equal(round(out$vol_total, 4), 1.0928)
+  expect_identical(out$vol_merchantable, out$vol_total)
+})
+
+test_that("Nigh volumes agree with the published BEC fits across Tables 9 and 11", {
+  cases <- tibble::tribble(
+    ~species, ~zone, ~t0, ~t1, ~t2, ~m0, ~m1, ~m2,
+    "POPU.TRI", "BWBS", -10.564, 1.787, 1.244, -10.740, 1.784, 1.290,
+    "PSEU.MEN", "CDF", -10.337, 1.553, 1.432, -10.459, 1.548, 1.465,
+    "PICE.SPP", "BWBS", -10.038, 1.802, 1.113, -10.233, 1.791, 1.172
+  )
+  out <- vol_nigh2016(25, 20, cases$species, cases$zone)
+  expect_equal(out$vol_total, exp(cases$t0 + cases$t1 * log(25) + cases$t2 * log(20)))
+  expect_equal(out$vol_merchantable, exp(cases$m0 + cases$m1 * log(25) + cases$m2 * log(20)))
+})

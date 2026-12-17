@@ -6,7 +6,12 @@
 #'
 #' Merchantable volume parameters correspond to Sharma's fixed merchantability
 #' definition (0.3 m stump, 7 cm inside-bark top diameter), and are not
-#' user-configurable.
+#' user-configurable. The package returns zero merchantable volume for DBH
+#' at or below 7 cm and caps it at total inside-bark volume if the independent
+#' predictions cross.
+#'
+#' @details Outside-bark total-volume coefficients are available through
+#' [get_volume_params()] but are not used by this inside-bark predictor.
 #'
 #' @param DBH Tree diameter at breast height (cm)
 #' @param height Total height (m)
@@ -132,9 +137,9 @@ vol_sharma2021 <- function(DBH, height, species) {
     H = df2$H_m[valid]
   )
 
-  # clamp negatives (merchantable intercept is negative)
-  vol_total <- dplyr::if_else(is.na(vol_total), NA_real_, pmax(vol_total, 0))
-  vol_merch <- dplyr::if_else(is.na(vol_merch), NA_real_, pmax(vol_merch, 0))
+  vol_total <- pmax(vol_total, 0)
+  vol_merch <- pmin(pmax(vol_merch, 0), vol_total)
+  vol_merch[df2$D_m <= 0.07] <- 0
 
   dplyr::tibble(
     vol_total = vol_total,

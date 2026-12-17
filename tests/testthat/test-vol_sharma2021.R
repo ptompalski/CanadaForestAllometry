@@ -116,3 +116,12 @@ testthat::test_that("vol_sharma2021: total volume is calculated for small trees 
   # Total volume should still be computed (positive) for valid DBH/height
   testthat::expect_true(all(out$vol_total > 0, na.rm = TRUE))
 })
+test_that("Sharma bounds merchantable volume without changing total volume", {
+  out <- vol_sharma2021(
+    c(10, 80, 4, 7), c(35, 15, 4, 5),
+    c("BETU.ALL", "ACER.SAH", "LARI.DEC", "THUJ.OCC")
+  )
+  expect_equal(out$vol_merchantable[1:2], out$vol_total[1:2])
+  expect_equal(out$vol_merchantable[3:4], c(0, 0))
+  expect_true(all(out$vol_total > 0))
+})

@@ -31,6 +31,12 @@ positive, and measured height must be finite and at least 1.3 m unless a
 stricter model-specific limit is documented.
 }
 
+\section{Merchantable-height solver}{
+
+If the iteration does not converge, the engine warns and uses the final
+iterate when it is in range, or 90\% of total height otherwise.
+}
+
 \references{
 Klos, R. J., Wang, G. G., Dang, Q.-L., & East, E. W. (2007).
 \emph{Taper equations for five major commercial tree species in Manitoba, Canada}.
