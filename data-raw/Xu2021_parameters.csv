@@ -1,0 +1,3 @@
+species_common,nfi_species,climate_predictor,a,b,d,dbh_min,dbh_max,climate_min,climate_max,source_equation,source_page,source_ranges
+Trembling aspen,POPU.TRE,FFP,0.0389,0.000513,2.453,1.5,47.2,40,122,13,1637,Table A1 p. 1641
+Tamarack,LARI.LAR,MAT,0.142,0.00613,2.261,1.9,44.5,-3.8,6.6,14,1637,Table A1 p. 1641

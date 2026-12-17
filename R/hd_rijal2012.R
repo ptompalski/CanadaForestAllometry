@@ -52,6 +52,8 @@
 #'   local climate variables (Weiskittel et al., 2011b)" (source "CSI",
 #'   p. 381). Units and base age are not stated; metres are assumed (they
 #'   reproduce the observed mean heights). Must be `> 0`.
+#'   See the [Zenodo data record](https://zenodo.org/records/24987759)
+#'   for climate-derived site index rasters.
 #' @param CCF Numeric vector. Plot level. Stand crown competition factor
 #'   (Krajicek et al. 1961), computed in the source with the maximum crown
 #'   width equations of Russell and Weiskittel (2011) (source "CCF",

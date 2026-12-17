@@ -40,7 +40,9 @@ hd_rijal2012(
   non-parametric regression model that relates observed site index to
   local climate variables (Weiskittel et al., 2011b)" (source "CSI", p.
   381). Units and base age are not stated; metres are assumed (they
-  reproduce the observed mean heights). Must be `> 0`.
+  reproduce the observed mean heights). Must be `> 0`. See the [Zenodo
+  data record](https://zenodo.org/records/24987759) for climate-derived
+  site index rasters.
 
 - CCF:
 

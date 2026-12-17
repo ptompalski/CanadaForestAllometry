@@ -65,6 +65,10 @@ assert_numeric_vec <- function(
     cli::cli_abort("{.arg {arg}} cannot be NULL.")
   }
 
+  if (!is.null(dim(x))) {
+    cli::cli_abort("{.arg {arg}} must be a numeric vector.")
+  }
+
   if (!is.numeric(x)) {
     cli::cli_abort("{.arg {arg}} must be numeric.")
   }

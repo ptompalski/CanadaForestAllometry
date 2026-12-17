@@ -16,19 +16,17 @@ knitr:
 library(CanadaForestAllometry)
 library(dplyr)
 library(tidyr)
-library(purrr)
-library(ggplot2)
 ```
+
+## Lambert and Ung national models
 
 The `CanadaForestAllometry` package implements the national aboveground biomass (AGB) equations originally developed by @Lambert2005 and subsequently revised by @Ung2008. The revision by @Ung2008 incorporated previously unavailable British Columbia data, expanding species coverage and updating parameter estimates while preserving the original additive modelling framework.
 
 These equations were derived from destructively sampled trees across Canada and estimate dry biomass for four aboveground components: stem wood, stem bark, branches, and foliage. Two model formulations were developed: one using DBH alone, and a second using DBH combined with total tree height.
 
-The `agb_lambert_ung()` function implements both equation systems within a single interface. When a valid height is supplied, the DBH–height formulation is used; otherwise, the DBH-only formulation is applied.
+The `agb_lambert_ung()` function implements both equation systems within a single interface. When a valid height is supplied, the DBH–height formulation is used; otherwise, the DBH-only formulation is applied. The national function returns total biomass in `Btotal`; the other allometric AGB functions use `agb_total`. Both columns are in kg per tree or shrub, on the weight basis documented for each model.
 
-
-
-## Example:
+### Example
 
 ```{r, echo=T, warning=F, message=F}
  trees <- tibble::tibble(
@@ -50,5 +48,92 @@ trees |>
   unnest(agb)
 ```
 
+
+## Find an AGB model
+
+Use `agb_model_registry()` to see which predictors, species, weight bases, and
+components each fit supports. Use `find_agb_models()` to narrow that list
+without running any predictions. This example looks for oven-dry white spruce
+fits for Alberta when DBH and total height are available:
+
+```{r}
+find_agb_models(
+  jurisdiction = "AB",
+  species = "PICE.GLA",
+  available = c("DBH", "height"),
+  weight_basis = "oven_dry"
+)[c("model_id", "engine", "required_predictors")]
+```
+
+Check the model help for calibration conditions and units before using a fit.
+For example, availability of both diameter and height does not make an
+upland tree a suitable candidate for the Voicu peatland equations.
+
+## Other AGB models
+
+- `agb_marshallwang1995()` — Four sets of tree-level biomass equations for
+  interior Douglas-fir near Williams Lake, British Columbia [@MarshallWang1995].
+- `agb_ker1980()` — DBH-only fits for oven-dry and fresh aboveground weight
+  of ten tree species in Cumberland County, Nova Scotia [@Ker1980b].
+- `agb_ker1984()` — Additive DBH-only and DBH-plus-height estimates of fresh
+  and oven-dry tree biomass in New Brunswick and Nova Scotia [@Ker1984].
+- `agb_freedman1982()` — DBH-only fits for oven-dry and fresh aboveground
+  weight of ten tree species in central Nova Scotia, including merchantable
+  stem weight [@Freedman1982].
+- `agb_casehall2008()` — DBH-only estimates of total aboveground biomass
+  for ten boreal tree species in west-central Canada [@CaseHall2008].
+- `agb_campbell1985()` — DBH-only and DBH-plus-height fits for trembling aspen
+  near Fort McMurray, Dawson City, Carbondale River, and Drywood Creek
+  [@Campbell1985].
+- `agb_bondlamberty2002()` — Stand-age and diameter equations for trembling
+  aspen, paper birch, black spruce, jack pine, tamarack, and willow in
+  post-fire stands near Thompson and Leaf Rapids, northern Manitoba
+  [@BondLamberty2002].
+- `agb_xing2019()` — Biomass equations for mature upland white spruce,
+  trembling aspen, and balsam poplar in the Lower Boreal Highlands of
+  northwestern Alberta [@Xing2019].
+- `agb_flade2020()` — Total AGB for alder, birch, willow, shrubby cinquefoil,
+  and Canadian buffaloberry in the Taiga Plains and Taiga Shield of the
+  Northwest Territories, and for short paper birch, white and black spruce,
+  trembling aspen, and balsam poplar near Fort Liard in the Taiga Plains
+  [@Flade2020].
+- `agb_xu2021()` — Climate-adjusted total AGB for trembling aspen and
+  tamarack, fitted to ENFOR samples from across Canada [@Xu2021].
+- `agb_voicu2026()` — Total and component AGB for small black spruce on
+  treed peatlands in the Boreal Plains and Taiga Plains of Canada
+  [@Voicu2026].
+
+### DBH, height, and stand age
+
+For these examples, DBH and basal diameter are in cm, height is in m,
+and stand age is in years. Campbell and Ker (1984) select the DBH-plus-height
+fit when `height` is supplied and `variant` is omitted.
+
+```{r}
+agb_marshallwang1995(DBH = 20, height = 15)
+agb_ker1980(DBH = 15, species = "PICE.GLA", weight_basis = "fresh")
+agb_ker1984(DBH = 20, height = 13, species = "PICE.GLA")
+agb_freedman1982(DBH = 15, species = "BETU.PAP", weight_basis = "fresh")
+agb_casehall2008(DBH = 15, species = "PICE.MAR")
+agb_campbell1985(DBH = 20, height = 15, study_area = "yukon")
+agb_bondlamberty2002(DBH = 8, species = "PICE.MAR", stand_age = 32)
+agb_xing2019(DBH = 25, height = 22, species = "PICE.GLA")
+```
+
+### Climate, shrub volume, and small peatland trees
+
+Xu uses frost-free days for trembling aspen and mean annual temperature
+in degrees Celsius for tamarack. Flade's shrub-volume predictor is
+maximum height times line-intercept cover times width, all in metres.
+Voicu can use basal diameter (`BD`) when the tree is too short to measure DBH.
+
+```{r}
+agb_xu2021(
+  DBH = c(20, 20), species = c("POPU.TRE", "LARI.LAR"),
+  FFP = c(80, NA), MAT = c(NA, 2)
+)
+agb_flade2020(c(0.7, 0.9), plant_group = "shrub", ecozone = c("TP", "TS"))
+agb_voicu2026(BD = c(1, 2), height = c(0.6, 1.2))
+```
 
 # References

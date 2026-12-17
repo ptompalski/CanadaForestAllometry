@@ -117,6 +117,21 @@ testthat::test_that("strict = FALSE returns empty tibble with same columns when 
   testthat::expect_identical(names(out), names(tibble::as_tibble(p)))
 })
 
+testthat::test_that("Klos unrecognized subregions only error in strict lookups", {
+  model_id <- "regional_klos2007"
+  empty <- gp_params_for_model(model_id)[0, ]
+  testthat::expect_identical(get_volume_params(model_id, "PINU.BAN", subregion = "SBS"), empty)
+  testthat::expect_identical(get_volume_params(model_id, "PINU.BAN", subregion = 16), empty)
+  testthat::expect_error(
+    get_volume_params(model_id, "PINU.BAN", subregion = "SBS", strict = TRUE),
+    class = "ctae_unknown_ecozone"
+  )
+  testthat::expect_error(
+    get_volume_params(model_id, "PINU.BAN", subregion = 16, strict = TRUE),
+    class = "ctae_invalid_ecozone"
+  )
+})
+
 testthat::test_that("strict = TRUE includes jurisdiction/subregion context in error message", {
   testthat::expect_error(
     CanadaForestAllometry::get_volume_params(

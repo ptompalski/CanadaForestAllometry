@@ -31,55 +31,12 @@
 }
 
 # internal
-# Emits ONE warning per call listing rows whose inputs fall outside the
-# source's published applicability range. Predictions are still computed.
-#
-# x:        named list of numeric vectors (all length n).
-# lower, upper: named lists (subset of names(x)) of numeric vectors of length 1 or
-#           n; NA means "no limit" for that row.
-# Returns the affected row indices invisibly.
 .hd_warn_out_of_range <- function(x, lower = list(), upper = list(), fn, max_rows = 10L) {
-  if (!is.list(x) || length(x) == 0L || is.null(names(x))) {
-    cli::cli_abort("{.arg x} must be a non-empty named list.")
-  }
-  extra <- setdiff(c(names(lower), names(upper)), names(x))
-  if (length(extra)) {
-    cli::cli_abort("Limits supplied for unknown input{?s}: {.arg {extra}}.")
-  }
-
-  bullets <- character()
-  rows_all <- integer()
-  for (nm in names(x)) {
-    v <- x[[nm]]
-    lo <- lower[[nm]] %||% NA_real_
-    hi <- upper[[nm]] %||% NA_real_
-    out <- !is.na(v) & ((!is.na(lo) & v < lo) | (!is.na(hi) & v > hi))
-    rows <- which(out)
-    if (length(rows) == 0L) next
-
-    rows_all <- union(rows_all, rows)
-    shown <- rows[seq_len(min(length(rows), max_rows))]
-    more <- if (length(rows) > max_rows) paste0(" and ", length(rows) - max_rows, " more") else ""
-    bullets <- c(bullets, paste0(
-      "`", nm, "`: ", length(rows), " row", if (length(rows) > 1L) "s" else "",
-      " (", paste(shown, collapse = ", "), more, ")"
-    ))
-  }
-
-  if (length(bullets) == 0L) {
-    return(invisible(integer()))
-  }
-
-  n_out <- length(rows_all)
-  names(bullets) <- rep("*", length(bullets))
-  cli::cli_warn(
-    c(
-      "{.fn {fn}}: {n_out} row{?s} outside the source's published applicability range; predictions are extrapolated.",
-      bullets
-    ),
+  .warn_out_of_range(
+    x, lower, upper, fn, max_rows = max_rows,
+    range_desc = "the source's published applicability range",
     class = "CanadaForestAllometry_hd_out_of_range"
   )
-  invisible(sort(rows_all))
 }
 
 # internal

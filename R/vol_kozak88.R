@@ -515,8 +515,11 @@ vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
 #' Estimate tree volume in Manitoba using Kozak (1988) form with Klos (2004) parameters
 #'
 #' @inheritParams vol_huang94
-#' @param ecozone Optional Manitoba ecozone name (`"Boreal Shield"` or
-#'   `"Boreal Plains"`); defaults to `"Province"` (province-wide parameters).
+#' @param ecozone Manitoba ecozone (Boreal Shield, 6, or Boreal Plains, 9).
+#'   Accepts a code (number or string), English or French name, or the
+#'   abbreviations `"BS"` and `"BP"`, respectively.
+#'   Defaults to `"Province"` (province-wide parameters). If a valid ecozone
+#'   lacks a fit for the species, the province-wide fit is used with a warning.
 #'
 #' @references
 #' Klos, R. J., Wang, G. G., Dang, Q.-L., & East, E. W. (2007).
@@ -531,7 +534,7 @@ vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
     DBH = DBH,
     height = height,
     species = species,
-    subregion = ecozone,
+    subregion = .ecozone_fit_key(ecozone, "Province"),
     jurisdiction = "MB",
     model_id = "regional_klos2007",
     fallback_subregion = "Province",

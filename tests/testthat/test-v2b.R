@@ -901,7 +901,7 @@ test_that("Boudewyn functions accept ecozone as number, EN name, and FR name", {
 
 test_that("Boudewyn functions accept mixed ecozone vectors (name + number)", {
   vol_total <- c(100, 100)
-  ecozone_mixed <- c("Boreal Shield", 6)
+  ecozone_mixed <- c("BP", 6)
 
   out_v2b <- v2b(
     vol_merchantable = vol_total,
@@ -911,7 +911,7 @@ test_that("Boudewyn functions accept mixed ecozone vectors (name + number)", {
   )
   out_ref <- v2b(
     vol_merchantable = vol_total,
-    ecozone = c(6, 6),
+    ecozone = c(9, 6),
     species = "PICE.MAR",
     jurisdiction = "AB"
   )
@@ -927,7 +927,7 @@ test_that("Boudewyn functions accept mixed ecozone vectors (name + number)", {
 
   out_ref_m <- vol_total_to_merchantable(
     vol_total = vol_total,
-    ecozone = c(6, 6),
+    ecozone = c(9, 6),
     species = "PICE.MAR",
     jurisdiction = "AB"
   )

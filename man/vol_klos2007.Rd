@@ -13,8 +13,11 @@ vol_klos2007(DBH, height, species, ecozone = "Province")
 
 \item{species}{Character vector. Species code (e.g., "PICE.MAR").}
 
-\item{ecozone}{Optional Manitoba ecozone name (\code{"Boreal Shield"} or
-\code{"Boreal Plains"}); defaults to \code{"Province"} (province-wide parameters).}
+\item{ecozone}{Manitoba ecozone (Boreal Shield, 6, or Boreal Plains, 9).
+Accepts a code (number or string), English or French name, or the
+abbreviations \code{"BS"} and \code{"BP"}, respectively.
+Defaults to \code{"Province"} (province-wide parameters). If a valid ecozone
+lacks a fit for the species, the province-wide fit is used with a warning.}
 }
 \description{
 Estimate tree volume in Manitoba using Kozak (1988) form with Klos (2004) parameters

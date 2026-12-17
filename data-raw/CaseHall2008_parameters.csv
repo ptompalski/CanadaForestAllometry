@@ -1,0 +1,11 @@
+nfi_species,source_species,DBH_min,DBH_max,b0,b1,cf,source_table,source_page,dbh_source_table,dbh_source_page
+PICE.GLA,White spruce,2.0,45.3,-2.464,2.366,1.033,2,882,1,881
+PICE.MAR,Black spruce,3.4,38.9,-2.276,2.371,1.024,2,882,1,881
+PINU.CON.LAT,Lodgepole pine,2.5,37.2,-2.021,2.274,1.019,2,882,1,881
+PINU.BAN,Jack pine,2.4,54.3,-2.236,2.355,1.015,2,882,1,881
+LARI.LAR,Tamarack,2.5,39.0,-2.463,2.446,1.019,2,882,1,881
+ABIE.LAS,Alpine fir,1.8,39.0,-2.007,2.279,1.018,2,882,1,881
+ABIE.BAL,Balsam fir,3.0,38.0,-2.341,2.372,1.020,2,882,1,881
+POPU.TRE,Trembling aspen,2.1,44.3,-2.763,2.524,1.022,2,882,1,881
+POPU.BAL,Balsam poplar,1.5,39.0,-2.138,2.430,1.013,2,882,1,881
+BETU.PAP,White birch,2.1,36.5,-2.184,2.325,1.018,2,882,1,881

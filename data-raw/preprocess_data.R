@@ -92,6 +92,74 @@ usethis::use_data(merchcrit, overwrite = T)
 # data - national agb parameters (Lambert/Ung) ####
 parameters_LambertUng <- read.csv("data-raw/parameters_LambertUng.csv")
 
+# data - climate-based agb parameters (Xu et al. 2021) ####
+parameters_Xu2021 <- readr::read_csv(
+  "data-raw/Xu2021_parameters.csv",
+  show_col_types = FALSE
+)
+
+# data - tree biomass parameters (Xing et al. 2019) ####
+parameters_Xing2019 <- readr::read_csv(
+  "data-raw/Xing2019_parameters.csv",
+  show_col_types = FALSE
+)
+
+# data - shrub and short-stature tree biomass parameters (Flade et al. 2020) ####
+parameters_Flade2020 <- readr::read_csv(
+  "data-raw/Flade2020_parameters.csv",
+  show_col_types = FALSE
+)
+
+# data - small peatland black spruce biomass parameters (Voicu et al. 2026) ####
+parameters_Voicu2026 <- readr::read_csv(
+  "data-raw/Voicu2026_parameters.csv",
+  show_col_types = FALSE
+)
+
+# data - boreal tree biomass parameters (Bond-Lamberty et al. 2002) ####
+parameters_BondLamberty2002 <- readr::read_csv(
+  "data-raw/BondLamberty2002_parameters.csv",
+  show_col_types = FALSE
+)
+
+# data - west-central Canadian boreal tree biomass parameters (Case and Hall 2008) ####
+parameters_CaseHall2008 <- readr::read_csv(
+  "data-raw/CaseHall2008_parameters.csv",
+  show_col_types = FALSE
+)
+
+parameters_Campbell1985 <- readr::read_csv(
+  "data-raw/Campbell1985_agb_parameters.csv",
+  show_col_types = FALSE
+)
+
+parameters_MarshallWang1995 <- readr::read_csv(
+  "data-raw/MarshallWang1995_agb_parameters.csv",
+  show_col_types = FALSE
+)
+
+parameters_Ker1980b <- readr::read_csv(
+  "data-raw/Ker1980b_agb_parameters.csv",
+  show_col_types = FALSE
+)
+
+parameters_Ker1984 <- readr::read_csv(
+  "data-raw/Ker1984_agb_parameters.csv",
+  show_col_types = FALSE
+) |>
+  tidyr::separate_longer_delim(nfi_species, delim = "|")
+
+parameters_Freedman1982 <- readr::read_csv(
+  "data-raw/Freedman1982_agb_parameters.csv",
+  show_col_types = FALSE
+) |>
+  dplyr::left_join(
+    readr::read_csv("data-raw/Freedman1982_agb_dbh_limits.csv", show_col_types = FALSE) |>
+      dplyr::select(nfi_species, dbh_min, dbh_max),
+    by = "nfi_species",
+    relationship = "many-to-one"
+  )
+stopifnot(!anyNA(parameters_Freedman1982[c("dbh_min", "dbh_max")]))
 
 # data - model parameters for the Canadian national taper models (Ung et al 2013) ####
 # original csv files with model parameters provided by Juha Metsaranta.
@@ -437,7 +505,7 @@ CodesEcozones <- tribble(
          6 , "Boreal Shield"      , "Bouclier boréal"          ,
          7 , "Atlantic Maritime"  , "Maritime de l'Atlantique" ,
          8 , "MixedWood Plain"    , "Plaines à foréts mixtes"  ,
-         9 , "Boreal PLain"       , "Plaines boréales"         ,
+         9 , "Boreal Plain"       , "Plaines boréales"         ,
         10 , "Prairie"            , "Prairies"                 ,
         11 , "Taiga Cordillera"   , "Taïga de la Cordillère"   ,
         12 , "Boreal Cordillera"  , "Cordillère borèale"       ,
@@ -754,24 +822,7 @@ parameters_v2b <- list(
 
 # ecozone - internal dataset
 
-ecozones <- tribble(
-  ~ecozone , ~ecozone_name_en     , ~ecozone_name_fr           ,
-         1 , "Arctic Cordillera"  , "Cordillère arctique"      ,
-         2 , "Northern Arctic"    , "Haut-Arctique"            ,
-         3 , "Southern Arctic"    , "Bas-Arctique"             ,
-         4 , "Taiga Plain"        , "Taïga des plaines"        ,
-         5 , "Taiga Shield"       , "Taïga du Bouclier"        ,
-         6 , "Boreal Shield"      , "Bouclier boréal"          ,
-         7 , "Atlantic Maritime"  , "Maritime de l'Atlantique" ,
-         8 , "MixedWood Plain"    , "Plaines à foréts mixtes"  ,
-         9 , "Boreal Plain"       , "Plaines boréales"         ,
-        10 , "Prairie"            , "Prairies"                 ,
-        11 , "Taiga Cordillera"   , "Taïga de la Cordillère"   ,
-        12 , "Boreal Cordillera"  , "Cordillère borèale"       ,
-        13 , "Pacific Maritime"   , "Maritime du Pacifique"    ,
-        14 , "Montane Cordillera" , "Cordillère montagnarde"   ,
-        15 , "Hudson Plain"       , "Plaines hudsonniennes"
-)
+ecozones <- CodesEcozones
 
 # usethis::use_data(ecozones, overwrite = T, internal = TRUE)
 
@@ -2101,6 +2152,17 @@ stopifnot(
 
 internal_objs <- c(
   "parameters_LambertUng",
+  "parameters_Xu2021",
+  "parameters_Xing2019",
+  "parameters_Flade2020",
+  "parameters_Voicu2026",
+  "parameters_BondLamberty2002",
+  "parameters_CaseHall2008",
+  "parameters_Campbell1985",
+  "parameters_MarshallWang1995",
+  "parameters_Ker1980b",
+  "parameters_Ker1984",
+  "parameters_Freedman1982",
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
   "parameters_Honer",

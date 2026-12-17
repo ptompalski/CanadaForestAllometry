@@ -1,0 +1,53 @@
+species_scientific,nfi_species,fit,predictors,component,source_component,log_a,b,c,see,n,source_table,source_page
+Picea glauca,PICE.GLA,separate,dbh,stem,Stem,-3.668,2.761,,0.212,32,1,Manuscript p. 27
+Picea glauca,PICE.GLA,separate,dbh,branch,Branch,-2.010,1.671,,0.391,34,1,Manuscript p. 27
+Picea glauca,PICE.GLA,separate,dbh,foliage,Foliage,-0.902,1.213,,0.298,34,1,Manuscript p. 27
+Picea glauca,PICE.GLA,separate,dbh,belowground,Belowground,-3.827,2.419,,0.226,32,1,Manuscript p. 27
+Populus tremuloides,POPU.TRE,separate,dbh,stem,Stem,-1.402,2.123,,0.112,34,1,Manuscript p. 27
+Populus tremuloides,POPU.TRE,separate,dbh,branch,Branch,-5.271,2.581,,0.322,34,1,Manuscript p. 27
+Populus tremuloides,POPU.TRE,separate,dbh,foliage,Foliage,-3.739,1.431,,0.212,34,1,Manuscript p. 27
+Populus tremuloides,POPU.TRE,separate,dbh,belowground,Belowground,-2.065,1.833,,0.197,32,1,Manuscript p. 27
+Populus balsamifera,POPU.BAL,separate,dbh,stem,Stem,-0.965,1.920,,0.076,8,1,Manuscript p. 27
+Populus balsamifera,POPU.BAL,separate,dbh,branch,Branch,-6.218,2.761,,0.307,8,1,Manuscript p. 27
+Populus balsamifera,POPU.BAL,separate,dbh,foliage,Foliage,-5.366,1.953,,0.257,8,1,Manuscript p. 27
+Populus balsamifera,POPU.BAL,separate,dbh,belowground,Belowground,-3.093,2.038,,0.229,7,1,Manuscript p. 27
+Picea glauca,PICE.GLA,separate,dbh_height,stem,Stem,-3.904,1.533,1.368,0.118,32,2,Manuscript p. 28
+Picea glauca,PICE.GLA,separate,dbh_height,branch,Branch,-1.631,3.835,-2.406,0.232,34,2,Manuscript p. 28
+Picea glauca,PICE.GLA,separate,dbh_height,foliage,Foliage,-0.624,2.795,-1.759,0.190,34,2,Manuscript p. 28
+Picea glauca,PICE.GLA,separate,dbh_height,belowground,Belowground,-3.913,2.003,0.465,0.217,32,2,Manuscript p. 28
+Populus tremuloides,POPU.TRE,separate,dbh_height,stem,Stem,-2.827,1.832,0.747,0.093,34,2,Manuscript p. 28
+Populus tremuloides,POPU.TRE,separate,dbh_height,branch,Branch,-2.480,3.152,-1.464,0.298,34,2,Manuscript p. 28
+Populus tremuloides,POPU.TRE,separate,dbh_height,foliage,Foliage,-1.426,1.903,-1.213,0.187,34,2,Manuscript p. 28
+Populus tremuloides,POPU.TRE,separate,dbh_height,belowground,Belowground,-1.892,1.870,-0.092,0.197,32,2,Manuscript p. 28
+Populus balsamifera,POPU.BAL,separate,dbh_height,stem,Stem,-1.831,1.798,0.403,0.075,8,2,Manuscript p. 28
+Populus balsamifera,POPU.BAL,separate,dbh_height,branch,Branch,-1.248,3.461,-2.311,0.295,8,2,Manuscript p. 28
+Populus balsamifera,POPU.BAL,separate,dbh_height,foliage,Foliage,-6.033,1.859,0.310,0.257,8,2,Manuscript p. 28
+Populus balsamifera,POPU.BAL,separate,dbh_height,belowground,Belowground,-9.342,1.247,2.810,0.200,7,2,Manuscript p. 28
+Picea glauca,PICE.GLA,additive_aboveground,dbh,stem,Stem,-3.351,2.670,,0.223,32,S2.1,Supplement B p. 1
+Picea glauca,PICE.GLA,additive_aboveground,dbh,branch,Branch,-2.011,1.667,,0.413,32,S2.1,Supplement B p. 1
+Picea glauca,PICE.GLA,additive_aboveground,dbh,foliage,Foliage,-0.903,1.211,,0.316,32,S2.1,Supplement B p. 1
+Populus tremuloides,POPU.TRE,additive_aboveground,dbh,stem,Stem,-1.376,2.114,,0.115,34,S2.1,Supplement B p. 1
+Populus tremuloides,POPU.TRE,additive_aboveground,dbh,branch,Branch,-4.917,2.454,,0.339,34,S2.1,Supplement B p. 1
+Populus tremuloides,POPU.TRE,additive_aboveground,dbh,foliage,Foliage,-3.514,1.350,,0.223,34,S2.1,Supplement B p. 1
+Picea glauca,PICE.GLA,additive_aboveground,dbh_height,stem,Stem,-3.861,1.477,1.413,0.124,32,S2.2,Supplement B p. 1
+Picea glauca,PICE.GLA,additive_aboveground,dbh_height,branch,Branch,-1.479,4.167,-2.801,0.248,32,S2.2,Supplement B p. 1
+Picea glauca,PICE.GLA,additive_aboveground,dbh_height,foliage,Foliage,-0.521,3.109,-2.119,0.202,32,S2.2,Supplement B p. 1
+Populus tremuloides,POPU.TRE,additive_aboveground,dbh_height,stem,Stem,-3.059,1.741,0.911,0.099,34,S2.2,Supplement B p. 1
+Populus tremuloides,POPU.TRE,additive_aboveground,dbh_height,branch,Branch,-1.674,3.607,-2.182,0.321,34,S2.2,Supplement B p. 1
+Populus tremuloides,POPU.TRE,additive_aboveground,dbh_height,foliage,Foliage,-1.053,2.124,-1.556,0.199,34,S2.2,Supplement B p. 1
+Picea glauca,PICE.GLA,additive_total,dbh,stem,Stem,-3.521,2.723,,0.221,31,S2.3,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh,branch,Branch,-1.685,1.573,,0.416,31,S2.3,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh,foliage,Foliage,-0.655,1.139,,0.320,31,S2.3,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh,belowground,Root,-3.959,2.457,,0.238,31,S2.3,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh,stem,Stem,-1.432,2.135,,0.108,32,S2.3,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh,branch,Branch,-5.086,2.507,,0.323,32,S2.3,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh,foliage,Foliage,-3.609,1.385,,0.183,32,S2.3,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh,belowground,Root,-1.972,1.793,,0.208,32,S2.3,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh_height,stem,Stem,-3.862,1.535,1.349,0.124,31,S2.4,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh_height,branch,Branch,-1.404,4.172,-2.832,0.237,31,S2.4,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh_height,foliage,Foliage,-0.451,3.093,-2.125,0.195,31,S2.4,Supplement B p. 2
+Picea glauca,PICE.GLA,additive_total,dbh_height,belowground,Root,-3.936,1.946,0.531,0.232,31,S2.4,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh_height,stem,Stem,-3.109,1.750,0.920,0.088,32,S2.4,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh_height,branch,Branch,-2.610,3.243,-1.522,0.303,32,S2.4,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh_height,foliage,Foliage,-1.575,1.926,-1.187,0.159,32,S2.4,Supplement B p. 2
+Populus tremuloides,POPU.TRE,additive_total,dbh_height,belowground,Root,-2.138,1.814,0.034,0.209,32,S2.4,Supplement B p. 2

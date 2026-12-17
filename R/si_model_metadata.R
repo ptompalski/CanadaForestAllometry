@@ -220,7 +220,7 @@
     "sharmareid2018", "input_and_reference_age", "publication", "Sharma and Reid 2018, Forest Science 64:33-40, pp. 34, 37", "verified", "Input age is breast-height age; the recommended SI reference is BHA50, the native engine default.",
     "payandeh1974", "reference_age", "publication", "Payandeh 1974 p. 194; data-raw/Payandeh_1974_parameters.csv:1-10", "verified", "Species references 50/80/100; compiled index_age is authoritative.",
     "payandeh1974", "input_and_reference_age_basis", "publication", "Haig 1932 pp. 2,7; Smithers 1961 pp. 54,143; Meyer 1929 p. 5, 1937 pp. 7-8, 1938 pp. 7-8; Payandeh 1974 p. 194", "verified", "Total age established for PINU.MON, PINU.CON, PICE.RUB, PICE.SIT, TSUG.HET and PINU.PON; Payandeh converts red spruce SI65 to SI50, not to BHA.",
-    "payandeh1974", "age_basis_assumption", "assumption", "si_improvements_plan.md, Payandeh total-age implementation decision", "unresolved", "Total input and reference age are assumed for ABIE.BAL and PICE.GLA by an approved implementation decision; not publication-verified. This accepted contract does not establish a generic BHA conversion.",
+    "payandeh1974", "age_basis_assumption", "assumption", "si_model_selection.md, Assumptions used for dispatch (Payandeh total-age decision)", "unresolved", "Total input and reference age are assumed for ABIE.BAL and PICE.GLA by an approved implementation decision; not publication-verified. This accepted contract does not establish a generic BHA conversion.",
     "payandeh1974", "antecedent_edition", "publication", "McArdle et al., 1949 revision pp. 10-11; 1961 slight revision pp. 10-11", "secondary_only", "PSEU.MEN uses total age and SI100 in later editions; the exact 1941 revision cited by Payandeh was not verified. The implementation adopts total age with this edition caveat.",
     "parresolvissage1998", "input_and_reference_age_basis", "publication", "Parresol and Vissage 1998 RP-SRS-10 p. 1; Frothingham 1914 USDA Bulletin 13 p. 19, Tables 3-5 pp. 21-22", "verified", "The original ages include annual growth from germination; both the input age and site-index reference age use total age.",
     "scottvoorhis1986_bh_age", "input_and_reference_age_basis", "publication", "Scott and Voorhis 1986 pp. 145-146, Equation 4 and Table 2; appendix pp. 147-148", "verified", "FALSE accepts total input age directly; SI50 uses total age. Legacy ID and selector unchanged.",
@@ -297,7 +297,7 @@
       tibble::tibble(
         model_id = reg$model_id[[i]], subject = "stand_origin_assumption",
         evidence_kind = "assumption",
-        locator = "si_improvements_plan.md, approved non-plantation natural-origin policy",
+        locator = "si_model_selection.md, Assumptions used for dispatch (Natural-origin default)",
         status = "unresolved",
         note = paste(
           "Stand origin is assumed natural under the approved non-plantation default,",

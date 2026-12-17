@@ -1,0 +1,41 @@
+plant_group,source_group,nfi_species,ecozone,predictor,source_predictor,fit,ln_beta,beta,se_beta,alpha,se_alpha,cf,rmse_g,r_squared,source_table,source_page
+shrub,Alnus spp.,ALNU.SPP,,shrub_volume,Volume,LLRC,5.296,199.5371,,0.9065,,1.1764,172.10,0.879,S3,
+shrub,Alnus spp.,ALNU.SPP,,shrub_volume,Volume,NLS,,185.0650,35.9639,0.9760,0.0976,,160.04,0.882,S3,
+shrub,Betula spp.,BETU.SPP,,shrub_volume,Volume,LLRC,5.644,282.5908,,0.7678,,1.166,149.26,0.682,S3,
+shrub,Betula spp.,BETU.SPP,,shrub_volume,Volume,NLS,,342.4160,30.3336,0.8386,0.1082,,146.70,0.684,S3,
+shrub,Dasiphora fruticosa,,,shrub_volume,Volume,LLRC,5.522,250.1348,,0.7211,,1.1573,72.93,0.679,S3,
+shrub,Dasiphora fruticosa,,,shrub_volume,Volume,NLS,,311.5860,37.4226,0.8450,0.1990,,71.92,0.684,S3,
+shrub,Salix spp.,SALI.SPP,,shrub_volume,Volume,LLRC,5.383,217.6743,,0.8522,,1.1191,139.13,0.79,S3,
+shrub,Salix spp.,SALI.SPP,,shrub_volume,Volume,NLS,,262.4690,27.8660,0.7850,0.0590,,137.50,0.794,S3,
+shrub,Shepherdia canadensis,,,shrub_volume,Volume,LLRC,5.294,199.1384,,0.7457,,1.0908,80.31,0.747,S3,
+shrub,Shepherdia canadensis,,,shrub_volume,Volume,NLS,,232.2120,22.508,0.6290,0.0876,,77.56,0.765,S3,
+shrub,Pooled Taiga Plains,,Taiga Plains,shrub_volume,Volume,LLRC,5.432,228.6060,,0.7806,,1.1668,160.33,0.738,S3,
+shrub,Pooled Taiga Plains,,Taiga Plains,shrub_volume,Volume,NLS,,270.2610,20.8187,0.7990,0.0490,,159.78,0.738,S3,
+shrub,Pooled Taiga Shield,,Taiga Shield,shrub_volume,Volume,LLRC,5.498,244.2030,,0.9032,,1.1417,150.78,0.869,S3,
+shrub,Pooled Taiga Shield,,Taiga Shield,shrub_volume,Volume,NLS,,270.6400,18.9745,0.7620,0.0380,,102.81,0.882,S3,
+shrub,Multi-species Shrubs,,,shrub_volume,Volume,LLRC,5.452,233.2241,,0.8291,,1.1668,144.12,0.788,S3,
+shrub,Multi-species Shrubs,,,shrub_volume,Volume,NLS,,272.1160,14.8934,0.7780,0.0326,,141.04,0.790,S3,
+tree,Betula papyrifera,BETU.PAP,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.339,76.6309,,1.1870,,1.0485,53.06,0.904,S4,
+tree,Betula papyrifera,BETU.PAP,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,61.6474,16.0751,1.4718,0.1999,,47.18,0.917,S4,
+tree,Picea glauca,PICE.GLA,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.756,116.2799,,1.0410,,1.0327,209.30,0.984,S4,
+tree,Picea glauca,PICE.GLA,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,95.3486,18.4689,1.1745,0.0709,,120.51,0.985,S4,
+tree,Picea mariana,PICE.MAR,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.953,141.5991,,0.8995,,1.0944,246.61,0.981,S4,
+tree,Picea mariana,PICE.MAR,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,96.4484,8.0496,1.1711,0.0317,,56.43,0.995,S4,
+tree,Populus balsamifera,POPU.BAL,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.104,60.5821,,1.1320,,1.1564,29.22,0.928,S4,
+tree,Populus balsamifera,POPU.BAL,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,63.1474,6.7808,1.2899,0.0966,,27.04,0.931,S4,
+tree,Populus tremuloides,POPU.TRE,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.086,59.5014,,1.0280,,1.0512,27.52,0.940,S4,
+tree,Populus tremuloides,POPU.TRE,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,53.9702,4.1524,1.3612,0.0698,,16.27,0.964,S4,
+tree,Softwood (Picea spp.),PICE.SPP,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.859,128.8952,,0.9719,,1.0712,223.97,0.984,S4,
+tree,Softwood (Picea spp.),PICE.SPP,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,95.9904,9.3193,1.1724,0.0360,,93.06,0.989,S4,
+tree,Hardwood,,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.151,63.4975,,1.1000,,1.1001,41.29,0.897,S4,
+tree,Hardwood,,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,56.0728,4.9062,1.4360,0.0738,,32.9,0.917,S4,
+tree,Multi-species Trees,,,area_at_0_3m,Cross-sectional area at 0.3 m,LLRC,4.320,75.1886,,1.1360,,1.1352,133.68,0.987,S4,
+tree,Multi-species Trees,,,area_at_0_3m,Cross-sectional area at 0.3 m,NLS,,79.6818,3.9366,1.2396,0.0186,,62.25,0.988,S4,
+combined,General Shrubs and Trees,,,cross_sectional_area,Cross-sectional area,LLRC,4.553,94.9167,,1.0840,,1.1773,206.37,0.770,S5,
+combined,General Shrubs and Trees,,,cross_sectional_area,Cross-sectional area,NLS,,128.8020,10.5595,0.9790,0.0340,,94.80,0.776,S5,
+shrub,Multispecies shrubs,,,stem_length,Max stem length,NLS,,192.186,,1.530,,,,,3,9
+shrub,Multispecies shrubs,,,max_basal_diameter,Max basal diameter,NLS,,203.796,,1.486,,,,,3,9
+shrub,Multispecies shrubs,,,basal_area,Cross-sectional area,NLS,,177.614,,0.723,,,,,3,9
+tree,Multispecies trees,,,stem_length,Stem length,NLS,,45.8224,,2.380,,,,,5,11
+tree,Multispecies trees,,,diameter_at_0_3m,Diameter at 0.3 m,NLS,,59.0721,,2.479,,,,,5,11
+combined,General shrubs and trees,,,stem_length,Stem length,NLS,,142.299,,1.447,,,,,7,14

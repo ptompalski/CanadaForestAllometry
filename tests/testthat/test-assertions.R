@@ -41,6 +41,7 @@ testthat::test_that("assert_numeric_vec validates constraints", {
   testthat::expect_invisible(f(NULL, "x", allow_null = TRUE))
 
   testthat::expect_error(f("a", "x"), "must be numeric")
+  testthat::expect_error(f(array(1, c(1, 1, 1)), "x"), "must be a numeric vector")
   testthat::expect_error(f(c(1, NA_real_), "x"), "cannot contain NA")
   testthat::expect_error(f(c(1, Inf), "x"), "finite values")
 
