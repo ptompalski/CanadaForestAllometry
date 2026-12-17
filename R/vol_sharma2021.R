@@ -69,19 +69,11 @@ vol_sharma2021 <- function(DBH, height, species) {
         subregion = "ALL",
         strict = TRUE
       )
-      # Defensive compatibility guard: get_volume_params() is expected to return
-      # the Species column from the underlying parameter table.
-      # nocov start
-      if (!"Species" %in% names(p)) {
-        p$Species <- sp
-      }
-      # nocov end
-
       req <- c("total_inside_bark", "merchantable_inside_bark")
 
       p <- p |>
-        dplyr::filter(volume_type %in% req) |>
-        dplyr::select(Species, volume_type, alpha, beta, gamma)
+        dplyr::filter(.data$volume_type %in% req) |>
+        dplyr::transmute(Species = sp, .data$volume_type, .data$alpha, .data$beta, .data$gamma)
 
       missing_req <- setdiff(req, unique(p$volume_type))
       # Defensive data-integrity guard: bundled Sharma table should contain both
@@ -104,8 +96,8 @@ vol_sharma2021 <- function(DBH, height, species) {
   # reshape params to wide so each Species has one row (no join explosion)
   params_wide <- params_tbl |>
     tidyr::pivot_wider(
-      names_from = volume_type,
-      values_from = c(alpha, beta, gamma)
+      names_from = "volume_type",
+      values_from = c("alpha", "beta", "gamma")
     )
 
   df2 <- df |>

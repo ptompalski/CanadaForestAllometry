@@ -5,10 +5,15 @@
 ^volume_models$
 ^biomass_equations$
 ^archived$
-^README\.Rmd$
+^README\.rmd$
 ^README\.html$
 ^_packageSetup\.R$
 ^\.github$
+^\.claude$
+^\.codex_instructions$
+^\.tmp_r$
+^AGENTS\.md$
+^CLAUDE\.md$
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$

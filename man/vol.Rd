@@ -56,8 +56,8 @@ Model selection is driven by the model registry and occurs per input tree:
 \code{province_scope} includes the provided \code{jurisdiction} (or \code{"ALL"}).
 \item Species coverage: models are filtered to those that include the
 provided \code{species} in their parameter tables. Some models may include
-genus/group codes (e.g., \code{"PICE.SPP"}); these are treated
-as covering all matching species within that genus/group.
+parent species for variety codes, and genus/group codes (e.g., \code{"PICE.SPP"})
+for matching species within that genus/group.
 \item Required inputs: models that require total height are excluded
 when \code{height} is missing. Models that require a subregion (e.g., BEC zone
 for certain provincial models) are excluded when \code{subregion} is missing.

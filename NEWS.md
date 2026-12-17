@@ -1,5 +1,11 @@
 # CanadaForestAllometry 0.8.8
 
+## Bug fixes
+
+- Restored Ung (2013) taper lookups for American basswood and BC merchantability rules for yellow-cedar. Volume requests for Nunavut now report that no default merchantability criteria are available.
+- Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; an explicit `subregion = "ALL"` selects province-wide rows.
+- Species-code validation rejects internal spaces and punctuation instead of turning free text into NFI codes. Translation handles empty inputs and ignores missing codes during inference, preserves unrelated jurisdiction matches, and recognizes six additional species used by published models.
+
 ## New features
 
 - Added `agb_campbell1985()` for aboveground biomass of trembling aspen in four Alberta and Yukon study areas, with log-bias correction enabled by default.
@@ -44,8 +50,8 @@
 ## DBH–height models
 
 - Added `hd_eslamdoust2026b()`, the Eslamdoust (2026; TR-79) population DBH-height model for Ontario white pine plantations.
-- Added `hd_model_registry()`, `get_hd_model_info()` and `find_hd_models()` as the discovery interface for the new DBH–height (`hd_*()`) model family (no models registered yet).
-- Added `hd_huang2016()`, the Huang, Yang & Aitkin (2016; T/609) population DBH–height models for major Alberta tree species, provincial or by natural-subregion group.
+- Added `hd_model_registry()`, `get_hd_model_info()` and `find_hd_models()` as the discovery interface for the new DBH–height (`hd_*()`) model family.
+- Added `hd_huang2016()`, the Huang, Yang & Aitkin (2016; T/609) population DBH–height models for major Alberta tree species, provincial or by natural-subregion group, replacing the superseded T/600 implementation (`hd_huang2013()`).
 - Added `hd_sharmaparton2007()`, the Sharma & Parton (2007) population DBH–height models for eight northern Ontario boreal species using dominant height, basal area and stems/ha (no source benchmark; validated against Fig. 2).
 - Added `hd_sharma2016()`, the Sharma (2016) population DBH–height models for jack pine, red pine, black spruce and white spruce in Ontario plantations and natural stands (per-tree `variant`), using dominant height, basal area and stems/ha (no source benchmark; validated against Fig. 4).
 - Added `hd_sharmazhang2004()`, the Sharma & Zhang (2004) DBH–height models for Ontario jack pine and black spruce, from DBH only or with basal area and stems/ha (no source benchmark).

@@ -1,6 +1,6 @@
 assert_single_match <- function(x, component) {
   bad <- x |>
-    dplyr::count(.row_id, name = "n_match") |>
+    dplyr::count(.data$.row_id, name = "n_match") |>
     dplyr::filter(.data$n_match != 1)
 
   if (nrow(bad) > 0) {
@@ -110,7 +110,7 @@ v2b_fetch_params <- function(
   has_match <- !is.na(out1[[marker_col]])
 
   if (all(has_match)) {
-    out1 <- out1 |> dplyr::arrange(.row_id) # keep input order
+    out1 <- out1 |> dplyr::arrange(.data$.row_id) # keep input order
     return(assert_single_match(out1, component))
   }
 
@@ -131,7 +131,7 @@ v2b_fetch_params <- function(
   has_match2 <- !is.na(out[[marker_col]])
 
   if (all(has_match2)) {
-    out <- out |> dplyr::arrange(.row_id) # keep input order
+    out <- out |> dplyr::arrange(.data$.row_id) # keep input order
     return(assert_single_match(out, component))
   }
 
@@ -144,7 +144,7 @@ v2b_fetch_params <- function(
       dplyr::left_join(p, by = join_cols, relationship = "many-to-many")
 
     out <- dplyr::bind_rows(out[has_match2, , drop = FALSE], out_fb)
-    out <- out |> dplyr::arrange(.row_id) # keep input order
+    out <- out |> dplyr::arrange(.data$.row_id) # keep input order
     out <- assert_single_match(out, component)
 
     marker_col <- v2b_match_marker(out, p, join_cols)
@@ -157,11 +157,11 @@ v2b_fetch_params <- function(
   missing_rows <- out |>
     dplyr::filter(!has_match2) |>
     dplyr::select(
-      .row_id,
-      juris_id,
-      ecozone,
-      species_nfi,
-      genus,
+      ".row_id",
+      "juris_id",
+      "ecozone",
+      "species_nfi",
+      "genus",
       dplyr::any_of(c("species", "variety"))
     ) |>
     dplyr::distinct()
@@ -313,16 +313,16 @@ v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
 
   # keep only needed columns to avoid collisions
   p5_tbl <- p5_tbl |>
-    dplyr::select(juris_id, ecozone, genus, a, b, k, cap)
+    dplyr::select("juris_id", "ecozone", "genus", "a", "b", "k", "cap")
 
   k5 <- keys |>
-    dplyr::select(.row_id, juris_id, ecozone, genus) |>
+    dplyr::select(".row_id", "juris_id", "ecozone", "genus") |>
     dplyr::left_join(
       p5_tbl,
       by = c("juris_id", "ecozone", "genus"),
       relationship = "many-to-many"
     ) |>
-    dplyr::arrange(.row_id)
+    dplyr::arrange(.data$.row_id)
 
   # If B5 has multiple matches, fail early (should not happen if table is clean)
   k5 <- assert_single_match(k5, "B5")
@@ -393,20 +393,20 @@ v2b_apply_caps_table7 <- function(props, caps, renormalize = TRUE) {
 
   out <- props |>
     dplyr::mutate(
-      p_sw = clamp(p_sw, caps$p_sw_low, caps$p_sw_high),
-      p_sb = clamp(p_sb, caps$p_sb_low, caps$p_sb_high),
-      p_br = clamp(p_br, caps$p_br_low, caps$p_br_high),
-      p_fl = clamp(p_fl, caps$p_fl_low, caps$p_fl_high)
+      p_sw = clamp(.data$p_sw, caps$p_sw_low, caps$p_sw_high),
+      p_sb = clamp(.data$p_sb, caps$p_sb_low, caps$p_sb_high),
+      p_br = clamp(.data$p_br, caps$p_br_low, caps$p_br_high),
+      p_fl = clamp(.data$p_fl, caps$p_fl_low, caps$p_fl_high)
     )
 
   if (renormalize) {
     s <- out$p_sw + out$p_sb + out$p_br + out$p_fl
     out <- out |>
       dplyr::mutate(
-        p_sw = p_sw / s,
-        p_sb = p_sb / s,
-        p_br = p_br / s,
-        p_fl = p_fl / s
+        p_sw = .data$p_sw / s,
+        p_sb = .data$p_sb / s,
+        p_br = .data$p_br / s,
+        p_fl = .data$p_fl / s
       )
   }
 

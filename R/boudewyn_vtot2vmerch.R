@@ -52,7 +52,7 @@ total_to_merch_fetch_params <- function(
       by = join_cols,
       relationship = "many-to-many"
     ) |>
-    dplyr::arrange(.row_id)
+    dplyr::arrange(.data$.row_id)
 
   out <- assert_single_match(out, "B14")
 
@@ -63,7 +63,7 @@ total_to_merch_fetch_params <- function(
     )
   if (nrow(missing) > 0) {
     miss_rows <- missing |>
-      dplyr::select(.row_id, juris_id, ecozone, genus, species_nfi) |>
+      dplyr::select(".row_id", "juris_id", "ecozone", "genus", "species_nfi") |>
       dplyr::distinct()
 
     rlang::abort(

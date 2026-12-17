@@ -299,8 +299,6 @@ testthat::test_that("vol_nl works across many Species/Subregion combinations (sm
 
 
 testthat::test_that("NL model matches NX-242 Appendix I for total + gross merchantable", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
       jurisdiction = "NL",
@@ -313,7 +311,7 @@ testthat::test_that("NL model matches NX-242 Appendix I for total + gross mercha
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   r3 <- function(x) round(x, 3)
@@ -333,8 +331,6 @@ testthat::test_that("NL model matches NX-242 Appendix I for total + gross mercha
 })
 
 testthat::test_that("NL model constrains net volume to >= 95% of gross (internal policy)", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
       jurisdiction = "NL",
@@ -347,7 +343,7 @@ testthat::test_that("NL model constrains net volume to >= 95% of gross (internal
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   x_abba <- vol_nl(20, 15, "ABIE.BAL", district = 12, keep_net = TRUE)
@@ -376,8 +372,6 @@ testthat::test_that("NL model constrains net volume to >= 95% of gross (internal
 
 
 testthat::test_that("NL Honer-based model matches reference total volume (confirmed independent calculation)", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
       jurisdiction = "NL",
@@ -390,7 +384,7 @@ testthat::test_that("NL Honer-based model matches reference total volume (confir
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   # C# reference (district 2):
@@ -428,7 +422,7 @@ testthat::test_that("NL Honer-based model random stress test: invariants hold (s
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   # ---- get params via internal helper (sysdata.rda aware) ----
@@ -483,8 +477,6 @@ testthat::test_that("NL Honer-based model random stress test: invariants hold (s
 
 
 testthat::test_that("District 19 is accepted but falls back to province model (C# behavior)", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   # Make merch criteria deterministic and remove min DBH effect
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
@@ -498,7 +490,7 @@ testthat::test_that("District 19 is accepted but falls back to province model (C
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   # If the function mimics C#, District 19 uses province-wide parameters (ALL).

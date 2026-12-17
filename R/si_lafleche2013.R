@@ -176,19 +176,19 @@ si_lafleche2013 <- function(
       out,
       dplyr::select(
         df,
-        curve_set,
-        species_qc,
-        Species,
-        ecological_region,
-        ecological_region_description,
-        ecological_subregion,
-        ecological_type,
-        ecological_type_description_fr,
-        ecological_type_description_en,
-        equation_used,
-        n_trees,
-        n_observations,
-        pseudo_r2
+        "curve_set",
+        "species_qc",
+        "Species",
+        "ecological_region",
+        "ecological_region_description",
+        "ecological_subregion",
+        "ecological_type",
+        "ecological_type_description_fr",
+        "ecological_type_description_en",
+        "equation_used",
+        "n_trees",
+        "n_observations",
+        "pseudo_r2"
       )
     )
   }
@@ -304,9 +304,9 @@ si_lafleche2013 <- function(
       )
     ) |>
     dplyr::rename(
-      ecological_region_description = region_description,
-      ecological_type_description_fr = type_ecologique_description_fr,
-      ecological_type_description_en = type_ecologique_description_en
+      ecological_region_description = "region_description",
+      ecological_type_description_fr = "type_ecologique_description_fr",
+      ecological_type_description_en = "type_ecologique_description_en"
     )
 
   if (anyNA(out$equation_used)) {

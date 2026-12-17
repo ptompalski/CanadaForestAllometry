@@ -12,13 +12,17 @@
 #' the parameter rows needed for a given model/context.
 #'
 #' @param model_id A single model id from \code{volume_model_registry()$model_id},
-#'   e.g. \code{"national_ung_dbh"} or \code{"regional_kozak88"}.
+#'   e.g. \code{"national_ung_dbh"} or \code{"regional_NL"}.
 #' @param species Species code (e.g., \code{"POPU.TRE"}). Required for all current models.
+#'   Within the selected context, lookups try the exact code, then the parent
+#'   species for a variety, then the genus group (\code{GENUS.SPP}).
 #' @param jurisdiction Province/jurisdiction code (e.g., \code{"BC"}, \code{"AB"}).
 #'   Used for regional models when the parameter table includes a \code{Province} column.
 #' @param subregion Subregion identifier (BEC zone in BC).
 #'   Used for regional models when the parameter table includes a \code{Subregion}
-#'   column. For Klos, accepts the same ecozone identifiers as [vol_klos2007()].
+#'   column. Omit it or use \code{NULL} or \code{NA} to search all subregions.
+#'   Supply \code{"ALL"} explicitly to select only province-wide rows.
+#'   For Klos, accepts the same ecozone identifiers as [vol_klos2007()].
 #' @param strict Logical. If \code{TRUE}, throw an error when no matching parameters
 #'   are found. If \code{FALSE} (default), returns an empty tibble.
 #'
@@ -28,13 +32,13 @@
 #'
 #' @examples
 #' # National DBH-only (Ung et al.)
-#' # get_volume_params("national_ung_dbh", species = "POPU.TRE")
+#' get_volume_params("national_ung_dbh", species = "POPU.TRE")
 #'
-#' # Regional Kozak 88 (requires jurisdiction/subregion in most parameter tables)
-#' # get_volume_params("regional_kozak88", species = "POPU.TRE", jurisdiction = "AB", subregion = "ALL")
+#' # Province-wide Newfoundland parameters
+#' get_volume_params("regional_NL", species = "ABIE.BAL", subregion = "ALL")
 #'
 #' # BC Kozak 94 (BEC zone as subregion)
-#' # get_volume_params("regional_kozak94", species = "PSEU.MEN", jurisdiction = "BC", subregion = "SBS")
+#' get_volume_params("regional_kozak94", species = "PSEU.MEN", subregion = "SBS")
 #'
 #' @export
 get_volume_params <- function(
@@ -44,89 +48,51 @@ get_volume_params <- function(
   subregion = "ALL",
   strict = FALSE
 ) {
-  stopifnot(length(model_id) == 1, is.character(model_id), nzchar(model_id))
-  stopifnot(length(species) == 1, is.character(species), nzchar(species))
+  stopifnot(length(model_id) == 1, is.character(model_id), !is.na(model_id), nzchar(model_id))
+  stopifnot(length(species) == 1, is.character(species), !is.na(species), nzchar(species))
 
   species_std <- standardize_species_code(species)
-
-  # ---- Helpers ----
-  species_to_spp <- function(sp) {
-    if (
-      is.na(sp) || !nzchar(sp) || identical(sp, "ALL") || grepl("\\.SPP$", sp)
-    ) {
-      return(NA_character_)
-    }
-    # Defensive guard: species is standardized before this helper is used, so
-    # non-empty/non-ALL values are expected to already match NFI dotted format.
-    # nocov start
-    if (!grepl("^[A-Z]{4}\\.[A-Z]{3}$", sp)) {
-      return(NA_character_)
-    }
-    # nocov end
-    paste0(substr(sp, 1, 4), ".SPP")
+  candidates <- .species_lookup_candidates(species_std)
+  has_jurisdiction <- !is.null(jurisdiction) && !is.na(jurisdiction) &&
+    nzchar(trimws(jurisdiction))
+  has_subregion <- !missing(subregion) && !is.null(subregion) &&
+    !is.na(subregion) && nzchar(subregion)
+  if (has_jurisdiction) {
+    jurisdiction <- standardize_jurisdiction_code(jurisdiction)
   }
 
   reg <- volume_model_registry()
   if (!model_id %in% reg$model_id) {
-    stop(
-      "Unknown `model_id`: '",
-      model_id,
-      "'. Valid values are: ",
-      paste(reg$model_id, collapse = ", ")
+    cli::cli_abort(
+      "Unknown `model_id`: '{model_id}'. Valid values are: {paste(reg$model_id, collapse = ', ')}",
+      class = "ctae_unknown_volume_model"
     )
   }
 
   row <- reg[reg$model_id == model_id, , drop = FALSE]
   params_key <- row$params_key[[1]]
 
-  # params <- get(params_key, envir = environment(), inherits = TRUE)
   params <- get_params_tbl(params_key)
 
   if (!is.data.frame(params)) {
-    stop("Parameter object '", params_key, "' is not a data.frame/tibble.")
+    cli::cli_abort("Parameter object '{params_key}' is not a data.frame/tibble.")
   }
 
-  # Start filtering
-  out <- params
-
-  # ---- Species filter with fallback ----
-  if (!"Species" %in% names(out)) {
-    stop(
-      "Parameter object '",
-      params_key,
-      "' must contain a `Species` column. Found: ",
-      paste(names(out), collapse = ", ")
+  if (!"Species" %in% names(params)) {
+    cli::cli_abort(
+      "Parameter object '{params_key}' must contain a `Species` column. Found: {paste(names(params), collapse = ', ')}"
     )
   }
 
-  spp <- species_to_spp(species_std)
-  candidates <- unique(stats::na.omit(c(species_std, spp)))
-
-  out0 <- out[0, , drop = FALSE]
-  for (cand in candidates) {
-    tmp <- out[out$Species == cand, , drop = FALSE]
-    if (nrow(tmp) > 0) {
-      out0 <- tmp
-      break
-    }
-  }
-  out <- out0
-
+  out <- params
   # Province filter (only if present & provided)
-  if ("Province" %in% names(out) && !is.na(jurisdiction) && nzchar(jurisdiction)) {
-    out <- out[out$Province == jurisdiction, , drop = FALSE]
+  if ("Province" %in% names(out) && has_jurisdiction) {
+    out <- out[out$Province %in% jurisdiction, , drop = FALSE]
   }
 
   # Subregion filter (only if present & provided)
-  if (
-    "Subregion" %in%
-      names(out) &&
-      !is.null(subregion) &&
-      !is.na(subregion) &&
-      nzchar(subregion) &&
-      subregion != "ALL"
-  ) {
-    keep <- if (model_id == "regional_klos2007") {
+  if ("Subregion" %in% names(out) && has_subregion) {
+    keep <- if (model_id == "regional_klos2007" && subregion != "ALL") {
       no_match <- function(cnd) {
         if (isTRUE(strict)) {
           stop(cnd)
@@ -141,50 +107,29 @@ get_volume_params <- function(
       if (is.null(sub_key)) {
         rep(FALSE, nrow(out))
       } else {
-        .ecozone_fit_key(out$Subregion, "Province") == sub_key
+        .ecozone_fit_key(out$Subregion, "Province") %in% sub_key
       }
     } else {
-      out$Subregion == subregion
+      out$Subregion %in% subregion
     }
     out <- out[keep, , drop = FALSE]
   }
 
-  out <- tibble::as_tibble(out)
-
-  if (nrow(out) == 0) {
-    if (isTRUE(strict)) {
-      msg <- paste0(
-        "No parameters found for model_id='",
-        model_id,
-        "', species='",
-        species_std,
-        "'",
-        if (!is.na(jurisdiction) && nzchar(jurisdiction)) {
-          paste0(", jurisdiction='", jurisdiction, "'")
-        } else {
-          ""
-        },
-        if (!is.null(subregion) && !is.na(subregion) && nzchar(subregion)) {
-          paste0(", subregion='", subregion, "'")
-        } else {
-          ""
-        },
-        ". Tried species candidates: ",
-        paste(candidates, collapse = ", "),
-        ". (params_key='",
-        params_key,
-        "')"
-      )
-      stop(msg)
-    }
-
-    return(tibble::as_tibble(params[0, , drop = FALSE]))
+  match_species <- candidates[candidates %in% out$Species]
+  if (length(match_species)) {
+    return(tibble::as_tibble(out[out$Species %in% match_species[[1]], , drop = FALSE]))
   }
 
-  out
-}
+  if (isTRUE(strict)) {
+    msg <- paste0(
+      "No parameters found for model_id='", model_id, "', species='", species_std, "'",
+      if (has_jurisdiction) paste0(", jurisdiction='", jurisdiction, "'"),
+      if (has_subregion) paste0(", subregion='", subregion, "'"),
+      ". Tried species candidates: ", paste(candidates, collapse = ", "),
+      ". (params_key='", params_key, "')"
+    )
+    cli::cli_abort("{msg}", class = "ctae_missing_volume_params")
+  }
 
-# get_volume_params("national_ung_dbh", species = "POPU.TRE")
-# get_volume_params("regional_honer", species = "PICE.GLA", strict = T)
-# get_volume_params("regional_kozak88", species = "POPU.TRE", jurisdiction = "AB", subregion = "ALL")
-# get_volume_params("regional_kozak94", species = "PSEU.MEN", jurisdiction = "BC", subregion = "CWH")
+  tibble::as_tibble(params[0, , drop = FALSE])
+}

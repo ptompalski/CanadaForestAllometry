@@ -20,44 +20,6 @@ testthat::test_that("get_volume_params errors on unknown model_id", {
   )
 })
 
-testthat::test_that("get_volume_params applies Province filter when column exists", {
-  reg <- gp_registry()
-
-  model_with_prov <- purrr::detect(reg$model_id, function(mid) {
-    p <- gp_params_for_model(mid)
-    if (!all(c("Species", "Province") %in% names(p))) {
-      return(FALSE)
-    }
-    any(!is.na(p$Province))
-  })
-
-  testthat::skip_if(
-    is.null(model_with_prov),
-    "No model with a Province column found."
-  )
-
-  p <- gp_params_for_model(model_with_prov)
-  row <- p |>
-    dplyr::filter(!is.na(.data$Province), !is.na(.data$Species)) |>
-    dplyr::slice(1)
-
-  testthat::skip_if(nrow(row) == 0, "No species/jurisdiction rows available.")
-
-  spp <- row$Species[[1]]
-  prov <- row$Province[[1]]
-
-  out <- CanadaForestAllometry::get_volume_params(
-    model_id = model_with_prov,
-    species = spp,
-    jurisdiction = prov,
-    strict = FALSE
-  )
-
-  testthat::expect_true(nrow(out) > 0)
-  testthat::expect_true(all(out$Species == spp))
-  testthat::expect_true(all(out$Province == prov))
-})
-
 testthat::test_that("get_volume_params applies Subregion filter when column exists", {
   reg <- gp_registry()
 
@@ -189,63 +151,33 @@ testthat::test_that("genus fallback works when species not found but GENUS.SPP e
   testthat::expect_true(all(out$Species == spp))
 })
 
-testthat::test_that("variety code does not trigger GENUS.SPP fallback", {
-  reg <- gp_registry()
-
-  match <- purrr::detect(reg$model_id, function(mid) {
-    p <- gp_params_for_model(mid)
-    if (!"Species" %in% names(p)) {
-      return(FALSE)
-    }
-    any(grepl("\\.SPP$", p$Species))
-  })
-
-  testthat::skip_if(
-    is.null(match),
-    "No model with genus-group Species (*.SPP) found."
+testthat::test_that("explicit ALL selects province-wide parameters without changing unfiltered lookups", {
+  out <- get_volume_params("regional_NL", "ABIE.BAL", subregion = "ALL")
+  expect_identical(out$Subregion, "ALL")
+  expect_gt(nrow(get_volume_params("regional_NL", "ABIE.BAL")), 1L)
+  expect_identical(
+    get_volume_params("regional_NL", "ABIE.BAL", subregion = NULL),
+    get_volume_params("regional_NL", "ABIE.BAL", subregion = NA_character_)
   )
-
-  p <- gp_params_for_model(match)
-  spp <- p$Species[grepl("\\.SPP$", p$Species)][[1]]
-  probe_species_var <- sub("\\.SPP$", ".ZZZ.AAA", spp)
-
-  out <- CanadaForestAllometry::get_volume_params(
-    model_id = match,
-    species = probe_species_var,
-    strict = FALSE
-  )
-
-  testthat::expect_equal(nrow(out), 0L)
 })
 
-testthat::test_that("get_volume_params applies jurisdiction filter when provided and Province column exists", {
-  fake_reg <- tibble::tibble(
-    model_id = "m_prov",
-    params_key = "k_prov"
-  )
+testthat::test_that("volume parameters resolve variety, species and genus within the requested context", {
   fake_params <- tibble::tibble(
-    Species = c("PICE.GLA", "PICE.GLA"),
-    Province = c("AB", "BC"),
-    b0 = c(1, 2)
+    Species = c("PICE.GLA.AAA", "PICE.GLA", "PICE.SPP", "PICE.GLA", NA),
+    Province = c("AB", "AB", "PE", "PE", "PE"),
+    Subregion = c("ALL", "ALL", "ALL", "DISTRICT", "ALL"),
+    b0 = 1:5
   )
-
-  out <- testthat::with_mocked_bindings(
-    {
-      CanadaForestAllometry::get_volume_params(
-        model_id = "m_prov",
-        species = "PICE.GLA",
-        jurisdiction = "AB",
-        strict = FALSE
-      )
-    },
-    volume_model_registry = function() fake_reg,
+  testthat::local_mocked_bindings(
+    volume_model_registry = function() tibble::tibble(model_id = "m", params_key = "k"),
     get_params_tbl = function(key) fake_params,
-    standardize_species_code = function(x, ...) x,
     .package = "CanadaForestAllometry"
   )
 
-  testthat::expect_equal(nrow(out), 1L)
-  testthat::expect_identical(out$Province[[1]], "AB")
+  expect_identical(get_volume_params("m", "PICE.GLA.AAA", "ab")$b0, 1L)
+  expect_identical(get_volume_params("m", "PICE.GLA.ZZZ", "ab")$b0, 2L)
+  expect_identical(get_volume_params("m", "PICE.GLA.AAA", "PEI", "DISTRICT")$b0, 4L)
+  expect_identical(get_volume_params("m", "PICE.GLA.AAA", "PEI", "ALL")$b0, 3L)
 })
 
 testthat::test_that("get_volume_params errors when params object is not a data.frame", {

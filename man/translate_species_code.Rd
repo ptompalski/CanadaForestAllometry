@@ -59,7 +59,8 @@ When \code{from = "auto"}, the function tries to infer the input type from the
 supplied values. Numeric inputs are treated as CANFI codes, NFI-formatted
 values are treated as NFI codes, and other code-like inputs are treated as
 jurisdiction codes. For jurisdiction-style inputs, the full input vector is
-used to infer a single shared jurisdiction when possible. If the lookup does
+used to infer a single shared jurisdiction when possible, ignoring missing
+values. Missing codes follow \code{unmatched}. If the lookup does
 not support a unique interpretation, the function errors and asks the user
 to supply \code{from} or \code{jurisdiction} explicitly.
 }

@@ -26,7 +26,7 @@ test_that("vol_zakrzewski2013() fails fast on non-finite / non-positive DBH/heig
     get_volume_params = function(model_id, species) {
       dplyr::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -73,7 +73,7 @@ test_that("vol_zakrzewski2013() returns zeros when DBH < mindbh", {
     get_volume_params = function(model_id, species) {
       dplyr::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -121,7 +121,7 @@ test_that("vol_zakrzewski2013() errors when merch criteria missing for a species
     get_volume_params = function(model_id, species) {
       dplyr::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -154,7 +154,7 @@ test_that("vol_zakrzewski2013() errors when Zakrzewski parameters missing for a 
       if (identical(species, "NOPARAM.SPP")) {
         dplyr::tibble(
           model_id = character(),
-          species = character(),
+          Species = character(),
           delta = numeric(),
           nu = numeric(),
           rho = numeric(),
@@ -165,7 +165,7 @@ test_that("vol_zakrzewski2013() errors when Zakrzewski parameters missing for a 
       } else {
         dplyr::tibble(
           model_id = model_id,
-          species = species,
+          Species = species,
           delta = 0.95,
           nu = 0.10,
           rho = 1.20,
@@ -198,7 +198,7 @@ test_that("vol_zakrzewski2013() errors when gamma is zero", {
     get_volume_params = function(model_id, species) {
       dplyr::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -230,7 +230,7 @@ test_that("vol_zakrzewski2013() is vectorized and returns finite volumes for typ
     get_volume_params = function(model_id, species) {
       dplyr::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -274,7 +274,7 @@ test_that("vol_zakrzewski2013() respects standardized species codes (one call, c
     get_volume_params = function(model_id, species) {
       dplyr::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -317,7 +317,7 @@ testthat::test_that("vol_zakrzewski2013() errors when merch criteria table is mi
     get_volume_params = function(model_id, species) {
       tibble::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -350,7 +350,7 @@ testthat::test_that("vol_zakrzewski2013() errors when parameter table is missing
     get_volume_params = function(model_id, species) {
       tibble::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = 0.95,
         nu = 0.10,
         rho = 1.20,
@@ -372,7 +372,7 @@ testthat::test_that("vol_zakrzewski2013() errors on invalid merch criteria value
   base_params <- function(model_id, species) {
     tibble::tibble(
       model_id = model_id,
-      species = species,
+      Species = species,
       delta = 0.95,
       nu = 0.10,
       rho = 1.20,
@@ -457,7 +457,7 @@ testthat::test_that("vol_zakrzewski2013() errors on non-finite model parameters"
     function(model_id, species) {
       tibble::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = delta,
         nu = nu,
         rho = rho,
@@ -511,7 +511,7 @@ testthat::test_that("vol_zakrzewski2013() clamps height below BH and can fail on
     get_volume_params = function(model_id, species) {
       tibble::tibble(
         model_id = model_id,
-        species = species,
+        Species = species,
         delta = -10,
         nu = 0,
         rho = 1.20,
@@ -526,5 +526,11 @@ testthat::test_that("vol_zakrzewski2013() clamps height below BH and can fail on
     vol_zakrzewski2013(DBH = 20, height = 22, species = "PICE.MAR"),
     "Computed bark fraction is invalid",
     fixed = FALSE
+  )
+})
+test_that("Zakrzewski uses the fitted species equation for a variety fallback", {
+  expect_equal(
+    vol_zakrzewski2013(30, 20, "PICE.MAR.ZZZ"),
+    vol_zakrzewski2013(30, 20, "PICE.MAR")
   )
 })

@@ -96,21 +96,21 @@
 
   params <- params |>
     dplyr::transmute(
-      species = species,
-      model_id = model, # "DBH" / "DBHHT"
-      parameter = parameter,
-      estimate = as.numeric(estimate)
+      species = .data$species,
+      model_id = .data$model, # "DBH" / "DBHHT"
+      parameter = .data$parameter,
+      estimate = as.numeric(.data$estimate)
     )
 
   tmp <- params |>
-    dplyr::group_by(model_id, species) |>
+    dplyr::group_by(.data$model_id, .data$species) |>
     dplyr::summarise(
-      coefs = list(stats::setNames(estimate, parameter)),
+      coefs = list(stats::setNames(.data$estimate, .data$parameter)),
       .groups = "drop"
     ) |>
-    tidyr::nest(data = c(species, coefs)) |>
+    tidyr::nest(data = c("species", "coefs")) |>
     dplyr::mutate(
-      smap = purrr::map(data, \(x) stats::setNames(x$coefs, x$species))
+      smap = purrr::map(.data$data, \(x) stats::setNames(x$coefs, x$species))
     )
 
   m <- stats::setNames(tmp$smap, tmp$model_id)
@@ -319,7 +319,7 @@ agb_lambert_ung <- function(
   )
 
   out <- df |>
-    dplyr::group_by(model_id, species) |>
+    dplyr::group_by(.data$model_id, .data$species) |>
     dplyr::group_modify(function(.x, .g) {
       mid <- .g$model_id[[1]]
       spp <- .g$species[[1]]
@@ -340,7 +340,7 @@ agb_lambert_ung <- function(
       dplyr::bind_cols(.x[".row_id"], comps)
     }) |>
     dplyr::ungroup() |>
-    dplyr::arrange(.row_id)
+    dplyr::arrange(.data$.row_id)
 
   # Drop grouping keys added by group_modify (species always; model_id depends on keep_model_id)
   if (!isTRUE(keep_model_id)) {

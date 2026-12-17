@@ -1,7 +1,5 @@
 # tests/testthat/test-v2b.R
 
-library(dplyr)
-
 # ---- helpers for tests -------------------------------------------------------
 
 make_mock_params_v2b <- function() {

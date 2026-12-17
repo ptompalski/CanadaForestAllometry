@@ -14,7 +14,8 @@ the DBH-only model is used.}
 
 \item{species}{Character vector of species codes (e.g., "PICE.GLA").}
 
-\item{jurisdiction}{Character vector of jurisdiction codes (e.g., "BC", "ON"). Required to assign jurisdiction-specific merchantability criteria}
+\item{jurisdiction}{Character vector of jurisdiction codes (e.g., "BC", "ON").
+Used to select merchantability criteria.}
 }
 \value{
 A tibble with columns \code{vol_merchantable} and \code{vol_total} (m^3).

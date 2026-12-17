@@ -15,8 +15,8 @@
 #'     `province_scope` includes the provided `jurisdiction` (or `"ALL"`).
 #'   \item Species coverage: models are filtered to those that include the
 #'     provided `species` in their parameter tables. Some models may include
-#'     genus/group codes (e.g., `"PICE.SPP"`); these are treated
-#'     as covering all matching species within that genus/group.
+#'     parent species for variety codes, and genus/group codes (e.g., `"PICE.SPP"`)
+#'     for matching species within that genus/group.
 #'   \item Required inputs: models that require total height are excluded
 #'     when `height` is missing. Models that require a subregion (e.g., BEC zone
 #'     for certain provincial models) are excluded when `subregion` is missing.
@@ -209,6 +209,9 @@ vol <- function(
     standardize_jurisdiction_code
   )
   species_std <- purrr::map_chr(species, standardize_species_code)
+  if ("NU" %in% jurisdiction_std) {
+    .abort_missing_merch_criteria("NU")
+  }
 
   x <- tibble::tibble(
     .row_id = seq_len(n),
@@ -248,12 +251,12 @@ vol <- function(
     if (length(reg_species_vec) == 0) {
       return(FALSE)
     }
-    if (sp %in% reg_species_vec) {
+    if (any(.species_lookup_candidates(sp) %in% reg_species_vec)) {
       return(TRUE)
     }
 
     genus <- sub("\\..*$", "", sp)
-    any(c(paste0(genus, ".SPP"), paste0(genus, ".ALL")) %in% reg_species_vec)
+    paste0(genus, ".ALL") %in% reg_species_vec
   }
 
   province_is_covered <- function(juris, prov_scope) {
@@ -343,17 +346,17 @@ vol <- function(
     dplyr::ungroup() |>
     dplyr::filter(.data$.ok_prov, .data$.ok_sp, .data$.ok_ht, .data$.ok_sub) |>
     dplyr::select(
-      .row_id,
-      DBH,
-      height,
-      species_in,
-      jurisdiction,
-      subregion,
-      model_id,
-      engine,
-      requires_ht,
-      rank,
-      subregion_arg
+      ".row_id",
+      "DBH",
+      "height",
+      "species_in",
+      "jurisdiction",
+      "subregion",
+      "model_id",
+      "engine",
+      "requires_ht",
+      "rank",
+      "subregion_arg"
     )
 
   if (nrow(cand) == 0) {
@@ -387,7 +390,7 @@ vol <- function(
       ),
       .out = purrr::map2(.data$engine, .data$.args, safe_call_engine_one)
     ) |>
-    tidyr::unnest(.out)
+    tidyr::unnest(".out")
 
   # Drop failures (NA rows produced by safe_call_engine_one)
   if (".failed" %in% names(res)) {
@@ -420,10 +423,10 @@ vol <- function(
     }
 
     out <- x |>
-      dplyr::select(.row_id) |>
+      dplyr::select(".row_id") |>
       dplyr::left_join(best, by = ".row_id") |>
       dplyr::arrange(.data$.row_id) |>
-      dplyr::select(-.row_id)
+      dplyr::select(-".row_id")
 
     return(out)
   }

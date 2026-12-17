@@ -261,7 +261,7 @@ si_huang1994 <- function(
     Species = species_std,
     subregion_req = subregion_std
   ) |>
-    dplyr::rename(subregion_lookup = subregion_req)
+    dplyr::rename(subregion_lookup = "subregion_req")
 
   out <- req_tbl |>
     dplyr::left_join(
@@ -335,7 +335,7 @@ si_huang1994 <- function(
   }
 
   out |>
-    dplyr::select(-.row_id)
+    dplyr::select(-".row_id")
 }
 
 
@@ -440,7 +440,7 @@ si_huang1994 <- function(
         }
       )
     ) |>
-    tidyr::unnest_longer(subregion_lookup) |>
+    tidyr::unnest_longer("subregion_lookup") |>
     dplyr::distinct(.data$Species, .data$subregion_lookup, .keep_all = TRUE)
 
   req <- c(

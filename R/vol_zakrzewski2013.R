@@ -358,7 +358,7 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
       dplyr::mutate(.species_key = .x)
   )
 
-  need_p <- c(".species_key", "delta", "nu", "rho", "beta", "gamma", "chi")
+  need_p <- c(".species_key", "Species", "delta", "nu", "rho", "beta", "gamma", "chi")
   miss_p <- setdiff(need_p, names(param_cache))
   if (length(miss_p) > 0) {
     rlang::abort(paste0(
@@ -467,7 +467,7 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
       s <- zak_compute_s_conifer_1(
         HDR = HDR,
         rho = rho,
-        species_nfi = species_std[i]
+        species_nfi = param_cache$Species[p_idx[i]]
       )
     }
     # nocov start

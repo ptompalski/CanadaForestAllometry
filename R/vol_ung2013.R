@@ -8,7 +8,8 @@
 #' @param height Optional numeric vector of total height (m). If `NULL` (default) or all `NA`,
 #'   the DBH-only model is used.
 #' @param species Character vector of species codes (e.g., "PICE.GLA").
-#' @param jurisdiction Character vector of jurisdiction codes (e.g., "BC", "ON"). Required to assign jurisdiction-specific merchantability criteria
+#' @param jurisdiction Character vector of jurisdiction codes (e.g., "BC", "ON").
+#'   Used to select merchantability criteria.
 #'
 #' @return A tibble with columns `vol_merchantable` and `vol_total` (m^3).
 #'
@@ -115,30 +116,25 @@ vol_ung2013 <- function(DBH, height = NULL, species, jurisdiction) {
     unique(df$Species),
     function(sp) {
       p <- get_volume_params(model_id, species = sp, strict = FALSE)
-      # nocov start
-      # Defensive compatibility for non-standard parameter tables lacking Species.
-      if (!"Species" %in% names(p)) {
-        p$Species <- sp
-      }
-      # nocov end
+      p$Species <- rep(sp, nrow(p))
       dplyr::as_tibble(p)
     }
   ) |>
-    dplyr::distinct(Species, .keep_all = TRUE)
+    dplyr::distinct(.data$Species, .keep_all = TRUE)
 
   df <- dplyr::left_join(df, params_tbl, by = "Species")
 
   # merch criteria per (jurisdiction, species)
   merch_tbl <- df |>
-    dplyr::distinct(jurisdiction, Species) |>
+    dplyr::distinct(.data$jurisdiction, .data$Species) |>
     dplyr::mutate(
       merch = purrr::pmap(
-        list(jurisdiction = jurisdiction, species = Species),
+        list(jurisdiction = .data$jurisdiction, species = .data$Species),
         ~ get_merch_criteria(..1, ..2) |>
-          dplyr::select(stumpht_m, topdbh_cm, mindbh_cm)
+          dplyr::select("stumpht_m", "topdbh_cm", "mindbh_cm")
       )
     ) |>
-    tidyr::unnest(merch)
+    tidyr::unnest("merch")
 
   dplyr::left_join(df, merch_tbl, by = c("jurisdiction", "Species"))
 }
@@ -237,18 +233,18 @@ vol_national_dbh_engine <- function(DBH, species, jurisdiction) {
   purrr::pmap_dfr(
     df |>
       dplyr::select(
-        dbh,
-        stumpht_m,
-        topdbh_cm,
-        mindbh_cm,
-        b0,
-        b1,
-        b2,
-        Di1,
-        Dij1,
-        Di2,
-        Dij2,
-        Dijk
+        "dbh",
+        "stumpht_m",
+        "topdbh_cm",
+        "mindbh_cm",
+        "b0",
+        "b1",
+        "b2",
+        "Di1",
+        "Dij1",
+        "Di2",
+        "Dij2",
+        "Dijk"
       ),
     ~ {
       v <- vol_one(
@@ -348,15 +344,15 @@ vol_national_dbh_ht_engine <- function(DBH, height, species, jurisdiction) {
   purrr::pmap_dfr(
     df |>
       dplyr::select(
-        dbh,
-        ht,
-        stumpht_m,
-        topdbh_cm,
-        mindbh_cm,
-        b2,
-        Di2,
-        Dij2,
-        Dijk
+        "dbh",
+        "ht",
+        "stumpht_m",
+        "topdbh_cm",
+        "mindbh_cm",
+        "b2",
+        "Di2",
+        "Dij2",
+        "Dijk"
       ),
     ~ {
       v <- vol_one(..1, ..2, ..3, ..4, ..5, ..6, ..7, ..8, ..9)

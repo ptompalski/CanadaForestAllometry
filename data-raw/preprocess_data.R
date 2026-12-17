@@ -80,7 +80,7 @@ merchcrit <- tibble::tribble(
   "BC"      , "LARI.OCC"  , "UNKNOWN"      ,       30 , 15.0    , 17.5    , # Western larch
   "BC"      , "PINU.PON"  , "UNKNOWN"      ,       30 , 15.0    , 17.5    , # Ponderosa pine
   "BC"      , "PINU.MON"  , "UNKNOWN"      ,       30 , 15.0    , 17.5    , # Western white pine
-  "BC"      , "CHAM.NOOT" , "UNKNOWN"      ,       30 , 15.0    , 17.5    , # Yellow cedar
+  "BC"      , "CHAM.NOO"  , "UNKNOWN"      ,       30 , 15.0    , 17.5    , # Yellow cedar
 
   # Catch-all: species unknown AND BEC unknown
   "BC"      , "ALL"       , "UNKNOWN"      ,       30 , 15.0    , 17.5
@@ -189,24 +189,6 @@ parameters_NationalTaperModelsDBHHT <- natdbhht %>%
 parameters_Honer <- readxl::read_excel("data-raw/Honer1983_parameters.xlsx")
 # usethis::use_data(parameters_Honer, overwrite = T, internal = T)
 
-# data - model paramters for the regional models (several models) ####
-# original csv files with model parameters provided by Juha Metsaranta.
-# the original csv file includes parameters for multiple models. Data will be split by model for clarity.
-
-regdbhht <- read.csv("data-raw/RegionalDBHHT.csv")
-regdbhht <- regdbhht %>%
-  mutate(
-    Province = standardize_jurisdiction_code(Province),
-    Species = standardize_species_code(Species)
-  )
-
-# regdbhht %>% group_by(ModelName) %>% count()
-# parameters_Honer <- regdbhht %>% filter(ModelName == "Honer") # incomplete - replaced by the parameters entered manually
-parameters_Kozak88 <- regdbhht %>% filter(ModelName == "Kozak88")
-# parameters_Kozak94 <- regdbhht %>% filter(ModelName == "Kozak94")
-
-# usethis::use_data(parameters_Kozak88, overwrite = T, internal = T)
-
 # data - Kozak 1994 models for BC ####
 parameters_Kozak94 <- readxl::read_excel("data-raw/kozak1994_parameters.xlsx")
 parameters_Kozak94 <-
@@ -232,6 +214,19 @@ CanadianTreeSpecies <- readr::read_csv(
 # 'https://raw.githubusercontent.com/ptompalski/CanadianTreeSpecies/refs/heads/main/data-raw/CanadianTreeSpeciesData.csv'
 # )
 
+# These identifiers are used by Penner (2010), Carmean et al. (1989), and Scott
+# and Voorhis (1986). No inventory code crosswalk is established here.
+model_species <- tibble::tribble(
+  ~NFI_code, ~CommonNameEnglish, ~ScientificName,
+  "CARY.GLA", "pignut hickory", "Carya glabra",
+  "CHAM.THY", "Atlantic white-cedar", "Chamaecyparis thyoides",
+  "LIQU.STY", "sweetgum", "Liquidambar styraciflua",
+  "PINU.ECH", "shortleaf pine", "Pinus echinata",
+  "PINU.TAE", "loblolly pine", "Pinus taeda",
+  "PINU.VIR", "Virginia pine", "Pinus virginiana"
+) |>
+  dplyr::mutate(Genus = substr(NFI_code, 1L, 4L), Species = substr(NFI_code, 6L, 8L))
+
 species_dictionary <- CanadianTreeSpecies %>%
   transmute(
     NFI_code,
@@ -242,6 +237,7 @@ species_dictionary <- CanadianTreeSpecies %>%
     Species,
     Var
   ) %>%
+  bind_rows(model_species) %>%
   distinct() %>%
   group_by(NFI_code) %>%
   summarise(
@@ -330,8 +326,7 @@ CanadianTreeSpecies_ON <- species_code_lookup %>%
   transmute(on_code = code, NFI_code) %>%
   distinct()
 
-# usethis::use_data(species_dictionary, overwrite = TRUE)
-# usethis::use_data(species_code_lookup, overwrite = TRUE)
+usethis::use_data(species_dictionary, species_code_lookup, overwrite = TRUE)
 # CanadianTreeSpecies_ON
 
 ON_vol_coef <- read_csv(
@@ -2166,7 +2161,6 @@ internal_objs <- c(
   "parameters_NationalTaperModelsDBH",
   "parameters_NationalTaperModelsDBHHT",
   "parameters_Honer",
-  "parameters_Kozak88",
   "parameters_Kozak94",
   "parameters_Zakrzewski2013",
   "parameters_Huang94",

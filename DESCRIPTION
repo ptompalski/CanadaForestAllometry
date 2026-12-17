@@ -43,8 +43,7 @@ Imports:
     rlang,
     purrr,
     stats,
-    stringi,
-    glue
+    stringi
 Roxygen: list(markdown = TRUE)
 Suggests: 
     lifecycle,

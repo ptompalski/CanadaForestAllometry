@@ -275,15 +275,15 @@ volume_model_registry_species <- function() {
         # make failures easier to debug
         tryCatch(
           {
-            params <- get_params_tbl(params_key)
+            params <- get_params_tbl(.data$params_key)
             extract_species_from_params(params)
           },
           error = function(e) {
             stop(
               sprintf(
                 "Failed to build species list for model_id=%s (params_key=%s): %s",
-                model_id,
-                params_key,
+                .data$model_id,
+                .data$params_key,
                 conditionMessage(e)
               ),
               call. = FALSE
@@ -291,11 +291,11 @@ volume_model_registry_species <- function() {
           }
         )
       }),
-      n_species = length(species),
+      n_species = length(.data$species),
       species_text = dplyr::if_else(
-        n_species == 0L,
+        .data$n_species == 0L,
         NA_character_,
-        paste(species, collapse = ", ")
+        paste(.data$species, collapse = ", ")
       )
     ) |>
     dplyr::ungroup()

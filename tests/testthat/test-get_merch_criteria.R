@@ -372,3 +372,17 @@ testthat::test_that("get_merch_criteria: BC errors on duplicate match rows", {
 #     fixed = FALSE
 #   )
 # })
+test_that("merchantability uses parent species and genus rules for varieties", {
+  expect_equal(get_merch_criteria("BC", "PINU.CON.LAT", "IDF")$topdbh_cm, 10)
+  expect_equal(get_merch_criteria("ON", "PINU.CON.LAT")$topdbh_cm, 9.1)
+})
+
+test_that("yellow cedar uses its BC rule and Nunavut has no default criteria", {
+  warn <- tryCatch(get_merch_criteria("BC", "CHAM.NOO", "CWH"), warning = identity)
+  expect_match(conditionMessage(warn), "no matching utilization rule")
+  expect_false(grepl("Species='ALL'", conditionMessage(warn), fixed = TRUE))
+  expect_equal(get_merch_criteria("BC", "CHAM.NOO", "CWH", verbose = FALSE)$topdbh_cm, 15)
+  expect_error(get_merch_criteria("NU"), class = "ctae_missing_merch_criteria")
+  expect_error(vol(30, species = "TILI.AME", jurisdiction = "NU"),
+               class = "ctae_missing_merch_criteria")
+})

@@ -48,7 +48,7 @@ test_that("height floor, exponent clipping and source growth caps are retained",
 
 test_that("inputs recycle, normalize, and work in mutate", {
   trees <- tibble::tibble(
-    height = c(3, 5, 8), si = 10, species = "pinu str",
+    height = c(3, 5, 8), si = 10, species = "pinu.str",
     BAL = c(0, 10, 20), variant = c("natural", "plantation", "natural")
   )
   out <- dplyr::mutate(

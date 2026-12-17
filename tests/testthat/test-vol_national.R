@@ -257,3 +257,30 @@ testthat::test_that(".ctae_vol_from_segments covers low-information and no-topdb
   testthat::expect_true(is.finite(v_mindbh[["vol_total"]]))
   testthat::expect_identical(as.numeric(v_mindbh[["vol_merch"]]), 0)
 })
+
+test_that("Ung basswood coefficients are reachable through both volume interfaces", {
+  for (height in c(NA_real_, 20)) {
+    direct <- vol_ung2013(30, height, "TILI.AME", "QC")
+    expect_gt(direct$vol_total, 0)
+    model <- if (is.na(height)) "national_ung_dbh" else "national_ung_dbh_ht"
+    dispatched <- vol(30, height, "TILI.AME", "QC", pick_best = FALSE)[[1]]
+    expect_equal(dispatched$vol_total[dispatched$model_id == model], direct$vol_total)
+  }
+})
+
+test_that("national volume retains row alignment when a variety shares its parent's coefficients", {
+  out <- vol_ung2013(30, 20, c("PICE.GLA", "PICE.GLA.ZZZ"), "QC")
+  expect_gt(out$vol_total[[2]], 0)
+  expect_equal(out$vol_total[[2]], out$vol_total[[1]])
+  dispatched <- vol(30, 20, "PICE.GLA.ZZZ", "QC", pick_best = FALSE)[[1]]
+  expect_equal(dispatched$vol_total[dispatched$model_id == "national_ung_dbh_ht"],
+               out$vol_total[[2]])
+})
+
+test_that("Honer and Sharma retain row alignment with fallback coefficients", {
+  for (predict in list(vol_honer83, vol_sharma2021)) {
+    out <- predict(c(30, 30), c(20, 20), c("PICE.GLA", "PICE.GLA.ZZZ"))
+    expect_gt(out$vol_total[[2]], 0)
+    expect_equal(out[2, ], out[1, ])
+  }
+})

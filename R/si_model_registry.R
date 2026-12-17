@@ -829,20 +829,20 @@ si_model_registry_species <- function() {
     dplyr::rowwise() |>
     dplyr::mutate(
       species = list({
-        if (!is.null(species_manual) && length(species_manual) > 0) {
-          sort(unique(as.character(species_manual)))
-        } else if (!is.na(params_key) && nzchar(params_key)) {
+        if (!is.null(.data$species_manual) && length(.data$species_manual) > 0) {
+          sort(unique(as.character(.data$species_manual)))
+        } else if (!is.na(.data$params_key) && nzchar(.data$params_key)) {
           tryCatch(
             {
-              params <- get_params_tbl(params_key)
+              params <- get_params_tbl(.data$params_key)
               extract_species_from_params(params)
             },
             error = function(e) {
               stop(
                 sprintf(
                   "Failed to build species list for model_id=%s (params_key=%s): %s",
-                  model_id,
-                  params_key,
+                  .data$model_id,
+                  .data$params_key,
                   conditionMessage(e)
                 ),
                 call. = FALSE
@@ -853,11 +853,11 @@ si_model_registry_species <- function() {
           character(0)
         }
       }),
-      n_species = length(species),
+      n_species = length(.data$species),
       species_text = dplyr::if_else(
-        n_species == 0L,
+        .data$n_species == 0L,
         NA_character_,
-        paste(species, collapse = ", ")
+        paste(.data$species, collapse = ", ")
       )
     ) |>
     dplyr::ungroup()

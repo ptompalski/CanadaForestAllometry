@@ -19,7 +19,8 @@ get_merch_criteria(
 \item{bec_zone}{Optional BEC zone code (e.g., \code{"CWH"}, \code{"ICH"}). If missing for \code{"BC"},
 conservative criteria are taken from \code{BEC_group == "UNKNOWN"}.}
 
-\item{verbose}{If TRUE, warns when BC falls back to genus-level, UNKNOWN BEC, or ALL.}
+\item{verbose}{If TRUE, warns about fallback to conservative BC BEC criteria
+or fallback to \code{"ALL"} where species-specific rules are available.}
 }
 \value{
 A one-row tibble with columns:
@@ -46,11 +47,12 @@ Rules:
 \item If \code{bec_zone} is missing/unknown, criteria fall back to a conservative BC
 BEC-independent layer using \code{BEC_group == "UNKNOWN"} (species-specific if present,
 otherwise \code{Species == "ALL"}).
-\item If no exact species match is found, the function falls back to genus-level rules
-(e.g., \code{PICE.GLA} -> \code{PICE.SPP}) and then to \code{Species == "ALL"}.
 }
-\item For other jurisdictions, criteria are jurisdiction-level (Province) only and
-species/BEC are ignored.
+\item For Ontario, species rules take precedence over the jurisdiction default.
+\item Within a lookup group, an exact variety can fall back to its parent species,
+then to a genus rule (e.g., \code{PICE.SPP}), then to \code{Species == "ALL"}.
+\item Other jurisdictions with criteria use jurisdiction-wide rules. No default
+merchantability criteria are available for Nunavut (\code{"NU"}).
 }
 
 Stump height is returned in metres (converted from centimetres).

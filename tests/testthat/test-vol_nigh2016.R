@@ -5,7 +5,7 @@ testthat::test_that("vol_nigh2016: returns tibble and matches Nigh2016 formula",
   reg <- CanadaForestAllometry::get_volume_params(
     model_id = "regional_nigh2016",
     species = "PICE.SPP", # genus-group guaranteed to exist if the model supports PICE
-    subregion = "ALL",
+    subregion = NULL,
     strict = FALSE
   )
 
@@ -80,7 +80,7 @@ testthat::test_that("vol_nigh2016: vectorization and subregion recycling", {
   params <- CanadaForestAllometry::get_volume_params(
     model_id = "regional_nigh2016",
     species = "PICE.SPP",
-    subregion = "ALL",
+    subregion = NULL,
     strict = FALSE
   )
   if (nrow(params) == 0) {
@@ -151,7 +151,7 @@ testthat::test_that("vol_nigh2016: rejects invalid geometry values", {
   params <- CanadaForestAllometry::get_volume_params(
     model_id = "regional_nigh2016",
     species = "PICE.SPP",
-    subregion = "ALL",
+    subregion = NULL,
     strict = FALSE
   )
   if (nrow(params) == 0) {
@@ -220,7 +220,7 @@ testthat::test_that("vol_nigh2016: unknown subregion produces informative error"
   params <- CanadaForestAllometry::get_volume_params(
     model_id = "regional_nigh2016",
     species = "PICE.SPP",
-    subregion = "ALL",
+    subregion = NULL,
     strict = FALSE
   )
   if (nrow(params) == 0) {
@@ -245,7 +245,7 @@ testthat::test_that("vol_nigh2016: works across all species/subregion pairs", {
   params <- CanadaForestAllometry::get_volume_params(
     model_id = "regional_nigh2016",
     species = "PICE.SPP",
-    subregion = "ALL",
+    subregion = NULL,
     strict = FALSE
   )
   if (nrow(params) == 0) {

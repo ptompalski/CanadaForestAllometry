@@ -1,7 +1,5 @@
 # tests/testthat/test-vol-total-to-merchantable.R
 
-library(dplyr)
-
 # ---- unit-test helpers (mock B14 table + key builder) -------------------------
 
 make_mock_b14 <- function() {
