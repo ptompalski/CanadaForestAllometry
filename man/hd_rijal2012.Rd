@@ -27,7 +27,9 @@ Must be \verb{>= 0}.}
 non-parametric regression model that relates observed site index to
 local climate variables (Weiskittel et al., 2011b)" (source "CSI",
 p. 381). Units and base age are not stated; metres are assumed (they
-reproduce the observed mean heights). Must be \verb{> 0}.}
+reproduce the observed mean heights). Must be \verb{> 0}.
+See the \href{https://zenodo.org/records/24987759}{Zenodo data record}
+for climate-derived site index rasters.}
 
 \item{CCF}{Numeric vector. Plot level. Stand crown competition factor
 (Krajicek et al. 1961), computed in the source with the maximum crown
