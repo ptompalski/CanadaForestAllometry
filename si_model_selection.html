@@ -218,8 +218,15 @@
 </tr><tr><td><code>nighcourtin1998_si50</code></td>
 <td>Equation 7 publishes the implemented total-height SI25-to-SI50 conversion.</td>
 <td>Verified provenance; rounded conversion and <code>converted_index</code> role retained.</td>
-</tr></tbody></table><p>The detailed publication evidence and implementation handoffs are in <a href="si_improvements_plan.html">si_improvements_plan.md</a>. Uncertainty that remains visible includes assumed natural origins, the approved Payandeh age basis assumptions/edition gap and incompletely encoded population/sampling limits.</p>
+</tr></tbody></table><div class="section level3">
+<h3 id="assumptions-used-for-dispatch">Assumptions used for dispatch<a class="anchor" aria-label="anchor" href="#assumptions-used-for-dispatch"></a></h3>
+<ul><li>
+<strong>Payandeh total-age decision:</strong> Balsam fir and white spruce use total input and reference age by assumption, not publication verification. Later Douglas-fir editions corroborate total age, but the exact edition cited by Payandeh was not verified. These assumptions do not establish a general conversion from breast-height age to total age.</li>
+<li>
+<strong>Natural-origin default:</strong> Missing or unresolved model origin is treated as natural. Known plantation and mixed-origin classifications stay intact, and missing observation origin is not inferred. This default does not establish broader geographic, stand-structure, or sampling applicability.</li>
+</ul><p>See the <code>metadata_evidence</code> column in <code><a href="reference/si_model_registry.html">si_model_registry()</a></code> for model-specific publication references and unresolved evidence.</p>
 <p>The five specialized variants remain outside <code><a href="reference/si.html">si()</a></code> for a separate reason: GI input, ecological IQS and climate inherent HI are different operations or quantities. Resolving their metadata does not enable conventional dispatch. The observed Lafleche family’s source age basis remains unresolved within that specialized group.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="id_5-options-at-a-glance">5. Options at a glance<a class="anchor" aria-label="anchor" href="#id_5-options-at-a-glance"></a></h2>

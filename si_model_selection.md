@@ -232,11 +232,22 @@ code.
 | `nigh2004` | Juvenile total-age observations; GI-derived total-height SI50 at BHA50. | Independent age bases and GI provenance encoded. Not a mature trajectory or exact base-age identity. |
 | `nighcourtin1998_si50` | Equation 7 publishes the implemented total-height SI25-to-SI50 conversion. | Verified provenance; rounded conversion and `converted_index` role retained. |
 
-The detailed publication evidence and implementation handoffs are in
-[si_improvements_plan.md](https://ptompalski.github.io/CanadaForestAllometry/si_improvements_plan.md).
-Uncertainty that remains visible includes assumed natural origins, the
-approved Payandeh age basis assumptions/edition gap and incompletely
-encoded population/sampling limits.
+### Assumptions used for dispatch
+
+- **Payandeh total-age decision:** Balsam fir and white spruce use total
+  input and reference age by assumption, not publication verification.
+  Later Douglas-fir editions corroborate total age, but the exact
+  edition cited by Payandeh was not verified. These assumptions do not
+  establish a general conversion from breast-height age to total age.
+- **Natural-origin default:** Missing or unresolved model origin is
+  treated as natural. Known plantation and mixed-origin classifications
+  stay intact, and missing observation origin is not inferred. This
+  default does not establish broader geographic, stand-structure, or
+  sampling applicability.
+
+See the `metadata_evidence` column in
+[`si_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_model_registry.md)
+for model-specific publication references and unresolved evidence.
 
 The five specialized variants remain outside
 [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)

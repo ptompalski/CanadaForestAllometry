@@ -5,6 +5,63 @@
 ### New features
 
 - Added
+  [`agb_campbell1985()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_campbell1985.md)
+  for aboveground biomass of trembling aspen in four Alberta and Yukon
+  study areas, with log-bias correction enabled by default.
+- Added
+  [`agb_freedman1982()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_freedman1982.md)
+  for oven-dry and fresh aboveground biomass in central Nova Scotia.
+- Added
+  [`agb_ker1980()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_ker1980.md)
+  for oven-dry and fresh aboveground biomass in Cumberland County, Nova
+  Scotia.
+- Added
+  [`agb_ker1984()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_ker1984.md)
+  for oven-dry and fresh whole-tree biomass in New Brunswick and Nova
+  Scotia.
+- Added
+  [`agb_marshallwang1995()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_marshallwang1995.md)
+  for aboveground biomass of interior Douglas-fir in British Columbia.
+- Added
+  [`agb_casehall2008()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_casehall2008.md)
+  for total aboveground biomass of ten boreal tree species in
+  west-central Canada.
+- Added
+  [`agb_bondlamberty2002()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_bondlamberty2002.md)
+  for aboveground biomass of six boreal tree groups in northern
+  Manitoba.
+- Added
+  [`agb_voicu2026()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_voicu2026.md)
+  for individual-tree aboveground biomass of small peatland black
+  spruce.
+- Standardized ecozone inputs across biomass and volume models while
+  preserving model-specific fit choices.
+- Fixed
+  [`vol_klos2007()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol_klos2007.md)
+  so supported ecozones use the regional coefficients instead of the
+  provincial fallback.
+- Added
+  [`agb_flade2020()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_flade2020.md)
+  for aboveground biomass of boreal shrubs and short-stature trees in
+  the Northwest Territories.
+- Added
+  [`agb_xing2019()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_xing2019.md)
+  for individual-tree aboveground and belowground biomass in
+  northwestern Alberta.
+- Added
+  [`agb_xu2021()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_xu2021.md)
+  for climate-adjusted estimates of total aboveground biomass.
+- Added
+  [`agb_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_model_registry.md)
+  and
+  [`find_agb_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_agb_models.md)
+  to discover AGB fits by coverage, predictors, and weight basis without
+  running predictions.
+- Harmonized regional AGB factor inputs, height limits and variant
+  selection, extrapolation warnings, and total biomass column order.
+  Ecozone-aware functions accept two-letter abbreviations for all 15
+  ecozones.
+- Added
   [`hg_penner2010()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hg_penner2010.md)
   for annual small-tree height increment following FVS-ON coefficients,
   species mappings and numerical guards.

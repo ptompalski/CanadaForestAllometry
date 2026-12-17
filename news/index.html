@@ -48,7 +48,22 @@
 <h2 class="pkg-version" data-toc-text="0.8.8" id="canadaforestallometry-088">CanadaForestAllometry 0.8.8<a class="anchor" aria-label="anchor" href="#canadaforestallometry-088"></a></h2>
 <div class="section level3">
 <h3 id="new-features-0-8-8">New features<a class="anchor" aria-label="anchor" href="#new-features-0-8-8"></a></h3>
-<ul><li>Added <code><a href="../reference/hg_penner2010.html">hg_penner2010()</a></code> for annual small-tree height increment following FVS-ON coefficients, species mappings and numerical guards.</li>
+<ul><li>Added <code><a href="../reference/agb_campbell1985.html">agb_campbell1985()</a></code> for aboveground biomass of trembling aspen in four Alberta and Yukon study areas, with log-bias correction enabled by default.</li>
+<li>Added <code><a href="../reference/agb_freedman1982.html">agb_freedman1982()</a></code> for oven-dry and fresh aboveground biomass in central Nova Scotia.</li>
+<li>Added <code><a href="../reference/agb_ker1980.html">agb_ker1980()</a></code> for oven-dry and fresh aboveground biomass in Cumberland County, Nova Scotia.</li>
+<li>Added <code><a href="../reference/agb_ker1984.html">agb_ker1984()</a></code> for oven-dry and fresh whole-tree biomass in New Brunswick and Nova Scotia.</li>
+<li>Added <code><a href="../reference/agb_marshallwang1995.html">agb_marshallwang1995()</a></code> for aboveground biomass of interior Douglas-fir in British Columbia.</li>
+<li>Added <code><a href="../reference/agb_casehall2008.html">agb_casehall2008()</a></code> for total aboveground biomass of ten boreal tree species in west-central Canada.</li>
+<li>Added <code><a href="../reference/agb_bondlamberty2002.html">agb_bondlamberty2002()</a></code> for aboveground biomass of six boreal tree groups in northern Manitoba.</li>
+<li>Added <code><a href="../reference/agb_voicu2026.html">agb_voicu2026()</a></code> for individual-tree aboveground biomass of small peatland black spruce.</li>
+<li>Standardized ecozone inputs across biomass and volume models while preserving model-specific fit choices.</li>
+<li>Fixed <code><a href="../reference/vol_klos2007.html">vol_klos2007()</a></code> so supported ecozones use the regional coefficients instead of the provincial fallback.</li>
+<li>Added <code><a href="../reference/agb_flade2020.html">agb_flade2020()</a></code> for aboveground biomass of boreal shrubs and short-stature trees in the Northwest Territories.</li>
+<li>Added <code><a href="../reference/agb_xing2019.html">agb_xing2019()</a></code> for individual-tree aboveground and belowground biomass in northwestern Alberta.</li>
+<li>Added <code><a href="../reference/agb_xu2021.html">agb_xu2021()</a></code> for climate-adjusted estimates of total aboveground biomass.</li>
+<li>Added <code><a href="../reference/agb_model_registry.html">agb_model_registry()</a></code> and <code><a href="../reference/find_agb_models.html">find_agb_models()</a></code> to discover AGB fits by coverage, predictors, and weight basis without running predictions.</li>
+<li>Harmonized regional AGB factor inputs, height limits and variant selection, extrapolation warnings, and total biomass column order. Ecozone-aware functions accept two-letter abbreviations for all 15 ecozones.</li>
+<li>Added <code><a href="../reference/hg_penner2010.html">hg_penner2010()</a></code> for annual small-tree height increment following FVS-ON coefficients, species mappings and numerical guards.</li>
 <li>Marked <code><a href="../reference/vol.html">vol()</a></code>, <code><a href="../reference/si.html">si()</a></code>, <code><a href="../reference/hd.html">hd()</a></code> and their public registry/discovery helpers as experimental with lifecycle documentation badges. Individual model functions and runtime behavior are unchanged.</li>
 <li>Added <code><a href="../reference/si.html">si()</a></code> for conventional non-climate site-index/height-age dispatch with explicit input age bases, native SI-definition provenance, reproducible model IDs, conservative applicability checks and candidate diagnostics. No generic age/SI conversion or specialized-family selection is performed.</li>
 <li>Added <code><a href="../reference/find_si_models.html">find_si_models()</a></code> and <code><a href="../reference/get_si_model_info.html">get_si_model_info()</a></code> for operation-aware SI discovery and scientific metadata inspection, including missing inputs, conditional requirements, incompatible near-misses and unresolved evidence. Discovery itself does not execute/select models or validate row-level eligibility.</li>

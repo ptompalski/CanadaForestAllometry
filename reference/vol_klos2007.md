@@ -25,9 +25,11 @@ vol_klos2007(DBH, height, species, ecozone = "Province")
 
 - ecozone:
 
-  Optional Manitoba ecozone name (`"Boreal Shield"` or
-  `"Boreal Plains"`); defaults to `"Province"` (province-wide
-  parameters).
+  Manitoba ecozone (Boreal Shield, 6, or Boreal Plains, 9). Accepts a
+  code (number or string), English or French name, or the abbreviations
+  `"BS"` and `"BP"`, respectively. Defaults to `"Province"`
+  (province-wide parameters). If a valid ecozone lacks a fit for the
+  species, the province-wide fit is used with a warning.
 
 ## References
 

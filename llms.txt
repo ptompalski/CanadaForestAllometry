@@ -81,13 +81,40 @@ See the `LICENSE` file for full license terms.
 
 ## Aboveground biomass
 
-Functions for AGB estimation.
+Functions for AGB estimation and model discovery.
 
+- [`agb_bondlamberty2002()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_bondlamberty2002.md)
+  : Aboveground biomass of six boreal tree groups in northern Manitoba
+- [`agb_campbell1985()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_campbell1985.md)
+  : Aboveground biomass of trembling aspen in four western Canadian
+  study areas
+- [`agb_casehall2008()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_casehall2008.md)
+  : Regional aboveground biomass of west-central Canadian boreal trees
 - [`agb_component_proportions()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_component_proportions.md)
   : Boudewyn biomass component proportions (Tables 6–7)
+- [`agb_flade2020()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_flade2020.md)
+  : Aboveground biomass of boreal shrubs and short-stature trees
+- [`agb_freedman1982()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_freedman1982.md)
+  : Aboveground tree biomass in central Nova Scotia
+- [`agb_ker1980()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_ker1980.md)
+  : Aboveground tree biomass in Cumberland County, Nova Scotia
+- [`agb_ker1984()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_ker1984.md)
+  : Aboveground tree biomass in New Brunswick and Nova Scotia
 - [`agb_lambert_ung()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_lambert_ung.md)
   : Calculate tree-level AGB using Lambert & Ung national biomass
   equations
+- [`agb_marshallwang1995()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_marshallwang1995.md)
+  : Aboveground biomass of interior Douglas-fir
+- [`agb_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_model_registry.md)
+  : Registry of tree and shrub aboveground biomass models
+- [`agb_voicu2026()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_voicu2026.md)
+  : Aboveground biomass of small peatland black spruce
+- [`agb_xing2019()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_xing2019.md)
+  : Tree biomass from Xing et al. (2019)
+- [`agb_xu2021()`](https://ptompalski.github.io/CanadaForestAllometry/reference/agb_xu2021.md)
+  : Climate-based aboveground biomass from Xu et al. (2021)
+- [`find_agb_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_agb_models.md)
+  : Find aboveground biomass models
 
 ## Volume models
 

@@ -74,11 +74,13 @@
 
 
 
-    <p>The <code>CanadaForestAllometry</code> package implements the national aboveground biomass (AGB) equations originally developed by <span class="citation" data-cites="Lambert2005">Lambert et al. (<a href="#ref-Lambert2005" role="doc-biblioref">2005</a>)</span> and subsequently revised by <span class="citation" data-cites="Ung2008">Ung et al. (<a href="#ref-Ung2008" role="doc-biblioref">2008</a>)</span>. The revision by <span class="citation" data-cites="Ung2008">Ung et al. (<a href="#ref-Ung2008" role="doc-biblioref">2008</a>)</span> incorporated previously unavailable British Columbia data, expanding species coverage and updating parameter estimates while preserving the original additive modelling framework.</p>
-<p>These equations were derived from destructively sampled trees across Canada and estimate dry biomass for four aboveground components: stem wood, stem bark, branches, and foliage. Two model formulations were developed: one using DBH alone, and a second using DBH combined with total tree height.</p>
-<p>The <code><a href="../reference/agb_lambert_ung.html">agb_lambert_ung()</a></code> function implements both equation systems within a single interface. When a valid height is supplied, the DBH–height formulation is used; otherwise, the DBH-only formulation is applied.</p>
-<section class="section level3"><h3 id="example">Example:<a class="anchor" aria-label="anchor" href="#example"></a>
+    <section class="section level3"><h3 id="lambert-and-ung-national-models">Lambert and Ung national models<a class="anchor" aria-label="anchor" href="#lambert-and-ung-national-models"></a>
 </h3>
+<p>The <code>CanadaForestAllometry</code> package implements the national aboveground biomass (AGB) equations originally developed by <span class="citation" data-cites="Lambert2005">Lambert et al. (<a href="#ref-Lambert2005" role="doc-biblioref">2005</a>)</span> and subsequently revised by <span class="citation" data-cites="Ung2008">Ung et al. (<a href="#ref-Ung2008" role="doc-biblioref">2008</a>)</span>. The revision by <span class="citation" data-cites="Ung2008">Ung et al. (<a href="#ref-Ung2008" role="doc-biblioref">2008</a>)</span> incorporated previously unavailable British Columbia data, expanding species coverage and updating parameter estimates while preserving the original additive modelling framework.</p>
+<p>These equations were derived from destructively sampled trees across Canada and estimate dry biomass for four aboveground components: stem wood, stem bark, branches, and foliage. Two model formulations were developed: one using DBH alone, and a second using DBH combined with total tree height.</p>
+<p>The <code><a href="../reference/agb_lambert_ung.html">agb_lambert_ung()</a></code> function implements both equation systems within a single interface. When a valid height is supplied, the DBH–height formulation is used; otherwise, the DBH-only formulation is applied. The national function returns total biomass in <code>Btotal</code>; the other allometric AGB functions use <code>agb_total</code>. Both columns are in kg per tree or shrub, on the weight basis documented for each model.</p>
+<section class="level3"><h4 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
+</h4>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span> <span class="va">trees</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -107,14 +109,176 @@
 <span><span class="co">#&gt; 4       4    35     27 PINU.BAN 488.   29.6 518.      18.7      38.4   57.1</span></span>
 <span><span class="co">#&gt; # ℹ 2 more variables: Btotal &lt;dbl&gt;, model_id &lt;chr&gt;</span></span></code></pre></div>
 </div>
-</section><section class="section level2"><h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</section></section><section class="section level3"><h3 id="find-an-agb-model">Find an AGB model<a class="anchor" aria-label="anchor" href="#find-an-agb-model"></a>
+</h3>
+<p>Use <code><a href="../reference/agb_model_registry.html">agb_model_registry()</a></code> to see which predictors, species, weight bases, and components each fit supports. Use <code><a href="../reference/find_agb_models.html">find_agb_models()</a></code> to narrow that list without running any predictions. This example looks for oven-dry white spruce fits for Alberta when DBH and total height are available:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/find_agb_models.html">find_agb_models</a></span><span class="op">(</span></span>
+<span>  jurisdiction <span class="op">=</span> <span class="st">"AB"</span>,</span>
+<span>  species <span class="op">=</span> <span class="st">"PICE.GLA"</span>,</span>
+<span>  available <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DBH"</span>, <span class="st">"height"</span><span class="op">)</span>,</span>
+<span>  weight_basis <span class="op">=</span> <span class="st">"oven_dry"</span></span>
+<span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model_id"</span>, <span class="st">"engine"</span>, <span class="st">"required_predictors"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # A tibble: 6 × 3</span></span>
+<span><span class="co">#&gt;   model_id                      engine           required_predictors</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                         &lt;chr&gt;            &lt;list&gt;             </span></span>
+<span><span class="co">#&gt; 1 casehall2008                  agb_casehall2008 &lt;chr [1]&gt;          </span></span>
+<span><span class="co">#&gt; 2 lambert_ung_dbh               agb_lambert_ung  &lt;chr [1]&gt;          </span></span>
+<span><span class="co">#&gt; 3 lambert_ung_dbh_height        agb_lambert_ung  &lt;chr [2]&gt;          </span></span>
+<span><span class="co">#&gt; 4 xing2019_additive_aboveground agb_xing2019     &lt;chr [1]&gt;          </span></span>
+<span><span class="co">#&gt; 5 xing2019_additive_total       agb_xing2019     &lt;chr [1]&gt;          </span></span>
+<span><span class="co">#&gt; 6 xing2019_separate             agb_xing2019     &lt;chr [1]&gt;</span></span></code></pre></div>
+</div>
+<p>Check the model help for calibration conditions and units before using a fit. For example, availability of both diameter and height does not make an upland tree a suitable candidate for the Voicu peatland equations.</p>
+</section><section class="section level3"><h3 id="other-agb-models">Other AGB models<a class="anchor" aria-label="anchor" href="#other-agb-models"></a>
+</h3>
+<ul>
+<li>
+<code><a href="../reference/agb_marshallwang1995.html">agb_marshallwang1995()</a></code> — Four sets of tree-level biomass equations for interior Douglas-fir near Williams Lake, British Columbia <span class="citation" data-cites="MarshallWang1995">(<a href="#ref-MarshallWang1995" role="doc-biblioref">Marshall and Wang, 1995</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_ker1980.html">agb_ker1980()</a></code> — DBH-only fits for oven-dry and fresh aboveground weight of ten tree species in Cumberland County, Nova Scotia <span class="citation" data-cites="Ker1980b">(<a href="#ref-Ker1980b" role="doc-biblioref">Ker, 1980</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_ker1984.html">agb_ker1984()</a></code> — Additive DBH-only and DBH-plus-height estimates of fresh and oven-dry tree biomass in New Brunswick and Nova Scotia <span class="citation" data-cites="Ker1984">(<a href="#ref-Ker1984" role="doc-biblioref">Ker, 1984</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_freedman1982.html">agb_freedman1982()</a></code> — DBH-only fits for oven-dry and fresh aboveground weight of ten tree species in central Nova Scotia, including merchantable stem weight <span class="citation" data-cites="Freedman1982">(<a href="#ref-Freedman1982" role="doc-biblioref">Freedman et al., 1982</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_casehall2008.html">agb_casehall2008()</a></code> — DBH-only estimates of total aboveground biomass for ten boreal tree species in west-central Canada <span class="citation" data-cites="CaseHall2008">(<a href="#ref-CaseHall2008" role="doc-biblioref">Case and Hall, 2008</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_campbell1985.html">agb_campbell1985()</a></code> — DBH-only and DBH-plus-height fits for trembling aspen near Fort McMurray, Dawson City, Carbondale River, and Drywood Creek <span class="citation" data-cites="Campbell1985">(<a href="#ref-Campbell1985" role="doc-biblioref">Campbell et al., 1985</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_bondlamberty2002.html">agb_bondlamberty2002()</a></code> — Stand-age and diameter equations for trembling aspen, paper birch, black spruce, jack pine, tamarack, and willow in post-fire stands near Thompson and Leaf Rapids, northern Manitoba <span class="citation" data-cites="BondLamberty2002">(<a href="#ref-BondLamberty2002" role="doc-biblioref">Bond-Lamberty et al., 2002</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_xing2019.html">agb_xing2019()</a></code> — Biomass equations for mature upland white spruce, trembling aspen, and balsam poplar in the Lower Boreal Highlands of northwestern Alberta <span class="citation" data-cites="Xing2019">(<a href="#ref-Xing2019" role="doc-biblioref">Xing et al., 2019</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_flade2020.html">agb_flade2020()</a></code> — Total AGB for alder, birch, willow, shrubby cinquefoil, and Canadian buffaloberry in the Taiga Plains and Taiga Shield of the Northwest Territories, and for short paper birch, white and black spruce, trembling aspen, and balsam poplar near Fort Liard in the Taiga Plains <span class="citation" data-cites="Flade2020">(<a href="#ref-Flade2020" role="doc-biblioref">Flade et al., 2020</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_xu2021.html">agb_xu2021()</a></code> — Climate-adjusted total AGB for trembling aspen and tamarack, fitted to ENFOR samples from across Canada <span class="citation" data-cites="Xu2021">(<a href="#ref-Xu2021" role="doc-biblioref">Xu et al., 2021</a>)</span>.</li>
+<li>
+<code><a href="../reference/agb_voicu2026.html">agb_voicu2026()</a></code> — Total and component AGB for small black spruce on treed peatlands in the Boreal Plains and Taiga Plains of Canada <span class="citation" data-cites="Voicu2026">(<a href="#ref-Voicu2026" role="doc-biblioref">Voicu et al., 2026</a>)</span>.</li>
+</ul>
+<section class="level3"><h4 id="dbh-height-and-stand-age">DBH, height, and stand age<a class="anchor" aria-label="anchor" href="#dbh-height-and-stand-age"></a>
+</h4>
+<p>For these examples, DBH and basal diameter are in cm, height is in m, and stand age is in years. Campbell and Ker (1984) select the DBH-plus-height fit when <code>height</code> is supplied and <code>variant</code> is omitted.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agb_marshallwang1995.html">agb_marshallwang1995</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">20</span>, height <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 8</span></span>
+<span><span class="co">#&gt;   agb_stem_wood agb_stem_bark agb_branches agb_foliage agb_stump_wood</span></span>
+<span><span class="co">#&gt;           &lt;dbl&gt;         &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;          &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1          85.9          22.8         9.43        11.6           4.29</span></span>
+<span><span class="co">#&gt; # ℹ 3 more variables: agb_stump_bark &lt;dbl&gt;, agb_crown &lt;dbl&gt;, agb_total &lt;dbl&gt;</span></span>
+<span><span class="fu"><a href="../reference/agb_ker1980.html">agb_ker1980</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">15</span>, species <span class="op">=</span> <span class="st">"PICE.GLA"</span>, weight_basis <span class="op">=</span> <span class="st">"fresh"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 7</span></span>
+<span><span class="co">#&gt;   agb_stem_wood agb_stem_bark agb_stem agb_branches agb_foliage agb_crown</span></span>
+<span><span class="co">#&gt;           &lt;dbl&gt;         &lt;dbl&gt;    &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1          64.7          9.37     74.3           NA          NA      39.1</span></span>
+<span><span class="co">#&gt; # ℹ 1 more variable: agb_total &lt;dbl&gt;</span></span>
+<span><span class="fu"><a href="../reference/agb_ker1984.html">agb_ker1984</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">20</span>, height <span class="op">=</span> <span class="fl">13</span>, species <span class="op">=</span> <span class="st">"PICE.GLA"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 7</span></span>
+<span><span class="co">#&gt;   agb_stem_wood agb_stem_bark agb_stem agb_branches agb_foliage agb_crown</span></span>
+<span><span class="co">#&gt;           &lt;dbl&gt;         &lt;dbl&gt;    &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1          73.1          9.62     82.7         23.3        13.8      37.0</span></span>
+<span><span class="co">#&gt; # ℹ 1 more variable: agb_total &lt;dbl&gt;</span></span>
+<span><span class="fu"><a href="../reference/agb_freedman1982.html">agb_freedman1982</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">15</span>, species <span class="op">=</span> <span class="st">"BETU.PAP"</span>, weight_basis <span class="op">=</span> <span class="st">"fresh"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 12</span></span>
+<span><span class="co">#&gt;   agb_merch_stem_wood agb_merch_stem_bark agb_merch_stem agb_stem_wood</span></span>
+<span><span class="co">#&gt;                 &lt;dbl&gt;               &lt;dbl&gt;          &lt;dbl&gt;         &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1                  NA                  NA           92.6            NA</span></span>
+<span><span class="co">#&gt; # ℹ 8 more variables: agb_stem_bark &lt;dbl&gt;, agb_stem &lt;dbl&gt;,</span></span>
+<span><span class="co">#&gt; #   agb_dead_branches &lt;dbl&gt;, agb_live_branches &lt;dbl&gt;, agb_foliage &lt;dbl&gt;,</span></span>
+<span><span class="co">#&gt; #   agb_crown_1 &lt;dbl&gt;, agb_crown_2 &lt;dbl&gt;, agb_total &lt;dbl&gt;</span></span>
+<span><span class="fu"><a href="../reference/agb_casehall2008.html">agb_casehall2008</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">15</span>, species <span class="op">=</span> <span class="st">"PICE.MAR"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 1</span></span>
+<span><span class="co">#&gt;   agb_total</span></span>
+<span><span class="co">#&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1      64.6</span></span>
+<span><span class="fu"><a href="../reference/agb_campbell1985.html">agb_campbell1985</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">20</span>, height <span class="op">=</span> <span class="fl">15</span>, study_area <span class="op">=</span> <span class="st">"yukon"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 1</span></span>
+<span><span class="co">#&gt;   agb_total</span></span>
+<span><span class="co">#&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1      107.</span></span>
+<span><span class="fu"><a href="../reference/agb_bondlamberty2002.html">agb_bondlamberty2002</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">8</span>, species <span class="op">=</span> <span class="st">"PICE.MAR"</span>, stand_age <span class="op">=</span> <span class="fl">32</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 9</span></span>
+<span><span class="co">#&gt;   agb_stem agb_branches agb_branches_new agb_branches_old agb_foliage</span></span>
+<span><span class="co">#&gt;      &lt;dbl&gt;        &lt;dbl&gt;            &lt;dbl&gt;            &lt;dbl&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     8.20         2.70           0.0346             2.44        3.27</span></span>
+<span><span class="co">#&gt; # ℹ 4 more variables: agb_foliage_new &lt;dbl&gt;, agb_foliage_old &lt;dbl&gt;,</span></span>
+<span><span class="co">#&gt; #   agb_wood &lt;dbl&gt;, agb_total &lt;dbl&gt;</span></span>
+<span><span class="fu"><a href="../reference/agb_xing2019.html">agb_xing2019</a></span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">25</span>, height <span class="op">=</span> <span class="fl">22</span>, species <span class="op">=</span> <span class="st">"PICE.GLA"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 × 6</span></span>
+<span><span class="co">#&gt;   agb_stem agb_branches agb_foliage agb_total belowground_biomass total_biomass</span></span>
+<span><span class="co">#&gt;      &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;               &lt;dbl&gt;         &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     192.         26.5        18.8      238.                53.1          291.</span></span></code></pre></div>
+</div>
+</section><section class="level3"><h4 id="climate-shrub-volume-and-small-peatland-trees">Climate, shrub volume, and small peatland trees<a class="anchor" aria-label="anchor" href="#climate-shrub-volume-and-small-peatland-trees"></a>
+</h4>
+<p>Xu uses frost-free days for trembling aspen and mean annual temperature in degrees Celsius for tamarack. Flade’s shrub-volume predictor is maximum height times line-intercept cover times width, all in metres. Voicu can use basal diameter (<code>BD</code>) when the tree is too short to measure DBH.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/agb_xu2021.html">agb_xu2021</a></span><span class="op">(</span></span>
+<span>  DBH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span>, species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"POPU.TRE"</span>, <span class="st">"LARI.LAR"</span><span class="op">)</span>,</span>
+<span>  FFP <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="cn">NA</span><span class="op">)</span>, MAT <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 1</span></span>
+<span><span class="co">#&gt;   agb_total</span></span>
+<span><span class="co">#&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1      124.</span></span>
+<span><span class="co">#&gt; 2      135.</span></span>
+<span><span class="fu"><a href="../reference/agb_flade2020.html">agb_flade2020</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.9</span><span class="op">)</span>, plant_group <span class="op">=</span> <span class="st">"shrub"</span>, ecozone <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TP"</span>, <span class="st">"TS"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 1</span></span>
+<span><span class="co">#&gt;   agb_total</span></span>
+<span><span class="co">#&gt;       &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1     0.202</span></span>
+<span><span class="co">#&gt; 2     0.253</span></span>
+<span><span class="fu"><a href="../reference/agb_voicu2026.html">agb_voicu2026</a></span><span class="op">(</span>BD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, height <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 × 5</span></span>
+<span><span class="co">#&gt;   agb_stem_wood agb_stem_bark agb_branches agb_foliage agb_total</span></span>
+<span><span class="co">#&gt;           &lt;dbl&gt;         &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1        0.0123       0.00539       0.0135      0.0233    0.0545</span></span>
+<span><span class="co">#&gt; 2        0.0774       0.0308        0.0605      0.0779    0.247</span></span></code></pre></div>
+</div>
+</section></section><section class="section level2"><h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-BondLamberty2002" class="csl-entry" role="listitem">
+Bond-Lamberty, B., Wang, C., Gower, S.T., 2002. Aboveground and belowground biomass and sapwood area allometric equations for six boreal tree species of northern <span>Manitoba</span>. Canadian Journal of Forest Research 32, 1441–1450. <a href="https://doi.org/10.1139/X02-063" class="external-link">https://doi.org/10.1139/X02-063</a>
+</div>
+<div id="ref-Campbell1985" class="csl-entry" role="listitem">
+Campbell, J.S., Lieffers, V.J., Pielou, E.C., 1985. Regression equations for estimating single tree biomass of trembling aspen: Assessing their applicability to more than one population. Forest Ecology and Management 11, 283–295.
+</div>
+<div id="ref-CaseHall2008" class="csl-entry" role="listitem">
+Case, B.S., Hall, R.J., 2008. Assessing prediction errors of generalized tree biomass and volume equations for the boreal forest region of west-central <span>Canada</span>. Canadian Journal of Forest Research 38, 878–889. <a href="https://doi.org/10.1139/X07-212" class="external-link">https://doi.org/10.1139/X07-212</a>
+</div>
+<div id="ref-Flade2020" class="csl-entry" role="listitem">
+Flade, L., Hopkinson, C., Chasmer, L., 2020. Allometric equations for shrub and short-stature tree aboveground biomass within boreal ecosystems of northwestern canada. Forests 11, 1207. <a href="https://doi.org/10.3390/f11111207" class="external-link">https://doi.org/10.3390/f11111207</a>
+</div>
+<div id="ref-Freedman1982" class="csl-entry" role="listitem">
+Freedman, B., Duinker, P.N., Barclay, H., Morash, R., Prager, U., 1982. Forest biomass and nutrient studies in <span>Central Nova Scotia</span>, part 1 (Information Report No. M-X-134). Maritimes Forest Research Centre, Canadian Forestry Service, Fredericton, New Brunswick.
+</div>
+<div id="ref-Ker1984" class="csl-entry" role="listitem">
+Ker, M.F., 1984. Biomass equations for seven major <span>Maritimes</span> tree species (Information Report No. M-X-148). Canadian Forestry Service, Maritimes Forest Research Centre, Fredericton, New Brunswick.
+</div>
+<div id="ref-Ker1980b" class="csl-entry" role="listitem">
+Ker, M.F., 1980. Tree biomass equations for ten major species in <span>Cumberland County</span>, <span>Nova Scotia</span> (Information Report No. M-X-108). Canadian Forestry Service, Maritimes Forest Research Centre, Fredericton, New Brunswick.
+</div>
 <div id="ref-Lambert2005" class="csl-entry" role="listitem">
 Lambert, M.C., Ung, C.H., Raulier, F., 2005. Canadian national tree aboveground biomass equations. Canadian Journal of Forest Research 35, 1996–2018. <a href="https://doi.org/10.1139/x05-112" class="external-link">https://doi.org/10.1139/x05-112</a>
 </div>
+<div id="ref-MarshallWang1995" class="csl-entry" role="listitem">
+Marshall, P.L., Wang, Y., 1995. Above ground tree biomass of interior uneven-aged <span>Douglas-Fir</span> stands (Working Paper No. WP-1.5-003). Canada–British Columbia Partnership Agreement on Forest Resource Development (FRDA II).
+</div>
 <div id="ref-Ung2008" class="csl-entry" role="listitem">
 Ung, C.-H., Bernier, P., Guo, X.-J., 2008. Canadian national biomass equations: New parameter estimates that include <span>British Columbia</span> data. Canadian Journal of Forest Research 38, 1123–1132. <a href="https://doi.org/10.1139/X07-224" class="external-link">https://doi.org/10.1139/X07-224</a>
+</div>
+<div id="ref-Voicu2026" class="csl-entry" role="listitem">
+Voicu, M., Metsaranta, J., Hararuk, O., Shaw, C., Rea, T., Groenewegen, K., Smith, L., Zhang, G., Fellows, M., Kurz, W., Bona, K., 2026. Revised allometric representations for small black spruce trees on treed peatlands of <span>Canada</span>: Individual-tree and plot-level models and their implementation into the <span>Canadian</span> model for peatlands. Wetlands Ecology and Management 34, 76. <a href="https://doi.org/10.1007/s11273-026-10146-8" class="external-link">https://doi.org/10.1007/s11273-026-10146-8</a>
+</div>
+<div id="ref-Xing2019" class="csl-entry" role="listitem">
+Xing, D., Bergeron, J.A.C., Solarik, K.A., Tomm, B., Macdonald, S.E., Spence, J.R., He, F., 2019. Challenges in estimating forest biomass: Use of allometric equations for three boreal tree species. Canadian Journal of Forest Research 49, 1613–1622. <a href="https://doi.org/10.1139/cjfr-2019-0258" class="external-link">https://doi.org/10.1139/cjfr-2019-0258</a>
+</div>
+<div id="ref-Xu2021" class="csl-entry" role="listitem">
+Xu, K., Jiang, J., He, F., 2021. Climate-based allometric biomass equations for five major <span>Canadian</span> timber species. Canadian Journal of Forest Research 51, 1633–1642. <a href="https://doi.org/10.1139/cjfr-2020-0485" class="external-link">https://doi.org/10.1139/cjfr-2020-0485</a>
 </div>
 </div>
 </section><script id="quarto-html-after-body" type="application/javascript">
@@ -263,7 +427,8 @@ Ung, C.-H., Bernier, P., Guo, X.-J., 2008. Canadian national biomass equations: 
       }
     }
   });
-  </script></main>
+  </script></main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 

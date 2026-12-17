@@ -36,7 +36,9 @@ get_volume_params(
 - subregion:
 
   Subregion identifier (BEC zone in BC). Used for regional models when
-  the parameter table includes a `Subregion` column.
+  the parameter table includes a `Subregion` column. For Klos, accepts
+  the same ecozone identifiers as
+  [`vol_klos2007()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol_klos2007.md).
 
 - strict:
 
