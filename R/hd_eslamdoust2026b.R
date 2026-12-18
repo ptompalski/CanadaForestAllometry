@@ -67,14 +67,14 @@ hd_eslamdoust2026b <- function(DBH, species = "PINU.STR", HDOM, BA, TPH,
   assert_numeric_vec(BA, "BA", gt = 0, allow_na = TRUE)
   assert_numeric_vec(TPH, "TPH", gt = 0, allow_na = TRUE)
 
-  if (length(DBH) == 0L) {
+  v <- .hd_recycle(
+    DBH = DBH, species = as.character(species), HDOM = HDOM, BA = BA, TPH = TPH
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) out$model_id <- character()
     return(out)
   }
-  v <- assert_len_compat(
-    DBH = DBH, species = as.character(species), HDOM = HDOM, BA = BA, TPH = TPH
-  )
   p <- .eslamdoust2026b_prepare(v$species)
   .hd_warn_out_of_range(
     list(DBH = v$DBH, HDOM = v$HDOM, BA = v$BA, TPH = v$TPH),
@@ -83,13 +83,8 @@ hd_eslamdoust2026b <- function(DBH, species = "PINU.STR", HDOM, BA, TPH,
     fn = fn
   )
   height <- .hd_cr_stand(
-    v$DBH, v$HDOM, v$BA, v$TPH, p$a0, p$a1, p$a2, p$a3, p$a4
+    v$DBH, v$HDOM, v$BA, v$TPH, p$a0, p$a1, p$a2, p$a3, p$a4, fn = fn
   )
-  complete <- !is.na(v$DBH) & !is.na(v$species) & !is.na(v$HDOM) &
-    !is.na(v$BA) & !is.na(v$TPH)
-  if (any(complete & (!is.finite(height) | height <= 0))) {
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-  }
   out <- tibble::tibble(height = height)
   if (keep_model_id) {
     out$model_id <- ifelse(is.na(p$Species), NA_character_, "eslamdoust2026b")

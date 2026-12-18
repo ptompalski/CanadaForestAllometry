@@ -88,18 +88,18 @@ hd_sharmaparton2007 <- function(DBH, species, HDOM, BA, TPH,
   assert_numeric_vec(BA, "BA", gt = 0, allow_na = TRUE)
   assert_numeric_vec(TPH, "TPH", gt = 0, allow_na = TRUE)
 
-  if (length(DBH) == 0L) {
-    out <- tibble::tibble(height = numeric())
-    if (keep_model_id) out$model_id <- character()
-    return(out)
-  }
-  v <- assert_len_compat(
+  v <- .hd_recycle(
     DBH = DBH,
     species = as.character(species),
     HDOM = HDOM,
     BA = BA,
     TPH = TPH
   )
+  if (length(v$DBH) == 0L) {
+    out <- tibble::tibble(height = numeric())
+    if (keep_model_id) out$model_id <- character()
+    return(out)
+  }
 
   p <- .sharmaparton2007_prepare(v$species)
 
@@ -112,16 +112,9 @@ hd_sharmaparton2007 <- function(DBH, species, HDOM, BA, TPH,
 
   height <- .hd_cr_stand(
     v$DBH, v$HDOM, v$BA, v$TPH,
-    p$theta, p$delta, p$beta, p$phi, p$gamma
+    p$theta, p$delta, p$beta, p$phi, p$gamma,
+    fn = fn
   )
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: positive published coefficients give finite heights >= 1.3 m.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
-  }
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {

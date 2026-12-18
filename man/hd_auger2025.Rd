@@ -16,7 +16,7 @@ hd_auger2025(
 }
 \arguments{
 \item{DBH}{Numeric vector. Tree level. Diameter at breast height (1.3 m
-above ground), in cm. Must be \verb{> 0}.}
+above ground), in cm. Must be \verb{>= 0}.}
 
 \item{species}{Character vector. Tree level. NFI species codes,
 \code{"PICE.MAR"} or \code{"PINU.BAN"} (compact \code{"PICEMAR"} is accepted).}

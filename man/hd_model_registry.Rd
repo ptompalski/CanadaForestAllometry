@@ -11,9 +11,9 @@ A tibble with one row per model variant and columns:
 \describe{
 \item{\code{model_id}}{Stable model identifier (with variant suffix).}
 \item{\code{engine}}{Name of the \verb{hd_*()} function implementing the model.}
-\item{\code{rank}}{Preference used by \code{\link[=hd]{hd()}} when several models are eligible
-(higher = preferred). Only meaningful among models covering the same
-jurisdiction and species.}
+\item{\code{rank}}{Base preference used by \code{\link[=hd]{hd()}} when several models are
+eligible (higher = preferred), before scope and species adjustments.
+Only meaningful among models covering the same jurisdiction and species.}
 \item{\code{fixed_args}}{List-column of arguments selecting the variant.}
 \item{\code{reference}}{BibTeX key of the source publication.}
 \item{\code{scope}}{\code{"provincial"} or \code{"regional"}.}

@@ -18,10 +18,10 @@ t3 <- tibble::tribble(
   "PICE.GLA", "natural", 7.3968, 0.3848, 0.0445, 0.0771, 1.3741
 )
 
-hd <- function(...) suppressWarnings(hd_sharma2016(...))
+hd_sharma2016_quiet <- function(...) suppressWarnings(hd_sharma2016(...))
 
 test_that("hd_sharma2016 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "PICE.MAR", variant = "natural",
+  out <- hd_sharma2016_quiet(DBH = c(10, 20), species = "PICE.MAR", variant = "natural",
             HDOM = 16, BA = 25, TPH = 2200)
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
@@ -41,15 +41,15 @@ test_that("variant is per tree, recycled, and works inside mutate()", {
   )
   res <- dplyr::mutate(trees, hd_sharma2016(DBH, species, origin, HDOM, BA, TPH))
   each <- vapply(seq_len(nrow(trees)), function(i) {
-    with(trees[i, ], hd(DBH, species, origin, HDOM, BA, TPH)$height)
+    with(trees[i, ], hd_sharma2016_quiet(DBH, species, origin, HDOM, BA, TPH)$height)
   }, numeric(1))
   expect_equal(res$height, each)
   expect_false(res$height[3] == res$height[4])
   expect_equal(
-    hd(20, "PINU.RES", factor("natural"), 16, 25, 2200),
-    hd(20, "PINU.RES", "natural", 16, 25, 2200)
+    hd_sharma2016_quiet(20, "PINU.RES", factor("natural"), 16, 25, 2200),
+    hd_sharma2016_quiet(20, "PINU.RES", "natural", 16, 25, 2200)
   )
-  expect_error(hd(1:3, "PICE.MAR", c("natural", "plantation"), 16, 25, 2200), "Incompatible")
+  expect_error(hd_sharma2016_quiet(1:3, "PICE.MAR", c("natural", "plantation"), 16, 25, 2200), "Incompatible")
 })
 
 test_that("hd_sharma2016 validates inputs", {
@@ -66,7 +66,7 @@ test_that("hd_sharma2016 validates inputs", {
 })
 
 test_that("NA in any input returns NA height", {
-  out <- hd(
+  out <- hd_sharma2016_quiet(
     DBH = c(NA, 20, 20, 20, 20, 20, 20),
     species = c("PICE.MAR", NA, rep("PICE.MAR", 5)),
     variant = c("natural", "natural", NA, rep("natural", 4)),
@@ -75,7 +75,9 @@ test_that("NA in any input returns NA height", {
     TPH = c(2200, 2200, 2200, 2200, 2200, NA, 2200)
   )
   expect_identical(is.na(out$height), c(rep(TRUE, 6), FALSE))
-  expect_true(is.na(hd(20, "PICE.MAR", NA, 16, 25, 2200)$height))
+  expect_true(is.na(hd_sharma2016_quiet(20, "PICE.MAR", NA, 16, 25, 2200)$height))
+  # White spruce plantation has phi = 0; NA in BA or TPH must still return NA
+  expect_true(is.na(hd_sharma2016_quiet(20, "PICE.GLA", "plantation", 16, NA_real_, 2200)$height))
 })
 
 # --- coefficient wiring (Table 3) ----------------------------------------------
@@ -85,19 +87,19 @@ test_that("predictions use the Table 3 coefficients for every species x origin",
   for (i in seq_len(nrow(t3))) {
     r <- t3[i, ]
     expect_equal(
-      hd(DBH, r$species, r$variant, 17, 30, 1800)$height,
+      hd_sharma2016_quiet(DBH, r$species, r$variant, 17, 30, 1800)$height,
       eq4(DBH, 17, 30, 1800, r$theta, r$delta, r$beta, r$phi, r$gamma),
       info = paste(r$species, r$variant)
     )
   }
   expect_equal(
-    hd(20, "PICEMAR", "natural", 17, 30, 1800),
-    hd(20, "PICE.MAR", "natural", 17, 30, 1800)
+    hd_sharma2016_quiet(20, "PICEMAR", "natural", 17, 30, 1800),
+    hd_sharma2016_quiet(20, "PICE.MAR", "natural", 17, 30, 1800)
   )
 })
 
 test_that("white spruce plantation ignores BA and TPH (phi = 0)", {
-  h <- hd(20, "PICE.GLA", "plantation", 16, c(10, 25, 50), c(500, 2200, 8000))$height
+  h <- hd_sharma2016_quiet(20, "PICE.GLA", "plantation", 16, c(10, 25, 50), c(500, 2200, 8000))$height
   expect_equal(h, rep(h[1], 3))
 })
 
@@ -125,7 +127,7 @@ test_that("hd_sharma2016 reproduces separable Fig. 4 points (p. 76) within readi
     "PICE.GLA", "natural", 10, 8.81,
     "PICE.GLA", "plantation", 10, 10.16
   )
-  h <- hd(fig4$DBH, fig4$species, fig4$variant, 16, 25, 2200)$height
+  h <- hd_sharma2016_quiet(fig4$DBH, fig4$species, fig4$variant, 16, 25, 2200)$height
   expect_true(all(abs(h - fig4$expected) <= 0.3))
 })
 
@@ -133,8 +135,8 @@ test_that("plantation vs natural pattern matches the source text (p. 76)", {
   # Small trees are shorter in natural stands; beyond a threshold DBH, natural
   # stand trees are taller (Fig. 4 conditions).
   for (sp in unique(t3$species)) {
-    nat <- hd(c(5, 40), sp, "natural", 16, 25, 2200)$height
-    pla <- hd(c(5, 40), sp, "plantation", 16, 25, 2200)$height
+    nat <- hd_sharma2016_quiet(c(5, 40), sp, "natural", 16, 25, 2200)$height
+    pla <- hd_sharma2016_quiet(c(5, 40), sp, "plantation", 16, 25, 2200)$height
     expect_true(nat[1] < pla[1], info = sp)
     expect_true(nat[2] > pla[2], info = sp)
   }
@@ -146,7 +148,7 @@ test_that("height starts at 1.3 m and increases with DBH for every variant", {
   d <- c(0, 0.5, seq(1, 50, by = 1))
   for (i in seq_len(nrow(t3))) {
     r <- t3[i, ]
-    h <- hd(d, r$species, r$variant, 16, 25, 2200)$height
+    h <- hd_sharma2016_quiet(d, r$species, r$variant, 16, 25, 2200)$height
     expect_equal(h[1], 1.3, info = paste(r$species, r$variant))
     expect_true(all(diff(h) > 0), info = paste(r$species, r$variant))
     expect_true(all(h < 35), info = paste(r$species, r$variant))
@@ -161,10 +163,10 @@ test_that("stand predictor effects follow the signs of delta and phi", {
   for (i in seq_len(nrow(t3))) {
     r <- t3[i, ]
     lab <- paste(r$species, r$variant)
-    dh <- diff(hd(20, r$species, r$variant, hdom, 25, 2200)$height)
+    dh <- diff(hd_sharma2016_quiet(20, r$species, r$variant, hdom, 25, 2200)$height)
     expect_true(all(sign(dh) == sign(r$delta)), info = lab)
     if (r$phi != 0) {
-      dt <- diff(hd(20, r$species, r$variant, 16, 25, dens)$height)
+      dt <- diff(hd_sharma2016_quiet(20, r$species, r$variant, 16, 25, dens)$height)
       expect_true(all(sign(dt) == sign(r$phi)), info = lab)
     }
   }

@@ -37,11 +37,11 @@ eq2a <- rbind(
   c(0.64991, -0.00008194, 0.00554)
 )
 
-hd <- function(...) suppressWarnings(hd_staudhammerlemay2000(...))
-dens <- function(...) hd(..., variant = "density")
+hd_staudhammerlemay2000_quiet <- function(...) suppressWarnings(hd_staudhammerlemay2000(...))
+dens <- function(...) hd_staudhammerlemay2000_quiet(..., variant = "density")
 
 test_that("hd_staudhammerlemay2000 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "PSEU.MEN")
+  out <- hd_staudhammerlemay2000_quiet(DBH = c(10, 20), species = "PSEU.MEN")
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
@@ -50,7 +50,7 @@ test_that("hd_staudhammerlemay2000 returns a well-formed tibble", {
     "staudhammerlemay2000_density"
   )
   expect_identical(
-    hd(c(10, NA), c("PSEU.MEN", NA), keep_model_id = TRUE)$model_id,
+    hd_staudhammerlemay2000_quiet(c(10, NA), c("PSEU.MEN", NA), keep_model_id = TRUE)$model_id,
     c("staudhammerlemay2000_dbh", NA)
   )
   expect_identical(
@@ -71,7 +71,7 @@ test_that("variant 'density' requires the predictors of the supplied species", {
     "TPH"
   )
   expect_no_error(dens(c(20, 20), c("PSEU.MEN", "ALNU.RUB"), TPH = 1000, BA = 30, DMAX = 50))
-  expect_error(hd(20, "PSEU.MEN", variant = "stand"), "variant")
+  expect_error(hd_staudhammerlemay2000_quiet(20, "PSEU.MEN", variant = "stand"), "variant")
 })
 
 test_that("predictors not used by the variant or species warn and are ignored", {
@@ -79,7 +79,7 @@ test_that("predictors not used by the variant or species warn and are ignored", 
     out <- hd_staudhammerlemay2000(20, "PSEU.MEN", TPH = 1000, DMAX = 50),
     class = "CanadaForestAllometry_hd_unused_predictor"
   )
-  expect_equal(out, hd(20, "PSEU.MEN"))
+  expect_equal(out, hd_staudhammerlemay2000_quiet(20, "PSEU.MEN"))
   expect_warning(
     out <- hd_staudhammerlemay2000(
       20, "ALNU.RUB", variant = "density", TPH = 1000, BA = 30, DMAX = 50
@@ -103,22 +103,22 @@ test_that("hd_staudhammerlemay2000 recycles inputs and works inside mutate()", {
     res$height,
     dens(trees$DBH, trees$species, TPH = 1200, BA = 45, DMAX = 80)$height
   )
-  expect_error(hd(1:3, c("PSEU.MEN", "TSUG.HET")), "Incompatible")
+  expect_error(hd_staudhammerlemay2000_quiet(1:3, c("PSEU.MEN", "TSUG.HET")), "Incompatible")
   expect_error(dens(1:3, "PSEU.MEN", DMAX = c(50, 60)), "Incompatible")
 })
 
 test_that("hd_staudhammerlemay2000 validates inputs", {
-  expect_error(hd(-1, "PSEU.MEN"), ">= 0")
-  expect_error(hd("10", "PSEU.MEN"), "numeric")
-  expect_error(hd(Inf, "PSEU.MEN"), "finite")
-  expect_error(hd(10, 1), "character")
+  expect_error(hd_staudhammerlemay2000_quiet(-1, "PSEU.MEN"), ">= 0")
+  expect_error(hd_staudhammerlemay2000_quiet("10", "PSEU.MEN"), "numeric")
+  expect_error(hd_staudhammerlemay2000_quiet(Inf, "PSEU.MEN"), "finite")
+  expect_error(hd_staudhammerlemay2000_quiet(10, 1), "character")
   expect_error(dens(10, "ALNU.RUB", TPH = 0, BA = 30), "TPH")
   expect_error(dens(10, "ALNU.RUB", TPH = 1000, BA = 0), "BA")
   expect_error(dens(10, "PSEU.MEN", DMAX = 0), "DMAX")
   expect_error(dens(60, "PSEU.MEN", DMAX = 50), "exceeds")
-  expect_error(hd(10, "PICE.MAR"), "not covered")
-  expect_error(hd(10, "ALNU.INC"), "not covered")
-  expect_error(hd(10, "PSEU.MEN", keep_model_id = NA), "keep_model_id")
+  expect_error(hd_staudhammerlemay2000_quiet(10, "PICE.MAR"), "not covered")
+  expect_error(hd_staudhammerlemay2000_quiet(10, "ALNU.INC"), "not covered")
+  expect_error(hd_staudhammerlemay2000_quiet(10, "PSEU.MEN", keep_model_id = NA), "keep_model_id")
 })
 
 test_that("invalid 'density' parameters far outside the data raise an error", {
@@ -133,7 +133,7 @@ test_that("invalid 'density' parameters far outside the data raise an error", {
 })
 
 test_that("NA in any used input returns NA height", {
-  expect_true(all(is.na(hd(c(NA, 20), c("PSEU.MEN", NA))$height)))
+  expect_true(all(is.na(hd_staudhammerlemay2000_quiet(c(NA, 20), c("PSEU.MEN", NA))$height)))
   out <- dens(c(NA, 20, 20), "PSEU.MEN", DMAX = c(50, NA, 50))
   expect_identical(is.na(out$height), c(TRUE, TRUE, FALSE))
   out <- dens(20, "ALNU.RUB", TPH = c(NA, 1000, 1000), BA = c(30, NA, 30))
@@ -175,7 +175,7 @@ test_that("predictions use the Table 5 coefficients", {
   DBH <- c(2, 10, 25, 50)
   for (i in seq_len(nrow(eq2))) {
     r <- eq2[i, ]
-    expect_equal(hd(DBH, r$species)$height, eq(DBH, r$E1, r$E2, r$E3), info = r$species)
+    expect_equal(hd_staudhammerlemay2000_quiet(DBH, r$species)$height, eq(DBH, r$E1, r$E2, r$E3), info = r$species)
   }
   DMAX <- 55
   DBH <- c(5, 10, 25, 50)
@@ -195,7 +195,7 @@ test_that("predictions use the Table 5 coefficients", {
     dens(DBH, "ALNU.RUB", TPH = TPH, BA = BA)$height,
     eq(DBH, E[1], E[2], E[3])
   )
-  expect_equal(hd(20, "PSEUMEN"), hd(20, "PSEU.MEN"))
+  expect_equal(hd_staudhammerlemay2000_quiet(20, "PSEUMEN"), hd_staudhammerlemay2000_quiet(20, "PSEU.MEN"))
 })
 
 test_that("cedar eq. 2b uses the corrected E2 coefficient (0.01551, printed 0.1551)", {
@@ -220,14 +220,14 @@ test_that("eq. 2 at the mean DBH is close to the observed mean height (Table 1)"
     "PSEU.MEN", 42.3, 26.4,
     "TSUG.HET", 32.2, 24.2
   )
-  pred <- hd(tab1$DBH, tab1$species)$height
+  pred <- hd_staudhammerlemay2000_quiet(tab1$DBH, tab1$species)$height
   expect_true(all(pred - tab1$height > -1 & pred - tab1$height < 3))
 })
 
 test_that("curves start at 1.3 m and increase with DBH", {
   DBH <- c(0, 5, 10, 20, 40, 80)
   for (sp in eq2$species) {
-    h <- hd(DBH, sp)$height
+    h <- hd_staudhammerlemay2000_quiet(DBH, sp)$height
     expect_equal(h[1], 1.3, info = sp)
     expect_true(all(diff(h) > 0), info = sp)
   }
@@ -261,7 +261,7 @@ test_that("coastal BC curves are comparable to Temesgen and von Gadow (2004)", {
   # Expect similar small-tree heights; coastal trees are taller at large DBH.
   DBH <- c(10, 20)
   for (sp in c("THUJ.PLI", "PSEU.MEN")) {
-    sl <- hd(DBH, sp)$height
+    sl <- hd_staudhammerlemay2000_quiet(DBH, sp)$height
     tg <- suppressMessages(suppressWarnings(hd_temesgen2004(DBH, sp)$height))
     expect_true(all(abs(sl / tg - 1) < 0.25), info = sp)
   }

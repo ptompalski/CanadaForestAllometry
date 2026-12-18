@@ -108,18 +108,18 @@ hd_huang2009 <- function(DBH, species, HTOP = NULL, BA = NULL,
   variant <- if (is.null(HTOP)) "m9" else if (is.null(BA)) "m10" else "m11"
   model_id <- paste0("huang2009_", variant)
 
-  if (length(DBH) == 0L) {
+  v <- switch(variant,
+    m9 = .hd_recycle(DBH = DBH, species = as.character(species)),
+    m10 = .hd_recycle(DBH = DBH, species = as.character(species), HTOP = HTOP),
+    m11 = .hd_recycle(
+      DBH = DBH, species = as.character(species), HTOP = HTOP, BA = BA
+    )
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) out$model_id <- character()
     return(out)
   }
-  v <- switch(variant,
-    m9 = assert_len_compat(DBH = DBH, species = as.character(species)),
-    m10 = assert_len_compat(DBH = DBH, species = as.character(species), HTOP = HTOP),
-    m11 = assert_len_compat(
-      DBH = DBH, species = as.character(species), HTOP = HTOP, BA = BA
-    )
-  )
 
   p <- .huang2009_hd_prepare(v$species, variant)
 
@@ -136,29 +136,36 @@ hd_huang2009 <- function(DBH, species, HTOP = NULL, BA = NULL,
   lower <- list(DBH = p$DBH_min)
   upper <- list(DBH = p$DBH_max)
   asym <- p$beta1
+  complete <- !is.na(p$Species) & !is.na(v$DBH)
   if (variant != "m9") {
     x$HTOP <- v$HTOP
     lower$HTOP <- p$HTOP_min
     upper$HTOP <- p$HTOP_max
     asym <- asym + p$beta4 * v$HTOP
+    complete <- complete & !is.na(v$HTOP)
   }
   if (variant == "m11") {
     x$BA <- v$BA
     lower$BA <- p$BA_min
     upper$BA <- p$BA_max
     asym <- asym + p$beta5 * v$BA
+    complete <- complete & !is.na(v$BA)
   }
   .hd_warn_out_of_range(x, lower = lower, upper = upper, fn = fn)
 
-  height <- 1.3 + asym * (1 - exp(-p$beta2 * v$DBH))^p$beta3
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: published coefficients give finite heights >= 1.3 m.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
+  bad_asym <- which(complete & asym <= 0)
+  if (length(bad_asym) > 0L) {
+    cli::cli_abort(
+      c(
+        "{.fn {fn}}: asymptotic height term is non-positive for row{?s} {bad_asym}.",
+        "i" = "{.arg HTOP} or {.arg BA} are outside the fitting data; check the inputs."
+      ),
+      class = "ctae_hd_domain_error"
+    )
   }
+
+  height <- 1.3 + asym * (1 - exp(-p$beta2 * v$DBH))^p$beta3
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {

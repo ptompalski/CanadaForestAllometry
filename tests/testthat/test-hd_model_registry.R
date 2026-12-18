@@ -195,6 +195,40 @@ test_that("find_hd_models() validates inputs", {
   expect_s3_class(find_hd_models(), "tbl_df")
 })
 
+test_that("find_hd_models() reports species-specific predictor requirements", {
+  density <- function(species, available = "DBH") {
+    out <- find_hd_models("BC", species, available)
+    out[out$model_id == "staudhammerlemay2000_density", ]
+  }
+  expect_identical(density("PSEU.MEN")$missing_predictors[[1]], "DMAX")
+  expect_setequal(density("ALNU.RUB")$missing_predictors[[1]], c("BA", "TPH"))
+  expect_true(density("PSEU.MEN", c("DBH", "DMAX"))$usable)
+  expect_false(density(c("ALNU.RUB", "PSEU.MEN"), c("DBH", "DMAX"))$usable)
+
+  out <- find_hd_models("QC", "PICE.MAR", c("DBH", "BA"))
+  auger <- out[out$model_id == "auger2016", ]
+  expect_false(auger$usable)
+  expect_setequal(auger$missing_predictors[[1]], c(
+    "QMD", "MAT", "MAP", "bioclim_subdomain", "potential_veg", "physical_env", "disturbance"
+  ))
+})
+
+test_that("find_hd_models() filters stand origin and BC region like hd()", {
+  natural <- find_hd_models("QC", "PICE.MAR", stand_origin = "natural")
+  expect_false(any(natural$stand_origin == "plantation"))
+  plantation <- find_hd_models("QC", "PICE.MAR", stand_origin = "plantation")
+  expect_true(all(c("auger2025_dbh", "auger2016") %in% plantation$model_id))
+
+  coast <- find_hd_models(c("BC", "AB"), "PSEU.MEN", bec_zone = "cwh")
+  expect_true("staudhammerlemay2000_dbh" %in% coast$model_id)
+  expect_true("huang2016" %in% coast$model_id)
+  expect_false("temesgen2004_m2" %in% coast$model_id)
+  inland <- find_hd_models("BC", "PSEU.MEN", bc_region = "interior")
+  expect_true("temesgen2004_m2" %in% inland$model_id)
+  expect_false("staudhammerlemay2000_dbh" %in% inland$model_id)
+  expect_error(find_hd_models("BC", bec_zone = "CWH", bc_region = "interior"), "disagree")
+})
+
 test_that(".hd_registry_row() validates its inputs", {
   ok <- list(
     model_id = "m", engine = "e", reference = "@R", scope = "provincial",

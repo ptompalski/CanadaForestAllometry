@@ -6,10 +6,10 @@ eq1 <- function(DBH, A, B = 0) {
   1.3 + A * L + B * L^2
 }
 
-hd <- function(...) suppressMessages(suppressWarnings(hd_auger2016(...)))
+hd_auger2016_quiet <- function(...) suppressMessages(suppressWarnings(hd_auger2016(...)))
 
 test_that("hd_auger2016 returns a well-formed tibble", {
-  out <- hd(DBH = c(15, 25), species = "ACER.SAC", BA = 20)
+  out <- hd_auger2016_quiet(DBH = c(15, 25), species = "ACER.SAC", BA = 20)
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
@@ -20,7 +20,7 @@ test_that("hd_auger2016 returns a well-formed tibble", {
 })
 
 test_that("hd_auger2016 reproduces the Annexe 1 worked example (white spruce)", {
-  out <- hd(
+  out <- hd_auger2016_quiet(
     DBH = 20, species = "PICE.GLA", BA = 20, QMD = 15,
     bioclim_subdomain = "1", potential_veg = "FC1", MAT = 2.3
   )$height
@@ -33,7 +33,7 @@ test_that("hd_auger2016 reproduces the Annexe 1 worked example (white spruce)", 
 
 test_that("hd_auger2016 reproduces the effect sizes reported on p. 11", {
   f <- function(species, ...) {
-    hd(
+    hd_auger2016_quiet(
       DBH = 20, species = species, BA = 20, QMD = 15.4, physical_env = 2, MAP = 1000,
       elevation = 300, disturbance = "aucune", ...
     )$height
@@ -112,22 +112,22 @@ test_that("hd_auger2016 matches CFSForestTools for species with published parame
   )
   out <- dplyr::mutate(
     ref,
-    hd(DBH, species, BA, QMD, bioclim_subdomain, physical_env, potential_veg, MAT, MAP, elevation, disturbance = "NONE")
+    hd_auger2016_quiet(DBH, species, BA, QMD, bioclim_subdomain, physical_env, potential_veg, MAT, MAP, elevation, disturbance = "NONE")
   )
   expect_lt(max(abs(out$height - out$expected)), 0.02)
 })
 
 test_that("hd_auger2016 treats grey birch as linear in ln(DBH + 1)", {
   dbh <- c(10, 20, 30)
-  out <- hd(DBH = dbh, species = "BETU.POP", BA = 15)$height
+  out <- hd_auger2016_quiet(DBH = dbh, species = "BETU.POP", BA = 15)$height
   expect_equal(out, eq1(dbh, 3.6064 + 0.0571 * 15), tolerance = 1e-10)
 
-  era <- hd(DBH = dbh, species = "ACER.SAC", BA = 15)$height
+  era <- hd_auger2016_quiet(DBH = dbh, species = "ACER.SAC", BA = 15)$height
   expect_equal(era, eq1(dbh, 1.6134 + 0.0426 * 15, 0.9252), tolerance = 1e-10)
 })
 
 test_that("hd_auger2016 requires only the predictors used by the species present", {
-  expect_no_error(hd(DBH = 20, species = c("ACER.SAC", "ULMU.AME"), BA = 20))
+  expect_no_error(hd_auger2016_quiet(DBH = 20, species = c("ACER.SAC", "ULMU.AME"), BA = 20))
   expect_error(
     hd_auger2016(DBH = 20, species = "PICE.MAR", BA = 20),
     "QMD.*PICE.MAR"
@@ -142,9 +142,9 @@ test_that("hd_auger2016 requires only the predictors used by the species present
   )
 
   # Unused predictors are ignored, including NA values
-  base <- hd(DBH = 20, species = "ACER.SAC", BA = 20)$height
+  base <- hd_auger2016_quiet(DBH = 20, species = "ACER.SAC", BA = 20)$height
   expect_identical(
-    hd(DBH = 20, species = "ACER.SAC", BA = 20, QMD = NA_real_, bioclim_subdomain = NA, physical_env = 3, potential_veg = "RS2", MAT = NA_real_, MAP = NA_real_, elevation = NA_real_, disturbance = NA)$height,
+    hd_auger2016_quiet(DBH = 20, species = "ACER.SAC", BA = 20, QMD = NA_real_, bioclim_subdomain = NA, physical_env = 3, potential_veg = "RS2", MAT = NA_real_, MAP = NA_real_, elevation = NA_real_, disturbance = NA)$height,
     base
   )
 })
@@ -154,27 +154,27 @@ test_that("hd_auger2016 returns NA for NA inputs used by the species", {
     DBH = 20, species = "PICE.MAR", BA = 20, QMD = 15, bioclim_subdomain = "5ouest",
     physical_env = 2, potential_veg = "RS2", MAT = 1, MAP = 1000, disturbance = "aucune"
   )
-  expect_false(is.na(do.call(hd, args)$height))
+  expect_false(is.na(do.call(hd_auger2016_quiet, args)$height))
   for (nm in c("DBH", "BA", "QMD", "bioclim_subdomain", "physical_env", "potential_veg", "MAT", "MAP", "disturbance")) {
     a <- args
     a[[nm]] <- if (is.numeric(a[[nm]])) NA_real_ else NA
-    expect_true(is.na(do.call(hd, a)$height), info = nm)
+    expect_true(is.na(do.call(hd_auger2016_quiet, a)$height), info = nm)
   }
   bp <- list(
     DBH = 20, species = "BETU.PAP", BA = 20, QMD = 15, bioclim_subdomain = "4est", physical_env = 2,
     potential_veg = "MS2", MAP = 1000, elevation = NA_real_, disturbance = "none"
   )
-  expect_true(is.na(do.call(hd, bp)$height))
+  expect_true(is.na(do.call(hd_auger2016_quiet, bp)$height))
 
   expect_identical(
-    hd(DBH = c(20, 20), species = c("ACER.SAC", NA), BA = 20)$height[2],
+    hd_auger2016_quiet(DBH = c(20, 20), species = c("ACER.SAC", NA), BA = 20)$height[2],
     NA_real_
   )
 })
 
 test_that("hd_auger2016 normalizes class codes", {
   p <- function(bioclim_subdomain = "5ouest", potential_veg = "RS2", disturbance = "aucune", physical_env = 2) {
-    hd(
+    hd_auger2016_quiet(
       DBH = 20, species = "PICE.MAR", BA = 20, QMD = 15, bioclim_subdomain = bioclim_subdomain, physical_env = physical_env,
       potential_veg = potential_veg, MAT = 1, MAP = 1000, disturbance = disturbance
     )$height
@@ -236,9 +236,9 @@ test_that("hd_auger2016 validates inputs", {
 })
 
 test_that("hd_auger2016 accepts compact species codes and factors", {
-  ref <- hd(DBH = 20, species = "ACER.SAC", BA = 20)
-  expect_identical(hd(DBH = 20, species = "ACERSAC", BA = 20), ref)
-  expect_identical(hd(DBH = 20, species = factor("ACER.SAC"), BA = 20), ref)
+  ref <- hd_auger2016_quiet(DBH = 20, species = "ACER.SAC", BA = 20)
+  expect_identical(hd_auger2016_quiet(DBH = 20, species = "ACERSAC", BA = 20), ref)
+  expect_identical(hd_auger2016_quiet(DBH = 20, species = factor("ACER.SAC"), BA = 20), ref)
 })
 
 test_that("hd_auger2016 recycles inside dplyr::mutate()", {
@@ -252,11 +252,11 @@ test_that("hd_auger2016 recycles inside dplyr::mutate()", {
   )
   out <- dplyr::mutate(
     trees,
-    hd(DBH, species, BA = 22, QMD = QMD, bioclim_subdomain = bioclim_subdomain, physical_env = 2, potential_veg = potential_veg, MAT = MAT, MAP = 1000, elevation = 300, disturbance = "none")
+    hd_auger2016_quiet(DBH, species, BA = 22, QMD = QMD, bioclim_subdomain = bioclim_subdomain, physical_env = 2, potential_veg = potential_veg, MAT = MAT, MAP = 1000, elevation = 300, disturbance = "none")
   )
   expect_equal(nrow(out), 3L)
   single <- vapply(seq_len(3), function(i) {
-    hd(
+    hd_auger2016_quiet(
       trees$DBH[i], trees$species[i], 22, trees$QMD[i], trees$bioclim_subdomain[i], 2,
       trees$potential_veg[i], trees$MAT[i], 1000, 300, "none"
     )$height
@@ -266,9 +266,9 @@ test_that("hd_auger2016 recycles inside dplyr::mutate()", {
 
 test_that("hd_auger2016 height increases with DBH and basal area", {
   dbh <- seq(10, 60, by = 5)
-  h <- hd(DBH = dbh, species = "ACER.SAC", BA = 20)$height
+  h <- hd_auger2016_quiet(DBH = dbh, species = "ACER.SAC", BA = 20)$height
   expect_true(all(diff(h) > 0))
-  h_ba <- hd(DBH = 25, species = "ACER.SAC", BA = c(5, 20, 40))$height
+  h_ba <- hd_auger2016_quiet(DBH = 25, species = "ACER.SAC", BA = c(5, 20, 40))$height
   expect_true(all(diff(h_ba) > 0))
 })
 
@@ -280,9 +280,17 @@ test_that("hd_auger2016 warns for inputs outside the fitting range", {
   expect_warning(
     hd_auger2016(
       DBH = 20, species = "BETU.PAP", BA = 20, QMD = 15, bioclim_subdomain = "4est", physical_env = 2,
-      potential_veg = "MS2", MAP = 1000, elevation = 5000, disturbance = "none"
+      potential_veg = "MS2", MAP = 1000, elevation = 1200, disturbance = "none"
     ),
     "elevation"
+  )
+  # Extreme extrapolation driving height below 1.3 m aborts (#88)
+  expect_error(
+    suppressWarnings(hd_auger2016(
+      DBH = 20, species = "BETU.PAP", BA = 20, QMD = 15, bioclim_subdomain = "4est", physical_env = 2,
+      potential_veg = "MS2", MAP = 1000, elevation = 5000, disturbance = "none"
+    )),
+    class = "ctae_hd_domain_error"
   )
   # Unused out-of-range predictors are not reported
   expect_no_warning(

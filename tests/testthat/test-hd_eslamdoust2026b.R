@@ -22,7 +22,16 @@ test_that("TR-79 inputs recycle and work in mutate", {
   )
   expect_error(hd_eslamdoust2026b(1:3, c("PINU.STR", NA), 18, 30, 1500), "Incompatible")
   expect_error(hd_eslamdoust2026b(1:3, HDOM = c(12, 18), BA = 30, TPH = 1500), "Incompatible")
-  expect_error(hd_eslamdoust2026b(20, HDOM = 18, BA = numeric(), TPH = 1500), "Incompatible")
+  expect_error(hd_eslamdoust2026b(c(20, 25), HDOM = 18, BA = numeric(), TPH = 1500), "Incompatible")
+  expect_identical(
+    hd_eslamdoust2026b(20, HDOM = 18, BA = numeric(), TPH = 1500),
+    tibble::tibble(height = numeric())
+  )
+  # DBH = 0 with extreme TPH / BA overflow (a3 < 0 -> 0^a3 = Inf; 0 * Inf = NaN) must abort (#88)
+  expect_error(
+    suppressWarnings(hd_eslamdoust2026b(0, HDOM = 18, BA = 1e300, TPH = 1e-300)),
+    class = "ctae_hd_domain_error"
+  )
 })
 
 test_that("TR-79 validates predictors and species", {

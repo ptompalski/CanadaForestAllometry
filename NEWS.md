@@ -73,6 +73,13 @@
 - Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; `subregion = NULL` searches all strata and `"ALL"` or `"Province"` selects province-wide rows where available.
 - Species-code validation rejects internal spaces and punctuation instead of turning free text into NFI codes. Translation handles empty inputs and ignores missing codes during inference, preserves unrelated jurisdiction matches, and recognizes six additional species used by published models.
 - Flade shrub-volume fits now recycle compatible inputs and report unsupported ecozones. Voicu labels stem wood and bark separately. Xing and Xu handle compatible empty height and climate inputs, respectively, and accept logical missing values for those predictors.
+- Renamed `hd_huang2016b()`'s species-specific stand predictors from `HDOM` and `BA` to `HDOM_species` and `BA_species` in both the engine and `hd_model_registry()`, preventing `hd()` from feeding all-species stand metrics into single-species equations (#92).
+- `find_hd_models()` now reports species-specific predictor requirements and filters by stand origin and BC region; `hd()` reports extrapolation against original input rows and suppresses warnings from discarded predictions (#94, #95).
+- Updated `hd()` selection to respect the Lower Foothills fit, prefer better-supported Ontario tamarack and hemlock fits, warn for Temesgen extrapolation outside IDF and natural-stand plantation fallbacks, and require a direct call for uncalibrated Rijal NLME (#93).
+- `hd()` now validates predictor types, bounds, and region/ecological classification codes upfront and only falls back to lower-ranked models on typed model-domain errors or missing species-conditional optional predictors (#89).
+- All `hd_*()` engines and `hd()` now guard complete rows against `NaN`, non-finite values, non-positive asymptotes, and predicted heights below breast height (1.3 m, or 1.37 m in `hd_rijal2012()`) (#88).
+- Harmonized `DBH >= 0` across `hd()` and `hd_auger2025()`, missing-input propagation in `hd()`, and zero-length vector recycling across `hd()` and all `hd_*()` engines (#90).
+- Ranked `sharmaparton2007` above `sharma2016_natural` in `hd_model_registry()` and documented the negative `HDOM` exponent (`delta = -0.0451`) and NLIN Figure 4 provenance for natural-stand black spruce in `hd_sharma2016()` (#91).
 
 # CanadaForestAllometry 0.8.7
 

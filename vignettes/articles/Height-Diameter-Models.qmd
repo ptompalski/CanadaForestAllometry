@@ -85,7 +85,9 @@ for (i in seq_len(nrow(reg_fun))) {
 # Finding a model for your data
 
 `find_hd_models()` filters the registry by jurisdiction and species, and
-reports which required predictors each candidate lacks. Models with missing
+reports which required predictors each candidate lacks, including predictors
+required only for particular species. Use `stand_origin`, `bec_zone` or
+`bc_region` to narrow the search. Models with missing
 predictors are kept as "near misses", so you can see what extra data would
 make them usable:
 
@@ -118,8 +120,10 @@ function's help page or `get_hd_model_info()`.
 | `DBH` | tree | cm | Diameter at breast height (1.3 m) |
 | `species` | tree | NFI code | Species code, e.g. `PICE.MAR` |
 | `BA` | plot | m²/ha | Stand basal area |
+| `BA_species` | plot | m²/ha | Basal area of the subject tree's species, used by `hd_huang2016b()` instead of `BA` |
 | `TPH` | plot | stems/ha | Stand density |
 | `HDOM` | plot | m | Dominant (or dominant and codominant) height |
+| `HDOM_species` | plot | m | Dominant/codominant height of the subject tree's species, used by `hd_huang2016b()` instead of `HDOM` |
 | `HTOP` | plot | m | Top height: mean height of the largest-DBH trees (e.g. 100/ha) |
 | `QMD` | plot | cm | Quadratic mean DBH |
 | `DMEAN` | plot | cm | Arithmetic mean DBH |
@@ -158,10 +162,14 @@ trees |>
   dplyr::mutate(hd_sharmaparton2007(DBH, species, HDOM = HDOM, BA = BA, TPH = TPH))
 ```
 
-When a source defines several model variants, the variant is chosen from the
-inputs you supply (e.g. `hd_eslamdoust2026()` uses M5 only when `HDOM`, `BA`
-and `TPH` are all given), or explicitly through `variant` when variants need
-different inputs. Set `keep_model_id = TRUE` to return the variant used:
+`hd_eslamdoust2026()` and `hd_temesgen2004()` choose a stand-level variant when
+all of its stand predictors are supplied, or a DBH-only variant when none are
+supplied. `hd_huang2009()` chooses among M9, M10 and M11 based on which stand
+predictors are supplied. Other multi-variant engines, such as `hd_auger2025()`
+and `hd_staudhammerlemay2000()`, use an explicit `variant` argument. Set
+`keep_model_id = TRUE` to return the variant used. Some engines also report
+the coefficient group: `hd_huang1994()` and `hd_huang2016()` add
+`subregion_group`, and `hd_zhang2002()` adds `variant` and `parameter_set`.
 
 ```{r}
 hd_eslamdoust2026(
@@ -215,23 +223,33 @@ For each tree, a model is **eligible** when:
 1. its jurisdiction coverage includes the tree's `jurisdiction`;
 2. it has coefficients for the tree's `species` (exact match; there is no
    genus-level fallback);
-3. every required predictor is supplied and not `NA` for that tree (`NA`
+3. every required predictor for that species is supplied and not `NA` for that tree (`NA`
    means "not available"), so different trees can use different models;
 4. its stand origin is compatible (see below);
 5. in British Columbia, its coastal/interior coverage matches the tree's
    (see below).
 
-The eligible model with the highest `rank` in `hd_model_registry()` is used.
+The eligible model with the highest adjusted `rank` is used.
 Optional predictors (e.g. `natural_subregion`) are passed on when not `NA`.
-If a model fails for a tree (e.g. a species-specific predictor of
-`hd_auger2016()` is missing, or a region code is not recognised), the
-next-ranked model is tried. Trees with no eligible or successful model get
-`NA` height with a warning; this includes jurisdictions with no DBH–height
-model yet.
+Supplied predictors are validated upfront (type, bounds, and valid region or
+classification codes). If a model cannot predict for a tree (e.g. a
+species-specific class is not covered, or extreme stand predictors push an
+equation outside its mathematical domain),
+the next-ranked model is tried. Trees with no eligible or successful model
+get `NA` height with a warning; this includes jurisdictions with no
+DBH–height model yet.
 
 The ranking prefers, within a jurisdiction, models that use more stand
 information, more recent models over the ones they supersede, and models
-fitted to the tree's region and stand origin:
+fitted to the tree's region and stand origin. The table shows base ranks.
+Huang (2016) takes precedence over Huang (2009) unless a tree is in the Lower
+Foothills. For Ontario tamarack and eastern hemlock, Eslamdoust M4 takes
+precedence over M5: M5 uses an inferred coefficient for tamarack and had
+higher validation bias for hemlock. Temesgen (2004)
+remains available in interior BC, with a warning when a supplied zone is
+outside `IDF`. The uncalibrated Rijal (2012) NLME fit is not a candidate in
+`hd()` or `find_hd_models()`; call `hd_rijal2012(variant = "nlme", ...)`
+explicitly to use it.
 
 ```{r}
 #| label: hd-rank-table
@@ -290,11 +308,13 @@ trees[2, ] |>
 ```
 
 ::: {.callout-warning}
-`hd()` passes the same `BA`, `HDOM`, `TPH`, … values to every model, but
-sources define these differently (e.g. all-species vs species-specific
-basal area, minimum DBH thresholds, dominant vs top height). Check the
-definitions of the selected model with `get_hd_model_info()`, and call the
-`hd_*()` function directly when you need a specific model.
+`hd()` passes the same `BA`, `HDOM`, `TPH`, … values to every model that uses
+those argument names, even when sources differ in minimum DBH thresholds or
+dominant-height definitions (models defined strictly on single-species stand
+totals, such as `hd_huang2016b()`, take distinct `HDOM_species` and
+`BA_species` arguments). Check the definitions of the selected model with
+`get_hd_model_info()`, and call the `hd_*()` function directly when you need
+a specific model.
 :::
 
 # Model curves
@@ -369,7 +389,7 @@ plot_hd_curves(grid)
 
 ## `hd_huang2016b()`
 
-Alberta [@Huang2016hdExpanded]. `BA` = 25 m²/ha, several `HDOM` values.
+Alberta [@Huang2016hdExpanded]. `BA_species` = 25 m²/ha, several `HDOM_species` values.
 
 ```{r}
 #| label: fig-huang2016b
@@ -380,11 +400,13 @@ Alberta [@Huang2016hdExpanded]. `BA` = 25 m²/ha, several `HDOM` values.
 #| fig-height: !expr fig_height(length(hd_species("huang2016b"))) + 0.5
 grid <- tidyr::expand_grid(
   species = hd_species("huang2016b"),
-  HDOM = c(10, 15, 20, 25),
+  HDOM_species = c(10, 15, 20, 25),
   DBH = seq(1, 60, by = 1)
 )
-grid$height <- hd_huang2016b(grid$DBH, grid$species, HDOM = grid$HDOM, BA = 25)$height
-plot_hd_curves(grid, colour = "HDOM", colour_lab = "HDOM (m)")
+grid$height <- hd_huang2016b(
+  grid$DBH, grid$species, HDOM_species = grid$HDOM_species, BA_species = 25
+)$height
+plot_hd_curves(grid, colour = "HDOM_species", colour_lab = "HDOM_species (m)")
 ```
 
 ## `hd_sharmaparton2007()`
@@ -672,7 +694,7 @@ Québec [@Auger2016]. `BA` = 20 m²/ha, `QMD` = 20 cm, `bioclim_subdomain` = `"4
 #| message: false
 #| fig-width: 10
 #| fig-height: !expr fig_height(length(hd_species("auger2016")), ncol = 5)
-grid <- tidyr::expand_grid(species = hd_species("auger2016"), DBH = seq(9, 60, by = 1))
+grid <- tidyr::expand_grid(species = hd_species("auger2016"), DBH = seq(9.1, 60, by = 1))
 grid$height <- hd_auger2016(
   grid$DBH, grid$species,
   BA = 20, QMD = 20, bioclim_subdomain = "4est", physical_env = "2", potential_veg = "MS2",

@@ -11,7 +11,9 @@ eq2 <- function(DBH, BA, HDOM, b) {
 }
 
 test_that("hd_huang2016b returns a well-formed tibble", {
-  out <- quiet(hd_huang2016b(DBH = c(10, 20), species = "PICE.GLA", HDOM = 20, BA = 25))
+  out <- quiet(hd_huang2016b(
+    DBH = c(10, 20), species = "PICE.GLA", HDOM_species = 20, BA_species = 25
+  ))
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
@@ -54,10 +56,14 @@ test_that("hd_huang2016b validates inputs", {
   expect_error(hd_huang2016b(10, "PICE.GLA", 0, 25), "> 0")
   expect_error(hd_huang2016b(10, "PICE.GLA", 20, -1), ">= 0")
   expect_error(hd_huang2016b(10, "PICE.GLA", 20, Inf), "finite")
-  expect_error(hd_huang2016b(10, "PICE.GLA"), "HDOM")
-  expect_error(hd_huang2016b(10, "PICE.GLA", 20), "BA")
+  expect_error(hd_huang2016b(10, "PICE.GLA"), "HDOM_species")
+  expect_error(hd_huang2016b(10, "PICE.GLA", 20), "BA_species")
   expect_error(hd_huang2016b(10, "ACER.RUB", 20, 25), "not covered")
   expect_error(hd_huang2016b(10, "PICE.GLA", 20, 25, keep_model_id = NA), "keep_model_id")
+  expect_error(
+    suppressWarnings(hd_huang2016b(20, "POPU.BAL", HDOM_species = 1, BA_species = 2000)),
+    class = "ctae_hd_domain_error"
+  )
 })
 
 test_that("balsam and subalpine fir are rejected (duplicated FB column in Table A1)", {
@@ -70,8 +76,8 @@ test_that("NA in any input returns NA height", {
   out <- quiet(hd_huang2016b(
     DBH = c(NA, 20, 20, 20, 20),
     species = c("PICE.GLA", NA, "PICE.GLA", "PICE.GLA", "PICE.GLA"),
-    HDOM = c(20, 20, NA, 20, 20),
-    BA = c(25, 25, 25, NA, 25),
+    HDOM_species = c(20, 20, NA, 20, 20),
+    BA_species = c(25, 25, 25, NA, 25),
     keep_model_id = TRUE
   ))
   expect_identical(is.na(out$height), c(TRUE, TRUE, TRUE, TRUE, FALSE))
@@ -82,7 +88,9 @@ test_that("NA in any input returns NA height", {
 
 test_that("hd_huang2016b reproduces the aspen worked example (T/610 p. 9)", {
   # Plot 1 tree 1: DBH 29.7, BA 36.8225, HDC 29.9333 -> 27.2046.
-  h <- hd_huang2016b(29.7, "POPU.TRE", HDOM = 29.9333, BA = 36.8225)$height
+  h <- hd_huang2016b(
+    29.7, "POPU.TRE", HDOM_species = 29.9333, BA_species = 36.8225
+  )$height
   expect_equal(h, 27.2046, tolerance = 5e-5 / 27.2046)
 })
 
@@ -102,7 +110,7 @@ test_that("hd_huang2016b reproduces Table 6 population predictions (T/610 p. 9)"
 
 test_that("each species group uses its Table A1 base coefficients", {
   d <- c(0, 5, 20, 45)
-  h <- function(sp) quiet(hd_huang2016b(d, sp, HDOM = 18, BA = 22))$height
+  h <- function(sp) quiet(hd_huang2016b(d, sp, HDOM_species = 18, BA_species = 22))$height
   expect_equal(h("POPU.BAL"), eq1(d, 22, 18, c(20.2034, -0.0158, 0.2968, 0.0602, 1.1481)))
   expect_equal(h("BETU.PAP"), eq1(d, 22, 18, c(13.9495, 0.087, 0.2685, 0.0914, 1.0039)))
   expect_equal(h("DECID"), eq1(d, 22, 18, c(16.5495, 0.0545, 0.3163, 0.0857, 1.3305)))
@@ -161,14 +169,14 @@ test_that("predictions behave plausibly for all groups", {
           "PSEU.MEN", "LARI.LAR", "PINU.BAN", "DECID", "CONIF", "ALL")
   for (s in sp) {
     d <- c(0, 1, 5, 10, 20, 30, 40)
-    h <- quiet(hd_huang2016b(d, s, HDOM = 18, BA = 20))$height
+    h <- quiet(hd_huang2016b(d, s, HDOM_species = 18, BA_species = 20))$height
     expect_equal(h[1], 1.3, tolerance = 0.05, info = s)
     expect_true(all(diff(h) > 0), info = s)
     expect_true(all(h < 45), info = s)
     # taller dominant height -> taller trees (all b3 > 0)
     expect_true(
-      quiet(hd_huang2016b(20, s, HDOM = 25, BA = 20))$height >
-        quiet(hd_huang2016b(20, s, HDOM = 15, BA = 20))$height,
+      quiet(hd_huang2016b(20, s, HDOM_species = 25, BA_species = 20))$height >
+        quiet(hd_huang2016b(20, s, HDOM_species = 15, BA_species = 20))$height,
       info = s
     )
   }
@@ -177,7 +185,7 @@ test_that("predictions behave plausibly for all groups", {
 test_that("registry is wired", {
   info <- get_hd_model_info("huang2016b")
   expect_identical(info$engine, "hd_huang2016b")
-  expect_setequal(info$required_predictors, c("DBH", "HDOM", "BA"))
+  expect_setequal(info$required_predictors, c("DBH", "HDOM_species", "BA_species"))
   expect_false(any(c("ABIE.BAL", "ABIE.LAS") %in% info$species))
   expect_true(all(c("POPU.TRE", "PICE.GLA", "PINU.FLE") %in% info$species))
 })

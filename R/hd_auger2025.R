@@ -58,7 +58,7 @@
 #' `data-raw/Auger2025_model-spec.md`).
 #'
 #' @param DBH Numeric vector. Tree level. Diameter at breast height (1.3 m
-#'   above ground), in cm. Must be `> 0`.
+#'   above ground), in cm. Must be `>= 0`.
 #' @param species Character vector. Tree level. NFI species codes,
 #'   `"PICE.MAR"` or `"PINU.BAN"` (compact `"PICEMAR"` is accepted).
 #' @param variant Model variant: `"dbh"` (default), `"plot_mean_dbh"` or
@@ -126,7 +126,7 @@ hd_auger2025 <- function(DBH, species,
   if (!is.logical(keep_model_id) || length(keep_model_id) != 1L || is.na(keep_model_id)) {
     cli::cli_abort("{.arg keep_model_id} must be TRUE or FALSE.")
   }
-  assert_numeric_vec(DBH, "DBH", gt = 0, allow_na = TRUE)
+  assert_numeric_vec(DBH, "DBH", gte = 0, allow_na = TRUE)
   if (!is.character(species) && !is.factor(species)) {
     cli::cli_abort("{.arg species} must be a character vector.")
   }
@@ -159,15 +159,15 @@ hd_auger2025 <- function(DBH, species,
     assert_numeric_vec(DDOM, "DDOM", gte = 0, allow_na = TRUE)
   }
 
-  if (length(DBH) == 0L) {
+  v <- do.call(
+    .hd_recycle,
+    c(list(DBH = DBH, species = as.character(species)), preds[needed])
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) out$model_id <- character()
     return(out)
   }
-  v <- do.call(
-    assert_len_compat,
-    c(list(DBH = DBH, species = as.character(species)), preds[needed])
-  )
 
   p <- .auger2025_prepare(v$species, variant)
 
@@ -182,7 +182,13 @@ hd_auger2025 <- function(DBH, species,
   .hd_warn_out_of_range(v[c("DBH", needed)], lower = lower, upper = upper, fn = fn)
 
   if (variant == "dbh") {
-    height <- 1.3 + p$a1 * exp(-p$a2 * v$DBH^(-p$a3))
+    height <- ifelse(
+      v$DBH == 0,
+      ifelse(is.na(p$Species), NA_real_, 1.3),
+      1.3 + p$a1 * exp(-p$a2 * v$DBH^(-p$a3))
+    )
+    complete <- !is.na(v$DBH) & !is.na(p$Species)
+    bad <- complete & (!is.finite(height) | height < 1.3)
   } else {
     if (variant == "plot_mean_dbh") {
       asym <- p$a10 + p$a11 * v$DMEAN
@@ -196,18 +202,20 @@ hd_auger2025 <- function(DBH, species,
       1.3 + asym * (1 - exp(-rate * v$DBH))^p$a3,
       1.3 + asym * v$DBH^p$a3 / (rate + v$DBH^p$a3)
     )
+    complete <- !is.na(v$DBH) & !is.na(p$Species) & !is.na(asym) & !is.na(rate)
+    bad <- complete & (asym <= 0 | rate <= 0 | !is.finite(height) | height < 1.3)
   }
 
-  # Reachable far outside the data, e.g. jack pine "dominant" with
-  # DDOM >= 62.7 cm, where the rate term a20 + a22 * DDOM <= 0.
-  # Heights are otherwise > 1 m for all valid inputs.
-  bad <- is.na(height) & !is.na(v$DBH) & !is.na(p$Species)
-  if (variant != "dbh") bad <- bad & !is.na(asym) & !is.na(rate)
+  # Reachable outside the fitting data (e.g. jack pine "dominant" with
+  # DDOM >= 62.7 cm where rate <= 0, or tiny HDOM where asym <= 0).
   if (any(bad)) {
-    cli::cli_abort(c(
-      "{.fn {fn}} produced undefined heights for {sum(bad)} row{?s}.",
-      "i" = "Check that the predictors are within the calibration ranges of the source (Tableau 1)."
-    ))
+    cli::cli_abort(
+      c(
+        "{.fn {fn}} produced undefined heights for {sum(bad)} row{?s}.",
+        "i" = "Check that the predictors are within the calibration ranges of the source (Tableau 1)."
+      ),
+      class = "ctae_hd_domain_error"
+    )
   }
 
   out <- tibble::tibble(height = as.numeric(height))

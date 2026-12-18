@@ -15,6 +15,7 @@ vignettes/.quarto/_freeze/
 # Ignore scratch files in tmp/ while allowing shared benchmarks.
 /tmp/*
 !/tmp/generate_si_nigh2009_comparison_values.R
+!/tmp/generate_hd_auger2025_comparison_values.R
 !/tmp/agb_campbell1985_comparison_values.csv
 !/tmp/generate_agb_campbell1985_comparison_values.R
 !/tmp/generate_agb_freedman1982_comparison_values.R

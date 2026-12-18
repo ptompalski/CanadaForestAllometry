@@ -111,15 +111,15 @@ hd_sharmazhang2004 <- function(DBH, species,
     )
   }
 
-  if (length(DBH) == 0L) {
+  v <- do.call(
+    .hd_recycle,
+    c(list(DBH = DBH, species = as.character(species)), preds[needed])
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) out$model_id <- character()
     return(out)
   }
-  v <- do.call(
-    assert_len_compat,
-    c(list(DBH = DBH, species = as.character(species)), preds[needed])
-  )
 
   p <- .sharmazhang2004_prepare(v$species, variant)
 
@@ -133,19 +133,14 @@ hd_sharmazhang2004 <- function(DBH, species,
   }
   .hd_warn_out_of_range(x_rng, lower = lower, upper = upper, fn = fn)
 
-  height <- if (variant == "eq2") {
-    1.3 + p$alpha * v$BA^p$delta * (1 - exp(-p$beta * v$TPH^p$phi * v$DBH))
+  if (variant == "eq2") {
+    height <- 1.3 + p$alpha * v$BA^p$delta * (1 - exp(-p$beta * v$TPH^p$phi * v$DBH))
+    complete <- !is.na(p$Species) & !is.na(v$DBH) & !is.na(v$BA) & !is.na(v$TPH)
   } else {
-    1.3 + p$alpha * (1 - exp(-p$beta * v$DBH))^p$gamma
+    height <- 1.3 + p$alpha * (1 - exp(-p$beta * v$DBH))^p$gamma
+    complete <- !is.na(p$Species) & !is.na(v$DBH)
   }
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height < 1.3))) {
-    # nocov start
-    # Defensive: alpha, beta (and gamma) > 0 give heights in [1.3, 1.3 + asymptote).
-    cli::cli_abort("{.fn {fn}} produced non-finite heights or heights below 1.3 m.")
-    # nocov end
-  }
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
 
   out <- tibble::tibble(height = as.numeric(height))
   if (keep_model_id) {

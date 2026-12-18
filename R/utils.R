@@ -236,28 +236,33 @@ standardize_ecozone <- function(ecozone) {
     cli::cli_abort("Limits supplied for unknown input{?s}: {.arg {extra}}.")
   }
 
-  bullets <- character()
-  rows_all <- integer()
+  by_arg <- list()
   for (nm in names(x)) {
     v <- x[[nm]]
     lo <- lower[[nm]] %||% NA_real_
     hi <- upper[[nm]] %||% NA_real_
     out <- !is.na(v) & ((!is.na(lo) & v < lo) | (!is.na(hi) & v > hi))
-    rows <- which(out)
-    if (length(rows) == 0L) next
+    by_arg[[nm]] <- which(out)
+  }
+  .warn_range_rows(by_arg, fn, range_desc, class, max_rows)
+}
 
-    rows_all <- union(rows_all, rows)
+# internal
+.warn_range_rows <- function(by_arg, fn, range_desc, class, max_rows) {
+  by_arg <- by_arg[lengths(by_arg) > 0L]
+  if (!length(by_arg)) return(invisible(integer()))
+
+  bullets <- vapply(names(by_arg), function(nm) {
+    rows <- by_arg[[nm]]
     shown <- rows[seq_len(min(length(rows), max_rows))]
     more <- if (length(rows) > max_rows) paste0(" and ", length(rows) - max_rows, " more") else ""
-    bullets <- c(bullets, paste0(
+    paste0(
       "`", nm, "`: ", length(rows), " row", if (length(rows) > 1L) "s" else "",
       " (", paste(shown, collapse = ", "), more, ")"
-    ))
-  }
-  if (length(bullets) == 0L) {
-    return(invisible(integer()))
-  }
+    )
+  }, character(1))
 
+  rows_all <- sort(unique(unlist(by_arg, use.names = FALSE)))
   n_out <- length(rows_all)
   names(bullets) <- rep("*", length(bullets))
   cli::cli_warn(
@@ -265,9 +270,10 @@ standardize_ecozone <- function(ecozone) {
       "{.fn {fn}}: {n_out} row{?s} outside {range_desc}; predictions are extrapolated.",
       bullets
     ),
-    class = class
+    class = class, by_arg = by_arg, fn = fn, range_desc = range_desc,
+    max_rows = max_rows
   )
-  invisible(sort(rows_all))
+  invisible(rows_all)
 }
 
 # internal

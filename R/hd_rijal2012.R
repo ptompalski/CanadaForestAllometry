@@ -114,14 +114,14 @@ hd_rijal2012 <- function(DBH, species, CSI, CCF, BAL,
   assert_numeric_vec(BAL, "BAL", gte = 0, allow_na = TRUE)
   model_id <- paste0("rijal2012_", variant)
 
-  if (length(DBH) == 0L) {
+  v <- .hd_recycle(
+    DBH = DBH, species = as.character(species), CSI = CSI, CCF = CCF, BAL = BAL
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) out$model_id <- character()
     return(out)
   }
-  v <- assert_len_compat(
-    DBH = DBH, species = as.character(species), CSI = CSI, CCF = CCF, BAL = BAL
-  )
 
   p <- .rijal2012_prepare(v$species, variant)
 
@@ -137,12 +137,29 @@ hd_rijal2012 <- function(DBH, species, CSI, CCF, BAL,
   expo <- p$c2 + p$c4 * log(v$CCF + 1) + c5 * v$BAL
   bad <- which(!is.na(expo) & expo <= 0)
   if (length(bad) > 0L) {
-    cli::cli_abort(c(
-      "{.fn {fn}}: exponent c2 + c4*ln(CCF + 1) + c5*BAL is non-positive for row{?s} {bad}.",
-      "i" = "`CCF` or `BAL` are far outside the fitting data; check the inputs."
-    ))
+    cli::cli_abort(
+      c(
+        "{.fn {fn}}: exponent c2 + c4*ln(CCF + 1) + c5*BAL is non-positive for row{?s} {bad}.",
+        "i" = "`CCF` or `BAL` are far outside the fitting data; check the inputs."
+      ),
+      class = "ctae_hd_domain_error"
+    )
   }
-  height <- 1.37 + (p$c0 + v$CSI^p$c3) * (1 - exp(-p$c1 * v$DBH))^expo
+  asym <- p$c0 + v$CSI^p$c3
+  bad_asym <- which(!is.na(asym) & asym <= 0)
+  if (length(bad_asym) > 0L) {
+    cli::cli_abort(
+      c(
+        "{.fn {fn}}: asymptotic height term c0 + CSI^c3 is non-positive for row{?s} {bad_asym}.",
+        "i" = "`CSI` is outside the fitting data; check the inputs."
+      ),
+      class = "ctae_hd_domain_error"
+    )
+  }
+  height <- 1.37 + asym * (1 - exp(-p$c1 * v$DBH))^expo
+  complete <- !is.na(p$Species) & !is.na(v$DBH) & !is.na(v$CSI) &
+    !is.na(v$CCF) & !is.na(v$BAL)
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.37)
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {

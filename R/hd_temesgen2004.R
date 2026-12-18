@@ -119,17 +119,17 @@ hd_temesgen2004 <- function(DBH, species, BAL = NULL, TPH = NULL, BA = NULL,
   variant <- if (use_m7) "m7" else "m2"
   model_id <- paste0("temesgen2004_", variant)
 
-  if (length(DBH) == 0L) {
-    out <- tibble::tibble(height = numeric())
-    if (keep_model_id) out$model_id <- character()
-    return(out)
-  }
   v <- if (use_m7) {
-    assert_len_compat(
+    .hd_recycle(
       DBH = DBH, species = as.character(species), BAL = BAL, TPH = TPH, BA = BA
     )
   } else {
-    assert_len_compat(DBH = DBH, species = as.character(species))
+    .hd_recycle(DBH = DBH, species = as.character(species))
+  }
+  if (length(v$DBH) == 0L) {
+    out <- tibble::tibble(height = numeric())
+    if (keep_model_id) out$model_id <- character()
+    return(out)
   }
 
   p <- .temesgen2004_prepare(v$species, variant)
@@ -156,24 +156,23 @@ hd_temesgen2004 <- function(DBH, species, BAL = NULL, TPH = NULL, BA = NULL,
     shape <- p$a5 + z(p$a6) * v$BAL
     bad <- which(!is.na(asym) & !is.na(shape) & (asym <= 0 | shape <= 0))
     if (length(bad) > 0L) {
-      cli::cli_abort(c(
-        "{.fn {fn}}: Model 7 asymptote or shape parameter is non-positive for row{?s} {bad}.",
-        "i" = "`BAL`, `TPH` or `BA` are far outside the fitting data; use Model 2 or check the inputs."
-      ))
+      cli::cli_abort(
+        c(
+          "{.fn {fn}}: Model 7 asymptote or shape parameter is non-positive for row{?s} {bad}.",
+          "i" = "`BAL`, `TPH` or `BA` are far outside the fitting data; use Model 2 or check the inputs."
+        ),
+        class = "ctae_hd_domain_error"
+      )
     }
+    complete <- !is.na(p$Species) & !is.na(v$DBH) & !is.na(v$BAL) &
+      !is.na(v$TPH) & !is.na(v$BA)
   } else {
     asym <- p$a1
     shape <- p$a5
+    complete <- !is.na(p$Species) & !is.na(v$DBH)
   }
   height <- 1.3 + asym * (1 - exp(-p$b * v$DBH^shape))
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: positive a, b and c give finite heights >= 1.3 m.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
-  }
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {
