@@ -1233,7 +1233,7 @@ parameters_Carmean1989 <- readr::read_csv(
     figure_no = as.integer(figure_no),
     years_to_bh = suppressWarnings(as.numeric(years_to_bh))
   ) %>%
-  filter(figure_no %in% c(3, 6, 11, 13, 14, 34, 48, 51, 53, 57, 127)) %>%
+  filter(figure_no %in% c(3, 6, 11, 13, 14, 34, 48, 51, 53, 57, 126, 127)) %>%
   mutate(
     Species = case_when(
       figure_no == 3 ~ "ACER.SAH",
@@ -1246,6 +1246,7 @@ parameters_Carmean1989 <- readr::read_csv(
       figure_no == 51 ~ "TILI.AME",
       figure_no == 53 ~ "ULMU.AME",
       figure_no == 57 ~ "CHAM.THY",
+      figure_no == 126 ~ "THUJ.OCC",
       figure_no == 127 ~ "TSUG.CAN",
       TRUE ~ NA_character_
     )
@@ -1314,6 +1315,14 @@ parameters_QC_IQS2013 <- readr::read_csv(
     equation_used,
     raw_pdf_row
   )
+
+stopifnot(
+  all(parameters_QC_IQS2013$pseudo_r2 <= 1, na.rm = TRUE),
+  !anyDuplicated(select(
+    parameters_QC_IQS2013, curve_set, Species,
+    region_ecologique, subregion_ecologique, type_ecologique
+  ))
+)
 
 qc_iqs_ecological_keys_2013 <- readr::read_csv(
   "data-raw/qc_iqs_ecological_keys_2013.csv",

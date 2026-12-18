@@ -138,7 +138,7 @@ si_cieszewski1993 <- function(age, height = NULL, si = NULL, species) {
 
   assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
   # Site index / height must exceed breast height (1.3 m) for a valid curve.
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 1.3, allow_na = FALSE)
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   species_std <- standardize_species_code(species)
   pars <- .cieszewski1993_parameters()

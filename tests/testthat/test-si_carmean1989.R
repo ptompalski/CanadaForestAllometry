@@ -216,3 +216,11 @@ testthat::test_that(".carmean1989_prepare validates zero-length inputs", {
     ignore.case = TRUE
   )
 })
+
+test_that("northern white-cedar uses Carmean Figure 126 in both directions", {
+  age <- c(30, 50, 80)
+  height <- si_carmean1989(age = age, si = 50 / 3.28084, species = "THUJ.OCC")
+  expect_equal(height$height, c(10.1774563, 15.2724076, 20.6499019), tolerance = 1e-7)
+  si <- si_carmean1989(age = age, height = c(30, 50, 70) / 3.28084, species = "THUJ.OCC")
+  expect_equal(si$si, c(13.6913288, 15.2063888, 15.7450353), tolerance = 1e-7)
+})

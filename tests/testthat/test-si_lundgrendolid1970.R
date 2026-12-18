@@ -282,3 +282,14 @@ testthat::test_that(".lundgrendolid1970_prepare validates zero-length inputs", {
     ignore.case = TRUE
   )
 })
+test_that("Lundgren-Dolid notes the source age limit only for the affected balsam fir curve", {
+  rlang::local_options(rlib_message_verbosity = "verbose", CanadaForestAllometry.quiet = FALSE)
+  expect_message(
+    si_lundgrendolid1970(age = 19, si = 15, species = "ABIE.BAL"),
+    "at least 20 years"
+  )
+  expect_no_message(si_lundgrendolid1970(age = 20, si = 15, species = "ABIE.BAL"))
+  expect_no_message(si_lundgrendolid1970(
+    age = 19, si = 15, species = "ABIE.BAL", variant = "monomolecular"
+  ))
+})

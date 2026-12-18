@@ -203,6 +203,20 @@ standardize_ecozone <- function(ecozone) {
   AT = NA_character_
 )
 
+.normalize_bc_bec_zone <- function(bec_zone, extra_codes = character(),
+                                   call = rlang::caller_env()) {
+  bec <- toupper(trimws(as.character(bec_zone)))
+  valid <- c(names(.bc_bec_regions), extra_codes)
+  bad <- setdiff(unique(bec[!is.na(bec)]), valid)
+  if (length(bad)) {
+    cli::cli_abort(c(
+      "Unknown {.arg bec_zone} code{?s}: {.val {bad}}.",
+      "i" = "Valid codes: {.val {valid}}."
+    ), call = call)
+  }
+  bec
+}
+
 .agb_warn_out_of_range <- function(x, lower, upper, fn) {
   .warn_out_of_range(
     x, lower, upper, fn,
@@ -299,11 +313,40 @@ standardize_ecozone <- function(ecozone) {
 
 # internal
 .mcdill_amateis_height <- function(age, si, base_age, a0, a1) {
+  .mcdill_amateis_check_bound(si, a0, "si")
   a0 / (1 - (1 - a0 / si) * (base_age / age)^a1)
 }
 
 
 # internal
 .mcdill_amateis_si <- function(age, height, base_age, a0, a1) {
+  .mcdill_amateis_check_bound(height, a0, "height")
   a0 / (1 - (1 - a0 / height) * (age / base_age)^a1)
+}
+
+.mcdill_amateis_check_bound <- function(x, asymptote, arg) {
+  rows <- which(x >= asymptote)
+  if (length(rows)) {
+    cli::cli_abort(c(
+      "{.arg {arg}} must be strictly below the McDill-Amateis upper asymptote in the model's height datum.",
+      "i" = "Rows: {.val {rows}}; upper limits (m): {.val {rep_len(asymptote, length(x))[rows]}}."
+    ), class = "cfa_si_domain")
+  }
+}
+
+.si_log1mexp <- function(x) {
+  close <- which(x > log(0.5))
+  out <- log1p(-exp(x))
+  out[close] <- log(-expm1(x[close]))
+  out
+}
+
+.si_check_zero_prediction <- function(x, quantity, engine) {
+  rows <- which(x == 0)
+  if (length(rows)) {
+    cli::cli_abort(c(
+      "Zero {quantity} prediction in {.fn {engine}}; the model requires a positive result.",
+      "i" = "Rows: {.val {rows}}. The inputs may cause numerical underflow."
+    ), class = "cfa_si_domain")
+  }
 }

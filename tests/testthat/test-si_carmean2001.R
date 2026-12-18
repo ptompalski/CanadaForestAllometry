@@ -51,22 +51,17 @@ test_that("si_carmean2001 rejects si / height at or below breast height", {
   expect_error(si_carmean2001(age = 25, height = 1.0), "1.3")
 })
 
-test_that("si_carmean2001 aborts on non-finite height from out-of-domain si", {
-  # A site index far above the model's domain yields a non-finite height and
-  # the forward prediction aborts.
+test_that("si_carmean2001 rejects SI above the Newnham limit", {
   expect_error(
-    suppressWarnings(si_carmean2001(age = 25, si = 60)),
-    "Non-finite height"
+    si_carmean2001(age = 25, si = 60),
+    class = "cfa_si_domain"
   )
 })
 
 test_that("si_carmean2001 aborts on non-invertible height", {
-  # A height above the maximum attainable by the curve cannot be bracketed to a
-  # site index; the inverse solver returns NaN and aborts. This also exercises
-  # the adaptive bracket-expansion path.
   expect_error(
-    suppressWarnings(si_carmean2001(age = 20, height = 60)),
-    "Non-finite site index"
+    si_carmean2001(age = 20, height = 60),
+    class = "cfa_si_domain"
   )
 })
 

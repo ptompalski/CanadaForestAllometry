@@ -79,17 +79,14 @@ test_that("si_goudie1984 rejects unsupported species", {
   expect_error(si_goudie1984(age = 50, si = 18, species = "PSEU.MEN"))
 })
 
-test_that("si_goudie1984 aborts on non-finite predictions from degenerate inputs", {
-  # si in (1.0, 1.3] makes log(si - 1.3) non-finite -> height prediction aborts.
+test_that("si_goudie1984 checks the logarithm domains before evaluation", {
   expect_error(
-    suppressWarnings(si_goudie1984(age = 30, si = 1.2, species = "PINU.CON")),
-    "Non-finite height"
+    si_goudie1984(age = 30, si = 1.2, species = "PINU.CON"),
+    class = "cfa_si_domain"
   )
-  # height at/below breast height (1.3 m) has no invertible site index ->
-  # site-index prediction aborts.
   expect_error(
     si_goudie1984(age = 30, height = 1.1, species = "PICE.GLA"),
-    "Non-finite site index"
+    class = "cfa_si_domain"
   )
 })
 

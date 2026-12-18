@@ -1,7 +1,9 @@
 #' Carmean (1996) site index models for northwest Ontario
 #'
-#' Implementation of the northwest Ontario site-index equations documented in
-#' Carmean (1996) and the appendix equations transcribed from that report.
+#' Implementation of northwest Ontario site-index equations. The jack pine,
+#' black spruce and trembling aspen curves are documented in the later Ontario
+#' MIST project summary appended to the available copy of Carmean (1996)
+#' (PDF pp. 139-145), not in the original 1996 appendices.
 #'
 #' \strong{Species coverage:} \code{PINU.BAN}, \code{PICE.MAR},
 #' \code{PICE.GLA}, \code{ABIE.BAL}, \code{POPU.TRE}, \code{BETU.PAP},
@@ -125,11 +127,13 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
       "i" = "Check inputs and species-specific parameters."
     ))
   }
-  if (any(si_est < 0)) {
-    cli::cli_abort(c(
-      "Negative site index prediction generated in {.fn si_carmean1996}.",
-      "i" = "Check inputs and species-specific parameters."
-    ))
+  si_floor <- ifelse(
+    df$model_family == "family_metric_ft_no_subtract",
+    df$source_height_offset, df$source_si_offset
+  ) / df$source_length_factor
+  if (any(si_est <= si_floor)) {
+    cli::cli_abort("Estimated site index is at or below the forward model's breast-height limit.",
+                   class = "cfa_si_domain")
   }
 
   dplyr::tibble(si = si_est)
@@ -244,81 +248,25 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
 # internal
 .carmean1996_height_family_k <- function(age, si, pars) {
-  offset <- pars$source_si_offset[[1]]
-  base_age <- pars$si_base_age_bh[[1]]
-
-  if (si <= offset) {
-    cli::cli_abort(
-      "{.arg si} must be > {format(offset, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
-    )
-  }
-
-  s <- si - offset
-  a_term <- pars$h_a[[1]] * (s^pars$h_b[[1]])
-  p_term <- pars$h_c[[1]] * (s^pars$h_d[[1]])
-  k_term <- 1 - (s / a_term)^(1 / p_term)
-
-  offset + a_term * (1 - k_term^(age / base_age))^p_term
+  .carmean_newnham_height_one(
+    age, si, .carmean1996_newnham_parameters(pars), "si_carmean1996",
+    offset = pars$source_si_offset[[1]]
+  )
 }
 
 
 # internal
 .carmean1996_si_family_k <- function(age, height, pars) {
-  offset <- pars$source_si_offset[[1]]
-
-  if (height <= offset) {
-    cli::cli_abort(
-      "{.arg height} must be > {format(offset, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
-    )
-  }
-
-  f <- function(si) {
-    .carmean1996_height_family_k(age = age, si = si, pars = pars) - height
-  }
-
-  lower <- offset + 1e-6
-  upper <- max(60, height * 3)
-  bracket <- NULL
-
-  for (iter in seq_len(8)) {
-    grid <- unique(c(lower, seq(lower + 0.25, upper, length.out = 300)))
-    vals <- vapply(grid, f, numeric(1))
-    keep <- is.finite(vals)
-    grid <- grid[keep]
-    vals <- vals[keep]
-
-    if (length(vals) >= 2L) {
-      exact <- which(abs(vals) < 1e-12)
-      if (length(exact) > 0L) {
-        return(grid[exact[[1]]])
-      }
-
-      idx <- which(vals[-1] * vals[-length(vals)] < 0)
-      if (length(idx) > 0L) {
-        i <- idx[[1]]
-        bracket <- c(grid[[i]], grid[[i + 1L]])
-        break
-      }
-    }
-
-    upper <- upper * 2
-  }
-
-  if (is.null(bracket)) {
-    cli::cli_abort(c(
-      "Failed to bracket a site-index solution in {.fn si_carmean1996}.",
-      "i" = "Check that age, height, and species are within model domain."
-    ))
-  }
-
-  stats::uniroot(
-    f,
-    lower = bracket[[1]],
-    upper = bracket[[2]],
-    tol = .Machine$double.eps^0.25
-  )$root
+  .carmean_newnham_si_one(
+    age, height, .carmean1996_newnham_parameters(pars), "si_carmean1996",
+    offset = pars$source_si_offset[[1]]
+  )
 }
 
+.carmean1996_newnham_parameters <- function(pars) {
+  stats::setNames(as.list(pars[c("h_a", "h_b", "h_c", "h_d", "si_base_age_bh")]),
+                  c("b1", "b2", "b3", "b4", "base_age"))
+}
 
 # internal
 .carmean1996_height_black_spruce <- function(age, si, pars) {
@@ -327,7 +275,8 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
   if (si <= offset) {
     cli::cli_abort(
-      "{.arg si} must be > {format(offset, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
+      "{.arg si} must be > {format(offset, trim = TRUE)} for species {.val {pars$Species[[1]]}}.",
+      class = "cfa_si_domain"
     )
   }
 
@@ -345,7 +294,8 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
   if (height <= offset) {
     cli::cli_abort(
-      "{.arg height} must be > {format(offset, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
+      "{.arg height} must be > {format(offset, trim = TRUE)} for species {.val {pars$Species[[1]]}}.",
+      class = "cfa_si_domain"
     )
   }
 
@@ -363,6 +313,7 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 .carmean1996_height_metric_ft_no_subtract <- function(age, si, pars) {
   lf <- pars$source_length_factor[[1]]
   h0 <- pars$source_height_offset[[1]]
+  assert_numeric_vec(si, "si", gt = h0 / lf, bounds_class = "cfa_si_domain")
 
   (h0 +
     pars$h_a[[1]] *
@@ -375,6 +326,7 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 .carmean1996_si_metric_ft_no_subtract <- function(age, height, pars) {
   lf <- pars$source_length_factor[[1]]
   h0 <- pars$source_height_offset[[1]]
+  assert_numeric_vec(height, "height", gt = h0 / lf, bounds_class = "cfa_si_domain")
 
   (h0 +
     pars$si_a[[1]] *
@@ -391,7 +343,8 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
   if (lf * si <= s0) {
     cli::cli_abort(
-      "{.arg si} must be > {format(s0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
+      "{.arg si} must be > {format(s0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}.",
+      class = "cfa_si_domain"
     )
   }
 
@@ -409,7 +362,8 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
   if (lf * height <= h0) {
     cli::cli_abort(
-      "{.arg height} must be > {format(h0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
+      "{.arg height} must be > {format(h0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}.",
+      class = "cfa_si_domain"
     )
   }
 
@@ -428,7 +382,8 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
   if (lf * si <= s0) {
     cli::cli_abort(
-      "{.arg si} must be > {format(s0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
+      "{.arg si} must be > {format(s0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}.",
+      class = "cfa_si_domain"
     )
   }
 
@@ -446,7 +401,8 @@ si_carmean1996 <- function(age, height = NULL, si = NULL, species) {
 
   if (lf * height <= h0) {
     cli::cli_abort(
-      "{.arg height} must be > {format(h0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}."
+      "{.arg height} must be > {format(h0 / lf, trim = TRUE)} for species {.val {pars$Species[[1]]}}.",
+      class = "cfa_si_domain"
     )
   }
 

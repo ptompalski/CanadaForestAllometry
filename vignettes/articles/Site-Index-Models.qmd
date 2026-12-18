@@ -224,7 +224,10 @@ plot_si_curves <- function(
   plot_si_values <- model_row$plot_si_values[[1]]
   x_axis_label <- si_age_axis_label(model_row)
   definitions <- model_row$scientific_definitions[[1]]
-  native <- definitions[definitions$condition %in% c("native", "total_height=TRUE"), ]
+  call_fixed <- model_row$plot_args[[1]]
+  total_height <- call_fixed$total_height
+  if (is.null(total_height)) total_height <- TRUE
+  native <- definitions[definitions$condition %in% c("native", paste0("total_height=", total_height)), ]
   y_axis_label <- if (any(native$height_datum == "unresolved")) {
     "Height (m)"
   } else if (any(native$height_datum == "above_breast_height")) {
@@ -244,8 +247,6 @@ plot_si_curves <- function(
       ggplot2::ggtitle(paste0(model_name, "()"))
     return(list(plot = p, n_rows = 1L, n_species = 0L))
   }
-
-  call_fixed <- model_row$fixed_args[[1]]
 
   if (!is.na(age_domain_max)) {
     age_max <- min(age_max, age_domain_max)
@@ -366,7 +367,7 @@ plot_si_curves <- function(
 }
 
 plot_lafleche_examples <- function(model_row, facet_ncol = 4) {
-  curve_set <- model_row$fixed_args[[1]]$curve_set
+  curve_set <- model_row$plot_args[[1]]$curve_set
 
   example_keys <- tibble::tribble(
     ~species,     ~ecological_region, ~ecological_subregion, ~ecological_type, ~label,
@@ -534,6 +535,10 @@ for (i in seq_len(nrow(reg))) {
       "the function's default is 25 years since planting.\n\n", sep = ""
     )
   }
+  if (identical(x$age_basis[[1]], "breast_height_age") &&
+      isTRUE(x$plot_args[[1]]$base_age == 25)) {
+    cat("The curves use SI25 measured above breast height at breast-height age 25.\n\n")
+  }
 
   if (!isTRUE(x$supports_predict_height[[1]]) || isTRUE(x$requires_gi[[1]])) {
     cat("_No height curve graphic is available for this variant._\n\n")
@@ -589,7 +594,7 @@ for (i in seq_len(nrow(reg))) {
       cat("#### ", scenario_label, "\n\n", sep = "")
     }
     if (identical(x$engine[[1]], "si_lafleche2013")) {
-      curve_set <- x$fixed_args[[1]]$curve_set
+      curve_set <- x$plot_args[[1]]$curve_set
       cat(
         "This model predicts height from species and ecological classification. ",
         "The figure shows examples from the ", curve_set, " curve set.\n\n",

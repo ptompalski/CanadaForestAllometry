@@ -124,6 +124,7 @@ si_kerbowling1991 <- function(age, height = NULL, si = NULL, species) {
       ))
     }
 
+    .si_check_zero_prediction(h, "height", "si_kerbowling1991")
     return(dplyr::tibble(height = h))
   }
 
@@ -159,6 +160,7 @@ si_kerbowling1991 <- function(age, height = NULL, si = NULL, species) {
   }
   # nocov end
 
+  .si_check_zero_prediction(si_est, "site index", "si_kerbowling1991")
   dplyr::tibble(si = si_est)
 }
 
@@ -182,7 +184,7 @@ si_kerbowling1991 <- function(age, height = NULL, si = NULL, species) {
   species <- recycled$species
 
   assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   species_std <- standardize_species_code(species)
 

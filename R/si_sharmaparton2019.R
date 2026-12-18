@@ -179,7 +179,8 @@ si_sharmaparton2019 <- function(age, height = NULL, si = NULL, base_age = 50, to
     if (isTRUE(total_height)) {
       if (any(out$x <= 1.3)) {
         cli::cli_abort(
-          "{.arg height} must contain values > 1.3 when {.arg total_height = TRUE}."
+          "{.arg height} must contain values > 1.3 when {.arg total_height = TRUE}.",
+          class = "cfa_si_domain"
         )
       }
       out$height <- out$x - 1.3

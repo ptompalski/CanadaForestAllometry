@@ -38,7 +38,8 @@ older-age curve at age 20.
 \details{
 \strong{Species coverage:} \code{PINU.RES}.
 
-\strong{Geographic use:} Ontario
+\strong{Geographic use:} the curve was developed for the U.S. Lake States
+(Michigan, Minnesota, and Wisconsin). Ontario use is a geographic proxy.
 
 \strong{Age definition note:} \code{age} is stand age from seed (years)
 

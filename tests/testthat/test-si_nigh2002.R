@@ -1,11 +1,8 @@
 # tests/testthat/test-si_nigh2002.R
 # testthat 3e. Nigh, Krestov & Klinka (2002) trembling aspen height-age model.
 #
-# NOTE: the source prints no worked example or reference table, so there is no
-# Tier-1 source-fidelity test. The strongest fidelity guards available from the
-# published equation are the exact-at-base-age identity (height == si at BHA 50)
-# and the predict->invert round-trip; both are checked below. The comparison-CSV
-# test is a regression guard on this implementation, not a source benchmark.
+# The comparison CSV checks implementation regression; the scenario on p. 211
+# provides independent source values.
 
 test_that("si_nigh2002 returns a well-formed tibble (predict height)", {
   out <- si_nigh2002(age = c(25, 50, 80), si = c(12, 18, 24))
@@ -45,17 +42,26 @@ test_that("si_nigh2002 rejects unknown bec_zone", {
   expect_error(si_nigh2002(age = 50, si = 18, bec_zone = "XYZ"))
 })
 
+test_that("si_nigh2002 uses the base fit only for absent or unsampled zones", {
+  out <- si_nigh2002(30, height = 15, bec_zone = c("SBS", "ESSF", NA_character_))
+  expect_equal(out$si, c(
+    si_nigh2002(30, height = 15, bec_zone = "SBS")$si,
+    rep(si_nigh2002(30, height = 15)$si, 2)
+  ))
+  expect_false(isTRUE(all.equal(out$si[1], out$si[2])))
+})
+
 test_that("si_nigh2002 aborts on non-finite predictions from degenerate inputs", {
   # si in (0, 1.3] makes log(si - 1.3) non-finite -> height prediction aborts.
   expect_error(
-    suppressWarnings(si_nigh2002(age = 30, si = 0.5)),
-    "Non-finite height"
+    si_nigh2002(age = 30, si = 0.5),
+    class = "cfa_si_domain"
   )
   # height at/below breast height (1.3 m) has no invertible site index ->
   # site-index prediction aborts.
   expect_error(
     si_nigh2002(age = 30, height = 1.0),
-    "Non-finite site index"
+    class = "cfa_si_domain"
   )
 })
 
@@ -141,4 +147,13 @@ test_that("si_nigh2002 round-trips si -> height -> si over a grid", {
     USE.NAMES = FALSE
   )
   expect_equal(si_rec, ref$si, tolerance = 1e-4)
+})
+
+test_that("Nigh 2002 reproduces the published ICH and BWBS scenario", {
+  # p. 211, scenarios 1 and 3, breast-height age 15.
+  zones <- c("ICH", "BWBS")
+  h <- si_nigh2002(15, si = 10, bec_zone = zones)$height
+  expect_lt(max(abs(h - c(3.43, 4.23))), 0.015)
+  index <- si_nigh2002(15, height = 4, bec_zone = zones)$si
+  expect_lt(max(abs(index - c(12, 9.5))), 0.25)
 })

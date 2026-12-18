@@ -16,8 +16,8 @@ predicted.}
 height). If provided, \code{height} is predicted.}
 
 \item{bec_zone}{Optional character vector selecting the extended (per-zone)
-model. One of \code{"BWBS"}, \code{"ICH"}, \code{"IDF"}, \code{"MS"}, \code{"SBPS"}, \code{"SBS"}. When
-\code{NULL} (default) the general base model is used.}
+model for \code{"BWBS"}, \code{"ICH"}, \code{"IDF"}, \code{"MS"}, \code{"SBPS"} and \code{"SBS"}.
+\code{NULL} (default), \code{NA} and valid unsampled zones use the base model.}
 }
 \value{
 A tibble with a single column:
@@ -47,8 +47,8 @@ model returns \code{height = si} exactly at breast-height age 50.
 where \eqn{a_0, a_1, a_2} are either the general \strong{base-model} coefficients
 (used anywhere in BC, or when the biogeoclimatic zone is unknown) or the
 \strong{extended-model} coefficients for six biogeoclimatic zones. Supply
-\code{bec_zone} to use the extended model; leave it \code{NULL} (the default) for the
-base model.
+a sampled \code{bec_zone} to use the extended model. Other valid BC zones and
+missing zones use the base model.
 
 To estimate site index, the function finds the \eqn{SI} value that
 reproduces the supplied height at the given age.

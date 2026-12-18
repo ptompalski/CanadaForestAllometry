@@ -171,19 +171,25 @@
     "augerward2021", "plantation", "unresolved", "Jack pine or black spruce plantations", "Quebec", "Mean of the 100 tallest planted trees/ha", "R/si_augerward2021.R:3-18",
     "pregent2010", "plantation", "unresolved", "White spruce plantations", "Quebec", "Mean of the 100 tallest trees/ha", "R/si_pregent2010.R:3-19",
     "pregent2016", "plantation", "unresolved", "Norway spruce plantations", "Quebec", "Mean of the 100 tallest trees/ha", "R/si_pregent2016.R:3-19",
-    "sharma2015", "plantation", "unresolved", "Jack pine or black spruce plantations", "Northern Ontario", "Dominant/codominant height; mean of three sampled trees/plot", "Sharma et al. 2015, methods, pp. 3-4",
+    "sharma2015", "plantation", "Even-aged", "Monospecific jack pine or black spruce plantations", "Northern Ontario", "Dominant/codominant height; mean of three sampled trees/plot", "Sharma et al. 2015, abstract and Methods",
     "sharmaparton2018a", "plantation", "Even-aged", "Monospecific white spruce plantations", "Ontario", "Average of three dominant/codominant trees/site", "Sharma and Parton 2018 white spruce paper, pp. 2-4",
-    "sharmaparton2018b", "plantation", "unresolved", "Red pine plantations", "Ontario", "Largest suitable planted tree/plot; three plots/site", "Sharma and Parton 2018 red pine paper, pp. 2-3",
-    "sharmaparton2019", "plantation", "unresolved", "White pine plantations", "Ontario", "Sampled dominant/codominant height trajectories", "R/si_sharmaparton2019.R:3-9; source methods, pp. 2-4",
-    "sharma2021", "natural", "unresolved", "Mixed jack pine/black spruce stands; not a universal composition threshold", "Ontario", "Sampled dominant/codominant height", "R/si_sharma2021.R:1-10; source methods, p. 2",
+    "sharmaparton2018b", "plantation", "Even-aged", "Monospecific red pine plantations", "Ontario", "Largest suitable planted tree/plot; three plots/site", "Sharma and Parton 2018 red pine paper, abstract and Methods",
+    "sharmaparton2019", "plantation", "Even-aged", "Monospecific white pine plantations", "Ontario", "Sampled dominant/codominant height trajectories", "Sharma and Parton 2019, abstract and Methods",
+    "sharma2021", "natural", "Even-aged", "Mixed jack pine/black spruce stands; not a universal composition threshold", "Ontario", "Sampled dominant/codominant height", "Sharma 2021, Trees, Forests and People 5:100089, abstract and Methods",
     "sharmareid2018", "natural", "Even-aged, fully stocked, undisturbed", "Jack pine or black spruce", "Northern Ontario", "Dominant/codominant height above breast height (1.3 m)", "Sharma and Reid 2018, Forest Science 64:33-40, pp. 34-35; p. 38, Figure 2",
-    "sharma2022", "natural", "unresolved", "Mixed black spruce/aspen stands", "Ontario", "Mean dominant/codominant height; three sampled trees/species/site", "Sharma 2022, Forests 13:430, pp. 2-3",
+    "sharma2022", "natural", "Even-aged", "Mixed black spruce/aspen stands", "Ontario", "Mean dominant/codominant height; three sampled trees/species/site", "Sharma 2022, Forests 13:430, pp. 2-3",
     "nigh1997", "unresolved", "unresolved", "Sitka spruce", "Coastal British Columbia", "Site/top height; suitable largest-diameter trees", "R/si_nigh1997.R:1-4; Nigh 1997, pp. 363, 366",
     "nigh1998", "unresolved", "unresolved", "Western hemlock", "Interior British Columbia", "Source-specific site height; not an unrestricted sampling rule", "R/si_nigh1998.R:1-5",
     "nigh1998_gi", "unresolved", "unresolved", "Western hemlock", "Interior British Columbia", "Age-specific growth intercept, not measured-height inversion", "R/si_nigh1998_gi.R:1-24",
     "nigh2000", "unresolved", "unresolved", "Western redcedar", "Interior British Columbia", "Four largest suitable cedar trees/0.04-ha plot, averaged by BHA", "Nigh 2000 RR18, methods, PDF pp. 10-12",
     "nigh2000_gi", "unresolved", "unresolved", "Western redcedar", "Interior British Columbia", "Age-specific growth intercept from the source cedar population", "Nigh 2000 RR18, methods and eq. 1, PDF pp. 10-12",
-    "hugarcia2009", "unresolved", "unresolved", "Interior spruce complex", "British Columbia SBS zone", "Suitable largest-DBH tree/0.01 ha; not a largest-100/ha stand average", "Hu and Garcia 2009, methods, pp. 2, 4",
+    "nigh2002", "unresolved", "unresolved", "Trembling aspen", "Interior British Columbia", "Site height from selected trees; calibration in six interior BEC zones", "Nigh et al. 2002, methods and Table 2",
+    "nigh2004", "unresolved", "unresolved", "Lodgepole pine var. latifolia and interior spruce", "Interior British Columbia", "Juvenile height of selected SIBEC site trees", "Nigh 2004 RR25 pp. 1-2, Table 1",
+    "nigh2009", "unresolved", "unresolved", "Paper birch", "Interior British Columbia", "Site trees sampled in ICH, IDF and SBS", "Nigh et al. 2009 pp. 251-253",
+    "nigh2017", "unresolved", "unresolved", "Lodgepole pine var. latifolia", "Interior British Columbia", "Source stem-analysis site tree data", "Nigh 2017 RR31 abstract and Data section",
+    "brisco2002", "unresolved", "unresolved", "Western larch", "Interior British Columbia", "Site trees sampled in southeastern British Columbia", "Brisco et al. 2002 pp. 66-68",
+    "goudie1984", "unresolved", "unresolved", "Lodgepole pine and interior white spruce", "Interior British Columbia", "Site tree height", "Goudie 1984; Thrower et al. 1994 FGI 6, interior lodgepole pine and spruce curves",
+    "hugarcia2009", "unresolved", "Even-aged", "Interior spruce complex", "British Columbia SBS zone", "Suitable largest-DBH tree/0.01 ha; not a largest-100/ha stand average", "Hu and Garcia 2010, Can. J. For. Res. 40:1175-1183, Methods",
     "batho2014", "natural_and_plantation", "unresolved", "Lodgepole pine", "British Columbia SBS zone", "Suitable largest tree/0.01 ha; not a largest-100/ha stand average", "Batho and Garcia 2014, methods, p. 2",
     "chenklinka2000", "unresolved", "unresolved", "Subalpine fir, Engelmann spruce and lodgepole pine", "British Columbia ESSF zone", "Sampling not fully encoded", "R/si_chenklinka2000.R:1-6",
     "huang2009_bh_age", "unresolved", "unresolved", "Natural and post-harvest populations; origin not inferred from harvest status", "Alberta", "Mean height of the 100 largest-DBH trees/ha", "R/si_huang2009.R:38-46",
@@ -223,6 +229,7 @@
     "payandeh1974", "age_basis_assumption", "assumption", "si_model_selection.md, Assumptions used for dispatch (Payandeh total-age decision)", "unresolved", "Total input and reference age are assumed for ABIE.BAL and PICE.GLA by an approved implementation decision; not publication-verified. This accepted contract does not establish a generic BHA conversion.",
     "payandeh1974", "antecedent_edition", "publication", "McArdle et al., 1949 revision pp. 10-11; 1961 slight revision pp. 10-11", "secondary_only", "PSEU.MEN uses total age and SI100 in later editions; the exact 1941 revision cited by Payandeh was not verified. The implementation adopts total age with this edition caveat.",
     "parresolvissage1998", "input_and_reference_age_basis", "publication", "Parresol and Vissage 1998 RP-SRS-10 p. 1; Frothingham 1914 USDA Bulletin 13 p. 19, Tables 3-5 pp. 21-22", "verified", "The original ages include annual growth from germination; both the input age and site-index reference age use total age.",
+    "parresolvissage1998", "calibration_population", "publication", "Parresol and Vissage 1998 RP-SRS-10 p. 1", "verified", "Site-quality averages from 196 fully stocked second-growth white pine stands in New Hampshire; adopted, not sampled, by the Southern Forest Survey.",
     "scottvoorhis1986_bh_age", "input_and_reference_age_basis", "publication", "Scott and Voorhis 1986 pp. 145-146, Equation 4 and Table 2; appendix pp. 147-148", "verified", "FALSE accepts total input age directly; SI50 uses total age. Legacy ID and selector unchanged.",
     "scottvoorhis1986_total_age", "input_and_reference_age_basis", "publication", "Scott and Voorhis 1986 pp. 145-146, Equation 4 and Table 2; appendix pp. 147-148", "verified", "TRUE accepts BHA and adds source YTBH internally; SI50 uses total age. Legacy ID and selector unchanged.",
     "lundgrendolid1970_exponential_monomolecular", "species_age_basis_and_recommendation", "publication", "Lundgren and Dolid 1970 Table 1 pp. 3-4, Tables 2-3 footnotes pp. 4,6; Gevorkiantz species notes and Cooley paper-birch TN541 reverse-side age definitions", "verified", "Fir/white spruce use BHA; other nine species use total age. Both forms are not recommended for white spruce; exponential balsam fir requires age >=20.",
@@ -311,6 +318,34 @@
     constraints[constraints$model_id == id, ]
   })
   reg
+}
+
+.si_add_plantation_si25 <- function(reg) {
+  parents <- reg[reg$model_id %in% c(
+    "sharma2015", "sharmaparton2018a", "sharmaparton2018b", "sharmaparton2019"
+  ), ]
+  variants <- lapply(c(TRUE, FALSE), function(total_height) {
+    rows <- parents
+    suffix <- if (total_height) "_si25" else "_si25_above_bh"
+    datum <- if (total_height) "total height" else "height above breast height"
+    rows$model_id <- paste0(rows$model_id, suffix)
+    rows$description <- paste0(rows$description, " (BHA25, ", datum, ")")
+    rows$fixed_args <- rep(list(list(base_age = 25, total_height = total_height)), nrow(rows))
+    rows$fixed_arg_roles <- rep(list(c(base_age = "variant", total_height = "variant")), nrow(rows))
+    for (i in seq_len(nrow(rows))) {
+      defs <- rows$scientific_definitions[[i]]
+      defs <- defs[defs$condition == paste0("total_height=", total_height), ]
+      defs$model_id <- rows$model_id[[i]]
+      defs$reference_age <- 25
+      defs$reference_age_role <- "fixed_model_scale"
+      defs$limitations <- "SI25 is above breast height; the height datum is fixed for this variant."
+      rows$scientific_definitions[[i]] <- defs
+      rows$applicability[[i]]$model_id <- rows$model_id[[i]]
+      rows$metadata_evidence[[i]]$model_id <- rows$model_id[[i]]
+    }
+    rows
+  })
+  dplyr::bind_rows(reg, variants)
 }
 
 .si_complete_scientific_metadata <- function(reg) {

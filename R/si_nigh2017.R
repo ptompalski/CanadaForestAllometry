@@ -21,7 +21,7 @@
 #' or site index:
 #' \itemize{
 #'   \item When `si` is supplied, the function uses the published approximation
-#'     to calculate \eqn{\beta_0}. It is intended for site indices of 5--30 m.
+#'     to calculate \eqn{\beta_0}. It warns for site indices outside 5--30 m.
 #'     Because this step is approximate, height at breast-height age 50 may not
 #'     exactly equal the supplied site index.
 #'   \item When `height` is supplied, the function finds the \eqn{\beta_0}
@@ -35,11 +35,12 @@
 #'   \item If `height` is provided, the function predicts `si`.
 #' }
 #'
-#' @param age Numeric vector. Breast-height age (years).
-#' @param height Optional numeric vector. Site height (m). If provided, `si` is
+#' @param age Numeric vector. Breast-height age (years), greater than 0.5.
+#' @param height Optional numeric vector. Site height (m), greater than 1.3.
+#'   If provided, `si` is
 #'   predicted.
 #' @param si Optional numeric vector. Site index (m, base age 50 years at breast
-#'   height). If provided, `height` is predicted. The paper's SI-to-parameter
+#'   height), greater than 1.3. If provided, `height` is predicted. The paper's SI-to-parameter
 #'   conversion is intended for site index in the range 5--30 m.
 #'
 #' @return A tibble with a single column:
@@ -128,8 +129,12 @@ si_nigh2017 <- function(age, height = NULL, si = NULL) {
   age <- recycled$age
   x <- recycled$x
 
-  assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gt = 0.5, bounds_class = "cfa_si_domain")
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
+  if (x_name == "si" && any(x < 5 | x > 30)) {
+    cli::cli_warn("The Nigh (2017) SI-to-parameter approximation extrapolates outside 5-30 m.",
+                  class = "cfa_si_nigh2017_extrapolation")
+  }
 
   pars <- .nigh2017_parameters()
 
@@ -161,7 +166,11 @@ si_nigh2017 <- function(age, height = NULL, si = NULL) {
 .nigh2017_height <- function(bha, b0, pars) {
   b1 <- pars$b10 + pars$b11 * b0
   b2 <- pars$b20 + pars$b21 * b0
-  1.3 + b0 * (1 - exp(b1 * (bha - 0.5)))^b2
+  if (any(!is.finite(b0) | b0 <= 0 | b1 >= 0 | b2 <= 0)) {
+    cli::cli_abort("The Nigh (2017) parameter does not define an increasing height curve.",
+                   class = "cfa_si_domain")
+  }
+  1.3 + b0 * (-expm1(b1 * (bha - 0.5)))^b2
 }
 
 

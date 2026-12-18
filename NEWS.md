@@ -21,6 +21,7 @@
 - Added `si()` for conventional non-climate site-index/height-age dispatch with explicit input age bases, native SI-definition provenance, reproducible model IDs, conservative applicability checks and candidate diagnostics. No generic age/SI conversion or specialized-family selection is performed.
 - Added `find_si_models()` and `get_si_model_info()` for operation-aware SI discovery and scientific metadata inspection, including missing inputs, conditional requirements, incompatible near-misses and unresolved evidence. Discovery itself does not execute/select models or validate row-level eligibility.
 - Added `si_huang2026()`, the Huang et al. (2026) non-climate and climate-sensitive height-age and site-index models for eight Alberta tree species, with explicit species-specific climate averages and 1961-1990 normals for the climate variant.
+- Exposed the four Ontario plantation Sharma SI25 fits in `si()` and model discovery for either total or above-breast-height tree height. SI25 is above breast height in both cases; existing engine defaults and registry IDs are unchanged.
 
 ## Site index metadata corrections
 
@@ -39,9 +40,25 @@
 - Clarified that the 25 Sharma (2021) outside-bark fits remain available through `get_volume_params()`; `vol_sharma2021()` continues to predict inside-bark volumes. Verified all 75 fits against the published coefficient tables.
 - Corrected the Fortin (2007) merchantable-volume citation and linked the Rijal (2012) climate site-index rasters from the model documentation.
 - Expanded volume regression coverage using published coefficients and reference values, and checked a reference tree across 550 species and stratum combinations spanning all 12 registry entries.
+- Clarified that Sharma (2022) uses metres above breast height and that Brisco (2002) only approximately returns the supplied SI at age 50. Added independent published site-index benchmarks and repaired the Nigh (2009) comparison generator.
 
 ## Bug fixes
 
+- Preserved BC Coast/Interior eligibility across all rows in `si()` and kept Nigh (2004) outside automatic selection above the juvenile age ranges. Direct Nigh calls warn when extrapolating.
+- Corrected mature-stand Huang (1994) inversion to select the increasing site-index branch and stabilized Alemdag (1991) inversion for tall trees.
+- Restored 142 pooled Lafleche (2013) curves and 25 ecological keys, repaired the `PINU.BAN` 6f/RE21 coefficients, and reconciled five equation labels with the published IQS values. Observed curves with unpublished asymptotes are reported as unavailable.
+- Corrected Payandeh's ponderosa pine height coefficient, added the Carmean (1989) northern white-cedar curve and age offsets, and kept the Atlantic white-cedar curve available only through the direct engines.
+- Prevented automatic use of six interior BC site-index models on the Coast or where `bec_zone` does not establish an interior site.
+- Required an explicit model ID for the Parresol–Vissage New Hampshire proxy and the two mixedwood Sharma models. Restricted Canadian Scott–Voorhis coverage without changing its direct engine.
+- Preferred eligible species-specific Ontario and interior BC curves over MIST and interim Thrower fits. Alberta total-age selection now requires a native definition or explicit model ID when both site index and height index are eligible.
+- Routed Nigh (2009) paper birch to the recommended zonal or general curve and enabled base-model fallback for valid unsampled zones in Nigh (2002/2004).
+- Accepted verified Alberta subregion aliases in Huang (1994) and used the provincial fit for species with no regional coefficients.
+- Preserved valid `si()` predictions in batches containing `NaN` or recognized model-domain failures, and rejected Sharma heights and site indices at or above the native McDill–Amateis asymptote.
+- Enforced model-specific site-index and age domains in Carmean, Alemdag, and breast-height growth models. Constrained Nigh (2004) inversion to the increasing branch where the juvenile curve turns, and enabled its documented Engelmann spruce coverage.
+- Separated Scott–Voorhis mathematical limits from the published total-age and site-index recommendations, with a warning for extrapolation.
+- Allowed factors, bare categorical `NA`, and typed empty inventory results in `si()` without relaxing the direct model engines' validation.
+- Reported zero predictions and Huang (2009) inversion non-convergence as model-domain errors. The site-index vignette now uses registry plot settings, including the Prégent age-50 plotting overrides and the Nigh–Courtin SI50 variant.
+- Corrected site-index calibration and citation notes for the Sharma fits, Buckman, Hu–García, and Chen–Klinka. Direct Lundgren–Dolid calls now note the published age-20 recommendation for the exponential-monomolecular balsam fir curve.
 - Restored all 50 missing Nigh (2016) coefficient rows from Tables 9 and 11: total and merchantable fits for 25 species × BEC zone combinations. Zone and region names now ignore case and surrounding whitespace.
 - Corrected the fitted taper inflection points for Gal & Bella (1994) in Saskatchewan and Klos (2007) in Manitoba. Supported Manitoba ecozones now use their regional coefficients instead of the provincial fallback. The shared Kozak (1988) solver checks the full iteration step and warns on non-convergence.
 - Corrected the BC Kozak (1994) coefficient transcriptions and restored the balsam fir fit for the IDF zone. Log-bias correction is applied only where recommended by the source, and stumps taller than 0.3 m no longer double-count volume above the cylindrical base.

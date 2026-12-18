@@ -19,8 +19,8 @@
 #' where \eqn{a_0, a_1, a_2} are either the general **base-model** coefficients
 #' (used anywhere in BC, or when the biogeoclimatic zone is unknown) or the
 #' **extended-model** coefficients for six biogeoclimatic zones. Supply
-#' `bec_zone` to use the extended model; leave it `NULL` (the default) for the
-#' base model.
+#' a sampled `bec_zone` to use the extended model. Other valid BC zones and
+#' missing zones use the base model.
 #'
 #' To estimate site index, the function finds the \eqn{SI} value that
 #' reproduces the supplied height at the given age.
@@ -37,8 +37,8 @@
 #' @param si Optional numeric vector. Site index (m, base age 50 years at breast
 #'   height). If provided, `height` is predicted.
 #' @param bec_zone Optional character vector selecting the extended (per-zone)
-#'   model. One of `"BWBS"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBPS"`, `"SBS"`. When
-#'   `NULL` (default) the general base model is used.
+#'   model for `"BWBS"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBPS"` and `"SBS"`.
+#'   `NULL` (default), `NA` and valid unsampled zones use the base model.
 #'
 #' @return A tibble with a single column:
 #' \describe{
@@ -122,13 +122,7 @@ si_nigh2002 <- function(age, height = NULL, si = NULL, bec_zone = NULL) {
     # nocov end
   }
 
-  if (is.null(bec_zone)) {
-    model <- "base"
-    zone <- NA_character_
-  } else {
-    model <- "extended"
-    zone <- as.character(bec_zone)
-  }
+  zone <- .normalize_bc_bec_zone(bec_zone %||% NA_character_)
 
   recycled <- assert_len_compat(
     age = age,
@@ -141,30 +135,20 @@ si_nigh2002 <- function(age, height = NULL, si = NULL, bec_zone = NULL) {
   x <- recycled$x
   zone <- recycled$zone
 
-  assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gt = 0.5, bounds_class = "cfa_si_domain")
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   pars <- .nigh2002_parameters()
   valid_zones <- pars$bec_zone[pars$model == "extended"]
 
-  if (identical(model, "extended")) {
-    bad <- setdiff(unique(zone), valid_zones)
-    if (length(bad) > 0) {
-      cli::cli_abort(c(
-        "Unknown {.arg bec_zone}: {paste(bad, collapse = ', ')}.",
-        "i" = "Valid zones: {paste(valid_zones, collapse = ', ')}."
-      ))
-    }
-    key <- data.frame(model = "extended", bec_zone = zone)
-  } else {
-    key <- data.frame(model = "base", bec_zone = NA_character_)
-  }
+  zonal <- zone %in% valid_zones
+  zone[!zonal] <- NA_character_
 
   out <- dplyr::tibble(
     age = as.numeric(age),
     x = as.numeric(x),
-    model = key$model,
-    bec_zone = key$bec_zone
+    model = ifelse(zonal, "extended", "base"),
+    bec_zone = zone
   ) |>
     dplyr::left_join(
       pars[, c("model", "bec_zone", "a0", "a1", "a2")],

@@ -60,8 +60,8 @@ No age conversion is performed.
 Neither fitted form is recommended for white spruce (Tables 2-3,
 footnote 3). The exponential-monomolecular balsam-fir form is recommended
 only at ages of at least 20 years BHA (Table 2). The direct engine retains
-its equations; \code{\link[=si]{si()}} excludes these cases automatically and warns when
-explicitly requested with a model ID.
+its equations and notes these recommendations. \code{\link[=si]{si()}} excludes these cases
+automatically and warns when explicitly requested with a model ID.
 }
 \examples{
 # Predict site index from age + height (default variant: exponential_monomolecular)

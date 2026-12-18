@@ -9,8 +9,8 @@ si_huang1994(age, height = NULL, si = NULL, species, natural_subregion = "All")
 \arguments{
 \item{age}{Numeric vector. Breast-height age (years).}
 
-\item{height}{Optional numeric vector. Top height (m). If provided, \code{si} is
-predicted.}
+\item{height}{Optional numeric vector. Top height (m), greater than 1.3.
+If provided, \code{si} is predicted.}
 
 \item{si}{Optional numeric vector. Site index (m, base age 50 years at
 breast height). If provided, \code{height} is predicted.}
@@ -18,7 +18,11 @@ breast height). If provided, \code{height} is predicted.}
 \item{species}{Character vector of NFI species codes.}
 
 \item{natural_subregion}{Character vector. Alberta natural-region grouping used by
-Huang et al. (1994). Defaults to \code{"All"} (provincial parameter set).}
+Huang et al. (1994). Accepts legacy codes, current Alberta codes or
+character subregion IDs (e.g. \code{"11"}), and exact grouped codes.
+Lower and Upper Boreal Highlands both map to historical region 6.
+\code{"All"} (the default) selects the provincial parameter set. Species
+with only provincial coefficients use them for recognized subregions.}
 }
 \value{
 A tibble with columns:

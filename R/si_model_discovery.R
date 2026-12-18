@@ -207,6 +207,11 @@ find_si_models <- function(
   }
   index <- lapply(seq_len(nrow(reg)), function(i) {
     matches <- if (is.null(species)) NA_character_ else species[species %in% reg$species[[i]]]
+    if (!is.null(jurisdiction) && !is.null(species)) {
+      matches <- matches[vapply(matches, function(code) {
+        any(jurisdiction %in% .si_registry_provinces(reg[i, ], code))
+      }, logical(1))]
+    }
     operations <- if (is.null(operation)) unique(reg$operation_inputs[[i]]$operation) else operation
     tibble::tibble(
       row = rep(i, length(matches) * length(operations)),
@@ -266,6 +271,9 @@ find_si_models <- function(
   unique(c(
     "Names alone do not validate observations, source populations, sampling or scientific eligibility.",
     "Native productivity scales are not automatically interchangeable across models.",
+    if (!is.na(row$explicit_use_reason[[1]])) {
+      paste("Requires an explicit model_id in si().", row$explicit_use_reason[[1]])
+    },
     if (nrow(row$applicability[[1]]) == 0L) "Stand applicability has not been encoded.",
     row$scientific_definitions[[1]]$limitations,
     row$input_constraints[[1]]$definition[
@@ -283,7 +291,8 @@ find_si_models <- function(
     if (is.na(species) || (!is.null(selector) && !identical(selector, species))) return(FALSE)
     values <- rules$values[[i]]
     identical(values$allowed, FALSE) ||
-      (!is.null(age) && !is.null(values$lower) && age < values$lower)
+      (!is.null(age) && ((!is.null(values$lower) && age < values$lower) ||
+                        (!is.null(values$upper) && age > values$upper)))
   }, logical(1))
   rules$definition[issues]
 }

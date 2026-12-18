@@ -115,10 +115,11 @@ si_huang2026 <- function(age, height = NULL, si = NULL, species,
     log_si <- log(df$x[[i]])
     if (pars$model_form == "log_logistic_asymptote" &&
         log_si >= log(pars$b0) / (1 - pars$b1)) {
-      cli::cli_abort("{.arg si} is outside the Huang2026 model domain for {pars$Species}.")
+      cli::cli_abort("{.arg si} is outside the Huang2026 model domain for {pars$Species}.",
+                     class = "cfa_si_domain")
     }
     if (pars$model_form == "log_logistic_log_power" && log_si < 0) {
-      cli::cli_abort("{.arg si} must be at least 1 m for {pars$Species}.")
+      cli::cli_abort("{.arg si} must be at least 1 m for {pars$Species}.", class = "cfa_si_domain")
     }
     exp(.huang2026_log_height(df$age[[i]], log_si, pars) + df$log_climate[[i]])
   }, numeric(1))
@@ -226,7 +227,7 @@ si_huang2026 <- function(age, height = NULL, si = NULL, species,
   target <- log(height) - log_climate
   f <- function(log_si) .huang2026_log_height(age, log_si, pars) - target
   if (asymptote && target >= upper) {
-    cli::cli_abort("No site-index solution within the Huang2026 model domain.")
+    cli::cli_abort("No site-index solution within the Huang2026 model domain.", class = "cfa_si_domain")
   }
   breaks <- c(lower, .huang2026_turning_points(age, pars, lower, upper), upper)
   # The upper endpoint of the asymptote form is an excluded limit, H -> SI.
@@ -241,11 +242,12 @@ si_huang2026 <- function(age, height = NULL, si = NULL, species,
   )
   n_roots <- length(exact) + length(crossing)
   if (n_roots == 0L) {
-    cli::cli_abort("No site-index solution within the Huang2026 model domain.")
+    cli::cli_abort("No site-index solution within the Huang2026 model domain.", class = "cfa_si_domain")
   }
   if (n_roots > 1L) {
     cli::cli_abort(
-      "Multiple site-index solutions in {.fn si_huang2026}; the extrapolated height-age pair is ambiguous."
+      "Multiple site-index solutions in {.fn si_huang2026}; the extrapolated height-age pair is ambiguous.",
+      class = "cfa_si_domain"
     )
   }
   if (length(exact) == 1L) {

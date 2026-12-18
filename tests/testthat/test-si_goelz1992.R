@@ -48,9 +48,8 @@ test_that("height equals site index at base age 50", {
 # 8.83 m at age 20 and 19.82 m at age 80.
 test_that("si_goelz1992 matches published Fig. 1 reference values (Goelz & Burk 1992)", {
   out <- si_goelz1992(age = c(20, 80), si = c(16, 16))
-  # Published values are rounded to 2 dp; allow 0.02 m.
-  expect_equal(out$height[[1]], 8.83, tolerance = 0.02)
-  expect_equal(out$height[[2]], 19.82, tolerance = 0.02)
+  # Allow 0.03 m absolute for rounding of the published values and coefficients.
+  expect_lt(max(abs(out$height - c(8.83, 19.82))), 0.03)
 })
 
 test_that("si_goelz1992 reproduces reference grid values (eq. 16)", {

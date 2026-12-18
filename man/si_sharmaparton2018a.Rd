@@ -48,13 +48,13 @@ spruce (\code{PICE.GLA}) in Ontario.
 
 \strong{Age definition note:} \code{age} is breast-height age (years).
 
-\strong{Height definition note:} the implementation assumes the published
-equation uses height above 1.3 m. By default, supply and predict height
+\strong{Height definition note:} the paper defines modeled height from
+breast height (1.3 m). By default, supply and predict height
 measured from the ground (\code{total_height = TRUE}). Set \code{total_height = FALSE}
 to use height above 1.3 m instead. Site index is always height above 1.3 m.
 
 \strong{Base-age note:} the default reference age is 50 years breast-height
-age. Other positive reference ages can be supplied through \code{base_age}.
+age. Use \code{base_age = 25} for the published reference age.
 
 Provide exactly one of \code{height} or \code{si}:
 \itemize{

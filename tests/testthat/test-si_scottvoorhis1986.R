@@ -1,7 +1,7 @@
 testthat::test_that("si_scottvoorhis1986 predicts height from si and returns single-column tibble", {
   out <- CanadaForestAllometry::si_scottvoorhis1986(
     age = c(25, 40, 60),
-    si = c(11, 13, 16),
+    si = c(11, 10, 16),
     species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN")
   )
 
@@ -15,7 +15,7 @@ testthat::test_that("si_scottvoorhis1986 predicts height from si and returns sin
 testthat::test_that("si_scottvoorhis1986 predicts si from height and returns single-column tibble", {
   out <- CanadaForestAllometry::si_scottvoorhis1986(
     age = c(25, 40, 60),
-    height = c(8, 14, 20),
+    height = c(5, 8, 20),
     species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN")
   )
 
@@ -293,9 +293,36 @@ testthat::test_that("si_scottvoorhis1986 catches non-finite and negative height 
       si = 0.01,
       species = "ABIE.BAL"
     ),
-    "Negative height prediction",
-    ignore.case = TRUE
+    class = "cfa_si_domain"
   )
+})
+
+test_that("Scott-Voorhis distinguishes positive height from breast-height conversion", {
+  expect_warning(
+    h <- si_scottvoorhis1986(10, si = 1, species = "ABIE.BAL")$height,
+    class = "cfa_si_scottvoorhis_extrapolation"
+  )
+  expect_warning(
+    back <- si_scottvoorhis1986(10, height = h, species = "ABIE.BAL")$si,
+    class = "cfa_si_scottvoorhis_extrapolation"
+  )
+  expect_equal(back, 1, tolerance = 1e-8)
+  expect_error(si_scottvoorhis1986(10, si = 1, species = "ABIE.BAL", convert_to_total_age = TRUE),
+               class = "cfa_si_domain")
+  expect_error(si_scottvoorhis1986(1, height = 5, species = "ABIE.BAL"),
+               class = "cfa_si_domain")
+})
+
+test_that("Scott-Voorhis applies Table 4 age limits to converted total age", {
+  h <- expect_no_warning(si_scottvoorhis1986(
+    16, si = 10, species = "PICE.MAR", convert_to_total_age = TRUE
+  ))$height
+  back <- expect_no_warning(si_scottvoorhis1986(
+    16, height = h, species = "PICE.MAR", convert_to_total_age = TRUE
+  ))$si
+  expect_equal(back, 10, tolerance = 1e-8)
+  expect_warning(si_scottvoorhis1986(16, si = 10, species = "PICE.MAR"),
+                 class = "cfa_si_scottvoorhis_extrapolation")
 })
 
 testthat::test_that("si_scottvoorhis1986 reports bracketing failure for out-of-domain solve", {

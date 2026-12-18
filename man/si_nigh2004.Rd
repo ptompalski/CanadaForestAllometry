@@ -16,12 +16,14 @@ predicted.}
 breast-height age). If provided, \code{height} is predicted.}
 
 \item{species}{Character vector of NFI species codes: \code{"PINU.CON"}
-(lodgepole pine) or \code{"PICE.GLA"} (interior spruce). Recycled to a common
+(lodgepole pine), \code{"PICE.GLA"} or \code{"PICE.ENG"} (shared interior spruce
+coefficients). Recycled to a common
 length with the other inputs.}
 
 \item{bec_zone}{Optional character vector selecting zone-specific
 coefficients. One of \code{"BWBS"}, \code{"ESSF"}, \code{"ICH"}, \code{"IDF"}, \code{"MS"}, \code{"SBS"},
-\code{"SBPS"}. When \code{NULL} (default), the province-wide parameters are used.}
+\code{"SBPS"}. \code{NULL} (default), \code{NA} and valid unsampled zones use the
+province-wide parameters.}
 }
 \value{
 A tibble with a single column:
@@ -38,17 +40,22 @@ engelmannii}, and their hybrid) in British Columbia.
 }
 \details{
 \strong{Model scope (species coverage):} lodgepole pine (NFI code
-\code{PINU.CON}) and interior spruce, modelled as white spruce (NFI code
-\code{PICE.GLA}), following the source publication.
+\code{PINU.CON}) and interior spruce. White spruce (\code{PICE.GLA}) and
+Engelmann spruce (\code{PICE.ENG}) use the same coefficients, following
+the source publication.
 
 \strong{Age definition note:} \code{age} is \emph{total} age (years), not
-breast-height age. The model predicts a height of zero at
-total age zero.
+breast-height age. The juvenile curve approaches zero at total age zero;
+the function requires strictly positive ages.
 
 \strong{SI definition note:} SI is total site height at 50 years
 breast-height age, although the supplied \code{age} is total age.
 This model is for young trees; it should not be used to predict height
 at mature ages or assumed to return \code{height = si} at input age 50.
+The package uses conservative total-age limits of 15 years for lodgepole
+pine and 20 years for interior spruce based on the juvenile ranges
+discussed in the report. Direct calls warn above these ages; \code{\link[=si]{si()}} excludes
+them from automatic selection.
 
 \strong{Model form:} the base model (eq. 3) is
 \deqn{H = a_1 \times SI \times A^{a_2 + a_3 SI} \times a_4^{A}}
@@ -58,12 +65,14 @@ are available for the whole province or for individual biogeoclimatic zones.
 
 \strong{Zone selection:} supply \code{bec_zone} to use a zone-specific parameter
 set (one of \code{"BWBS"}, \code{"ESSF"}, \code{"ICH"}, \code{"IDF"}, \code{"MS"}, \code{"SBS"}, \code{"SBPS"}).
-When \code{bec_zone} is \code{NULL} (the default), the province-wide average parameters
+When \code{bec_zone} is \code{NULL} (the default), \code{NA}, or a valid unsampled zone, the province-wide average parameters
 are used, as recommended by the author when the zone is unknown or was not
 sampled.
 
 To estimate site index, the function finds the \eqn{SI} value that
-reproduces the supplied height at the given age.
+reproduces the supplied height at the given age, using the increasing
+branch if the curve turns. The numerical search ceiling of 60 m is not a
+published applicability limit or an endorsement of extrapolation.
 
 Provide exactly one of \code{height} or \code{si}:
 \itemize{

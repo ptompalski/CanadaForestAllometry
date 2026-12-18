@@ -42,7 +42,8 @@ Chapman-Richards equation (eq. 6):
 with \eqn{b_1 = 3.875}, \eqn{b_2 = 0.7850}, \eqn{b_3 = -0.01497},
 \eqn{b_4 = 2.193}, \eqn{b_5 = -0.2318}, where \eqn{H} is site height (m),
 \eqn{A} is breast-height age (years), and \eqn{S} is site index (m). At
-\eqn{A = 50} the equation returns \eqn{H = S}.
+\eqn{A = 50}, height approximates the supplied site index. Equation (6)
+was not constrained to return it exactly.
 
 Provide exactly one of \code{height} or \code{si}:
 \itemize{

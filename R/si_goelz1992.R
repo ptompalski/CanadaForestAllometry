@@ -142,7 +142,7 @@ si_goelz1992 <- function(age, height = NULL, si = NULL) {
   x <- recycled$x
 
   assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 1.3, allow_na = FALSE)
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   # Single-species model (jack pine, PINU.BAN); parameters are a fixed one-row
   # table.

@@ -56,7 +56,8 @@ assert_numeric_vec <- function(
     gt = NULL,
     gte = NULL,
     allow_na = FALSE,
-    allow_null = FALSE
+    allow_null = FALSE,
+    bounds_class = NULL
 ) {
   if (is.null(x)) {
     if (isTRUE(allow_null)) {
@@ -90,7 +91,7 @@ assert_numeric_vec <- function(
       cli::cli_abort("{.arg gt} must be a single numeric value.")
     }
     if (any(!is.na(x) & x <= gt)) {
-      cli::cli_abort("{.arg {arg}} must contain values > {gt}.")
+      cli::cli_abort("{.arg {arg}} must contain values > {gt}.", class = bounds_class)
     }
   }
 
@@ -99,7 +100,7 @@ assert_numeric_vec <- function(
       cli::cli_abort("{.arg gte} must be a single numeric value.")
     }
     if (any(!is.na(x) & x < gte)) {
-      cli::cli_abort("{.arg {arg}} must contain values >= {gte}.")
+      cli::cli_abort("{.arg {arg}} must contain values >= {gte}.", class = bounds_class)
     }
   }
 

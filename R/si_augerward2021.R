@@ -121,6 +121,7 @@ si_augerward2021 <- function(
       ))
     }
 
+    .si_check_zero_prediction(h, "height", "si_augerward2021")
     return(dplyr::tibble(height = h))
   }
 
@@ -144,6 +145,7 @@ si_augerward2021 <- function(
     ))
   }
 
+  .si_check_zero_prediction(si_est, "site index", "si_augerward2021")
   dplyr::tibble(si = si_est)
 }
 

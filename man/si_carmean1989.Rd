@@ -29,10 +29,12 @@ Implementation of selected Carmean et al. (1989)
 site-index equations for eastern North American tree species
 }
 \details{
-\strong{Model scope (species coverage):} this implementation includes only
-selected Carmean et al. (1989) species that occur in Canada:
+\strong{Model scope (species coverage):} the Canadian registry includes
 \code{ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER,
-QUER.RUB, TILI.AME, ULMU.AME, CHAM.THY, TSUG.CAN}.
+QUER.RUB, TILI.AME, ULMU.AME, THUJ.OCC, TSUG.CAN}. Northern white-cedar
+(\code{THUJ.OCC}) uses Figure 126. Atlantic white-cedar (\code{CHAM.THY};
+Figure 57) remains available from this function for legacy direct calls,
+but is not eligible for Canadian \code{\link[=si]{si()}} dispatch.
 
 \strong{Geographic use:} use for eastern species only, and with caution
 outside the source curve domains.

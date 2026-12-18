@@ -33,10 +33,12 @@ published by Parresol and Vissage (1998) for eastern white pine
 \details{
 \strong{Species coverage:} \code{PINU.STR}.
 
-\strong{Geographic use (Canada):} the source data were adopted for the
-southern U.S. forest survey. In Canada, use is most defensible for eastern
-white pine in eastern regions, and should be treated cautiously outside that
-domain.
+\strong{Geographic use (Canada):} the model uses Frothingham's (1914)
+site-quality averages from 196 fully stocked second-growth eastern white
+pine stands in New Hampshire. The Southern Forest Survey adopted those
+data as its standard; the stands were not sampled in the southern U.S.
+The model is an unvalidated proxy for Canadian stands and requires an
+explicit \code{model_id = "parresolvissage1998"} in \code{\link[=si]{si()}}.
 
 \strong{Age definition note:} \code{age} is total age (years), not breast-height age.
 The antecedent Frothingham (1914) data include growth from germination.

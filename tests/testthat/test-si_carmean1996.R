@@ -342,8 +342,7 @@ testthat::test_that("si_carmean1996 catches non-finite and negative site-index p
       height = 10,
       species = "PINU.BAN"
     ),
-    "Negative site index prediction",
-    ignore.case = TRUE
+    class = "cfa_si_domain"
   )
 })
 
@@ -374,36 +373,12 @@ testthat::test_that("Carmean1996 dispatchers error on unsupported model family",
   )
 })
 
-testthat::test_that("carmean1996 family-k solver handles exact grid root and bracketing failure", {
-  pars <- tibble::tibble(
-    Species = "PINU.BAN",
-    source_si_offset = 1.3
-  )
-
-  testthat::local_mocked_bindings(
-    .carmean1996_height_family_k = function(age, si, pars) si,
-    .package = "CanadaForestAllometry"
-  )
-  out_exact <- CanadaForestAllometry:::.carmean1996_si_family_k(
-    age = 40,
-    height = 1.300001,
-    pars = pars
-  )
-  testthat::expect_equal(out_exact, 1.300001, tolerance = 1e-12)
-
-  testthat::local_mocked_bindings(
-    .carmean1996_height_family_k = function(age, si, pars) 0,
-    .package = "CanadaForestAllometry"
-  )
-  testthat::expect_error(
-    CanadaForestAllometry:::.carmean1996_si_family_k(
-      age = 40,
-      height = 10,
-      pars = pars
-    ),
-    "Failed to bracket a site-index solution",
-    ignore.case = TRUE
-  )
+test_that("Carmean 1996 applies each species' mathematical domain", {
+  expect_error(si_carmean1996(50, si = 50, species = "PINU.BAN"), class = "cfa_si_domain")
+  expect_error(si_carmean1996(80, height = 50, species = "PINU.BAN"), class = "cfa_si_domain")
+  expect_error(si_carmean1996(50, height = 1.35, species = "ABIE.BAL"), class = "cfa_si_domain")
+  expect_error(si_carmean1996(50, si = 1.35, species = "ABIE.BAL"), class = "cfa_si_domain")
+  expect_error(si_carmean1996(70, height = 3, species = "PICE.MAR"), class = "cfa_si_domain")
 })
 
 testthat::test_that("carmean1996 internal lower-bound guards are enforced", {

@@ -36,6 +36,18 @@ testthat::test_that("si_huang1994 predicts si from height and returns single-col
   testthat::expect_true(all(out$si > 0))
 })
 
+test_that("mature Huang 1994 inversion recovers the published biological solution", {
+  si <- si_huang1994(age = 100, height = 27.9, species = "PICE.GLA")$si
+  # Huang et al. (1994), Appendix 1 SAS worked example.
+  expect_lt(abs(si - 17.1557), 1e-4)
+
+  age <- c(60, 100, 140)
+  target <- c(8, 15, 22)
+  h <- si_huang1994(age = age, si = target, species = "PICE.MAR")$height
+  expect_equal(si_huang1994(age = age, height = h, species = "PICE.MAR")$si,
+               target, tolerance = 1e-7)
+})
+
 testthat::test_that("si_huang1994 matches Huang1994 table reference points", {
   refs <- dplyr::tibble(
     species = c(
@@ -61,6 +73,24 @@ testthat::test_that("si_huang1994 matches Huang1994 table reference points", {
   testthat::expect_true(all(is.finite(abs_error)))
   testthat::expect_lte(max(abs_error), 0.06)
   testthat::expect_lte(mean(abs_error), 0.04)
+})
+
+test_that("Huang regional groups accept verified current and legacy codes", {
+  pairs <- list(c("DMW", "DM", "2"), c("M", "MT", "9"),
+                c("BSA", "4"), c("LBH", "UBH", "21"))
+  for (codes in pairs) {
+    result <- si_huang1994(40, si = 18, species = "PICE.GLA", natural_subregion = codes)
+    expect_equal(result$height, rep(result$height[[1]], length(codes)))
+    expect_false(isTRUE(all.equal(
+      result$height[[1]], si_huang1994(40, si = 18, species = "PICE.GLA")$height
+    )))
+  }
+  expect_equal(
+    si_huang1994(40, si = 18, species = "ABIE.BAL", natural_subregion = "LF"),
+    si_huang1994(40, si = 18, species = "ABIE.BAL")
+  )
+  expect_error(si_huang1994(40, si = 18, species = "ABIE.BAL", natural_subregion = "TYPO"),
+               "No Huang1994 parameters")
 })
 
 testthat::test_that("si_huang1994 supports provincial natural_subregion aliases", {
@@ -328,4 +358,10 @@ testthat::test_that("internal Huang prepare catches ambiguous natural_subregion 
     "Ambiguous Huang1994 parameter match",
     ignore.case = TRUE
   )
+})
+test_that("Huang 1994 rejects breast-height boundary inputs before inversion", {
+  expect_error(si_huang1994(20, height = 1.3, species = "PICE.GLA"),
+               class = "cfa_si_domain")
+  expect_error(si_huang1994(50, si = 1.3, species = "PICE.GLA"),
+               class = "cfa_si_domain")
 })

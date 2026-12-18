@@ -131,10 +131,11 @@ test_that("native, variant and plotting arguments remain distinct", {
     ] == "optional"))
   }
   birch <- reg[reg$model_id == "nigh2009", ]
-  expect_identical(birch$variant_args[[1]], list(variant = 1))
+  expect_identical(birch$native_defaults[[1]]$variant, 1)
+  expect_identical(birch$variant_args[[1]], list())
   expect_true(all(birch$operation_inputs[[1]]$role[
     birch$operation_inputs[[1]]$arg == "variant"
-  ] == "fixed"))
+  ] == "optional"))
   expect_false(any(grepl("^nigh2009_", reg$model_id)))
   for (id in c("nigh2002", "nigh2004")) {
     row <- reg[reg$model_id == id, ]
@@ -143,8 +144,9 @@ test_that("native, variant and plotting arguments remain distinct", {
     ] == "optional"))
     rules <- row$input_constraints[[1]]
     support <- rules[rules$kind == "discrete_support" & rules$arg == "bec_zone", ]
-    expect_true(all(vapply(support$values, identical, logical(1),
-                          y = row$subregion_scope[[1]])))
+    expect_true(all(vapply(support$values, function(zones) {
+      all(c(names(.bc_bec_regions), row$subregion_scope[[1]]) %in% zones)
+    }, logical(1))))
   }
 })
 
@@ -413,4 +415,18 @@ test_that("completing scientific metadata cannot invent a new model's scale", {
   missing <- reg[1, ]
   missing$scientific_definitions[[1]] <- missing$scientific_definitions[[1]][0, ]
   expect_error(.si_complete_scientific_metadata(missing), "No scientific definition")
+})
+
+test_that("breast-height growth models reject nonpositive growth inputs without base warnings", {
+  engines <- list(
+    si_brisco2002, si_nigh2017, si_nigh1997, si_nigh1998, si_nigh2002, si_nigh2009,
+    function(...) si_goudie1984(..., species = "PICE.GLA")
+  )
+  for (engine in engines) {
+    expect_no_warning(expect_error(engine(age = 0.5, si = 15), class = "cfa_si_domain"))
+    expect_no_warning(expect_error(engine(age = 30, height = 1.3), class = "cfa_si_domain"))
+  }
+  ker <- function(...) si_kerbowling1991(..., species = "PINU.BAN")
+  expect_error(ker(age = 50, si = 1.3), class = "cfa_si_domain")
+  expect_gt(ker(age = 0.5, si = 15)$height, 1.3)
 })

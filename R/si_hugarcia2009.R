@@ -1,7 +1,7 @@
-#' Hu and García (2009) height-growth and site-index model for interior spruce
+#' Hu and García (2010) height-growth and site-index model for interior spruce
 #'
 #' Unified, vectorized implementation of the Bertalanffy--Richards height-growth
-#' and site-index model in Hu and García (2009) for interior spruce in the
+#' and site-index model in Hu and García (2010) for interior spruce in the
 #' Sub-Boreal Spruce (SBS) biogeoclimatic zone of British Columbia.
 #'
 #' \strong{Model scope (species coverage):} interior spruce, mapped to the NFI
@@ -211,7 +211,7 @@ si_hugarcia2009 <- function(age, height = NULL, si = NULL, species) {
 
 # internal
 # Solve the site parameter q from an observed (age, height) pair using the
-# fixed-point iteration given in Hu and García (2009, section 4.1):
+# fixed-point iteration given in Hu and García (2010):
 #   q = 1/(t - t0) * ln[ (1 - (H0/a)^c) / (1 - (H/a)^c) ],  a = a_coef * q^a_exp.
 # Starts from q = 0.02 and iterates to convergence, with a uniroot fallback.
 .hugarcia2009_solve_q_one <- function(t, h, pars) {

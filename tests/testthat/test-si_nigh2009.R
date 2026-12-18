@@ -58,12 +58,12 @@ test_that("si_nigh2009 warns when bec_zone is supplied with model 1 or 2", {
 
 test_that("si_nigh2009 aborts on non-finite predictions from degenerate inputs", {
   expect_error(
-    suppressWarnings(si_nigh2009(age = 30, si = 0.5)),
-    "Non-finite height"
+    si_nigh2009(age = 30, si = 0.5),
+    class = "cfa_si_domain"
   )
   expect_error(
     si_nigh2009(age = 30, height = 1.0),
-    "Non-finite site index"
+    class = "cfa_si_domain"
   )
 })
 

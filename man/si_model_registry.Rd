@@ -69,6 +69,10 @@ rule. These tables describe requirements; they do not check observations.
 
 \code{native_defaults} contains each function's default argument values.
 \code{variant_args} contains settings selecting a model version; \code{plot_args}
-also includes plotting settings. The \code{nigh2009} model ID selects version 1,
-and \code{huang2026} selects the version without climate inputs.
+also includes plotting settings. In \code{\link[=si]{si()}}, \code{nigh2009} selects the
+recommended zonal or general fit by BEC zone, while \code{huang2026} selects
+the version without climate inputs.
+\code{explicit_use_reason} explains when a model requires an explicit ID.
+\code{species_province_scope} records species-specific restrictions within the
+model's \code{province_scope}.
 }

@@ -104,6 +104,7 @@ si_pregent2016 <- function(age, height = NULL, si = NULL, base_age = 25) {
       ))
     }
 
+    .si_check_zero_prediction(h, "height", "si_pregent2016")
     return(dplyr::tibble(height = h))
   }
 
@@ -126,6 +127,7 @@ si_pregent2016 <- function(age, height = NULL, si = NULL, base_age = 25) {
     ))
   }
 
+  .si_check_zero_prediction(si_est, "site index", "si_pregent2016")
   dplyr::tibble(si = si_est)
 }
 

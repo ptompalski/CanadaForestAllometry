@@ -23,6 +23,16 @@ test_that("si_nigh2004 returns a well-formed tibble (predict si)", {
   expect_equal(nrow(out), 2)
 })
 
+test_that("direct Nigh 2004 predictions warn without clipping mature ages", {
+  expect_warning(
+    out <- si_nigh2004(age = c(15, 20, 100),
+                       species = c("PINU.CON", "PICE.GLA", "PICE.GLA"),
+                       si = 25, bec_zone = "SBS"),
+    class = "cfa_nigh2004_age_extrapolation"
+  )
+  expect_gt(out$height[[3]], 1000)
+})
+
 test_that("si_nigh2004 recycles inputs to a common length", {
   out <- si_nigh2004(age = 10, species = c("PINU.CON", "PICE.GLA"), si = 20)
   expect_equal(nrow(out), 2)
@@ -93,13 +103,37 @@ test_that("si_nigh2004 predict -> invert round-trips site index", {
   }
 })
 
-test_that("si_nigh2004 aborts on non-finite si prediction (height out of range)", {
-  # A height far above what any SI in (0, 60] produces at this age cannot be
-  # bracketed, surfacing as a non-finite abort.
+test_that("si_nigh2004 uses the provincial fit only for absent or unsampled zones", {
+  out <- si_nigh2004(10, si = 18, species = "PINU.CON", bec_zone = c("sbs", "PP", NA))
+  expect_equal(out$height, c(
+    si_nigh2004(10, si = 18, species = "PINU.CON", bec_zone = "SBS")$height,
+    rep(si_nigh2004(10, si = 18, species = "PINU.CON")$height, 2)
+  ))
+  expect_false(isTRUE(all.equal(out$height[1], out$height[2])))
+})
+
+test_that("SBS interior spruce inversion stops at the increasing branch peak", {
+  forward <- function(si) si_nigh2004(20, si = si, species = "PICE.GLA", bec_zone = "SBS")$height
+  invert <- function(height) si_nigh2004(20, height = height, species = "PICE.GLA", bec_zone = "SBS")$si
+  expect_equal(invert(forward(48)), 48, tolerance = 1e-8)
+  expect_lt(abs(invert(6.18) - 47.56), 0.15)
+  peak <- optimize(forward, c(48, 60), maximum = TRUE)
+  expect_lt(abs(invert(peak$objective) - peak$maximum), 1e-3)
+  expect_error(invert(peak$objective + 0.01), class = "cfa_si_domain")
+})
+
+test_that("si_nigh2004 rejects a height above its inversion range", {
   expect_error(
     si_nigh2004(age = 5, species = "PINU.CON", height = 1e6),
-    "Non-finite"
+    class = "cfa_si_domain"
   )
+})
+
+test_that("Engelmann and white spruce share Nigh's interior spruce curves", {
+  out <- si_nigh2004(15, si = 20, species = c("PICE.ENG", "PICE.GLA"), bec_zone = "SBS")
+  expect_identical(out$height[[1]], out$height[[2]])
+  expect_warning(si_nigh2004(21, si = 20, species = "PICE.ENG"),
+                 class = "cfa_nigh2004_age_extrapolation")
 })
 
 # --- Cross-check vs. the superseded Nigh & Love (1999) pine model (eq. 1) ---

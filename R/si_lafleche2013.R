@@ -32,6 +32,7 @@
 #'
 #' The `LOGIST3` curve is not supported and raises an error because its printed
 #' equation and coefficients could not be matched to the published values.
+#' Observed curves with an unpublished asymptote also raise an error.
 #'
 #' @param age Numeric vector. Corrected age above 1 m (years), with `age > 0`.
 #' @param species Character vector of NFI species codes
@@ -170,6 +171,8 @@ si_lafleche2013 <- function(
     ))
   }
 
+  .si_check_zero_prediction(height, "height", "si_lafleche2013")
+  .si_check_zero_prediction(si, "IQS", "si_lafleche2013")
   out <- dplyr::tibble(height = height, si = si)
   if (isTRUE(include_metadata)) {
     out <- dplyr::bind_cols(
@@ -326,6 +329,14 @@ si_lafleche2013 <- function(
       "No Lafleche2013 IQS curve found for one or more input combinations.",
       "i" = paste(unique(bad_text), collapse = "; "),
       "i" = "Check {.arg curve_set}, ecological keys, and whether {.arg ecological_subregion} is required."
+    ))
+  }
+
+  withheld <- which(is.na(out$b1))
+  if (length(withheld)) {
+    cli::cli_abort(c(
+      "The Lafleche2013 asymptote {.val b1} was not published for these observed curves.",
+      "i" = "Rows: {.val {withheld}}."
     ))
   }
 

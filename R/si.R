@@ -54,7 +54,8 @@
 #'   Missing stand type is not inferred.
 #' @param bec_zone Optional character vector of British Columbia
 #'   biogeoclimatic zone codes. Helps select models for the appropriate region
-#'   and is passed to model functions that accept it.
+#'   and is passed to model functions that use it. For Nigh (2009), this
+#'   selects Model 3 in ICH, IDF and SBS or Model 2 otherwise if eligible.
 #' @param model_id Optional character vector of model IDs from
 #'   [si_model_registry()]. Selects a specific model for each observation;
 #'   `NA` uses automatic selection. The model must still match your inputs.
@@ -70,12 +71,22 @@
 #'   when this is `FALSE`.
 #'
 #' @details
+#' Compatible zero-length inputs return a typed zero-row tibble, or an empty
+#' list in comparison mode. Categorical inputs accept factors and bare `NA`.
+#' For the Ontario plantation Sharma models, `reference_age = 25` selects a
+#' published SI25 variant. SI25 is always above breast height; `height_datum`
+#' selects the datum of the measured or predicted height.
+#'
 #' Automatic selection first checks which models match the supplied species,
 #' jurisdiction, stand type, age type and requested SI and height definitions.
 #' It then chooses the matching model with the highest registry `rank`.
 #' Ties are resolved alphabetically by model ID. Rank is a selection preference,
 #' not a guarantee of better predictions. Use [find_si_models()] to explore
 #' models and [get_si_model_info()] to check an individual model's requirements.
+#' In Alberta, if both site index (SI) and height index (HI) match a total-age
+#' observation, specify `productivity_quantity`, another definition field that
+#' distinguishes the candidates, or an explicit `model_id`. Comparison mode
+#' (`pick_best = FALSE`) can show both scales without choosing between them.
 #'
 #' When estimating SI without a requested reference age, the result uses the
 #' selected model's own definition. If a model returns an unusable SI prediction,
@@ -87,8 +98,8 @@
 #' Warnings from individual models are shown and saved in `diagnostics`.
 #' Missing inputs or no usable prediction produce missing values and a warning;
 #' inspect `status`, `reason` and `diagnostics` for an explanation.
-#' Invalid inputs and errors reported by individual model functions stop the
-#' calculation rather than silently selecting a different model.
+#' Known model-domain failures are reported per observation; structural input
+#' errors and unexpected engine errors still stop the calculation.
 #'
 #' Growth-intercept models (using annual height growth), ecological-site curves
 #' and climate-dependent models are not selected by `si()`. Call their individual
@@ -147,50 +158,36 @@ si <- function(
   }
   clocks <- c("total_age", "breast_height_age", "corrected_age_above_1m")
   datums <- c("total_height", "above_breast_height")
+  input_age_basis <- .si_categorical(input_age_basis, "input_age_basis")
   assert_choice(input_age_basis, "input_age_basis", clocks, multiple = TRUE, allow_na = TRUE)
   choices <- list(
     reference_age_basis = clocks, si_datum = datums, height_datum = datums,
     productivity_quantity = c("site_index", "height_index"),
     stand_origin = c("natural", "plantation")
   )
-  for (arg in names(choices)) {
-    value <- get(arg)
-    if (!is.null(value)) {
+  categories <- list(
+    reference_age_basis = reference_age_basis, si_datum = si_datum, height_datum = height_datum,
+    productivity_quantity = productivity_quantity, stand_origin = stand_origin,
+    species = species, jurisdiction = jurisdiction, bec_zone = bec_zone, model_id = model_id
+  )
+  for (arg in names(categories)) {
+    value <- .si_categorical(categories[[arg]], arg)
+    if (arg %in% names(choices)) {
       assert_choice(value, arg, choices[[arg]], multiple = TRUE, allow_na = TRUE)
     }
-  }
-  for (arg in c("species", "jurisdiction", "bec_zone", "model_id")) {
-    value <- get(arg)
-    if (!is.null(value) && !is.character(value) && !is.factor(value)) {
-      cli::cli_abort("{.arg {arg}} must be a character vector.")
-    }
+    categories[[arg]] <- value
   }
   dots <- list(...)
   .hd_check_dots(dots, valid = "natural_subregion")
   if (length(dots)) {
-    if (!is.character(dots$natural_subregion)) {
-      cli::cli_abort("{.arg natural_subregion} must be a character vector.")
-    }
+    dots$natural_subregion <- .si_categorical(dots$natural_subregion, "natural_subregion")
   }
   inputs <- c(list(
-    age = age, x = x, species = as.character(species),
-    jurisdiction = as.character(jurisdiction), input_age_basis = input_age_basis,
-    reference_age = reference_age %||% NA_real_,
-    reference_age_basis = reference_age_basis %||% NA_character_,
-    productivity_quantity = productivity_quantity %||% NA_character_,
-    si_datum = si_datum %||% NA_character_, height_datum = height_datum,
-    stand_origin = stand_origin, bec_zone = as.character(bec_zone),
-    model_id = as.character(model_id %||% NA_character_)
-  ), dots)
-  if (any(lengths(inputs) == 0L)) cli::cli_abort("Inputs must have length > 0.")
-  v <- do.call(assert_len_compat, inputs)
-  v$species <- standardize_species_code(v$species, keep_all = FALSE)
-  known <- !is.na(v$jurisdiction)
-  v$jurisdiction[known] <- standardize_jurisdiction_code(v$jurisdiction[known])
-  v$bec_zone <- toupper(trimws(v$bec_zone))
-  bc_region <- .hd_tree_bc_region(v$bec_zone, NA_character_, v$jurisdiction)
+    age = age, x = x, input_age_basis = input_age_basis,
+    reference_age = reference_age %||% NA_real_
+  ), categories, dots)
   reg <- si_model_registry_species()
-  ids <- unique(v$model_id[!is.na(v$model_id)])
+  ids <- unique(inputs$model_id[!is.na(inputs$model_id)])
   unknown <- setdiff(ids, reg$model_id)
   if (length(unknown)) cli::cli_abort("Unknown {.arg model_id}: {.val {unknown}}.")
   for (id in ids) {
@@ -198,6 +195,19 @@ si <- function(
       cli::cli_abort("Model {.val {id}} belongs to a specialized family outside {.fn si}.")
     }
   }
+  n <- if (any(lengths(inputs) == 0L)) 0L else max(lengths(inputs))
+  v <- do.call(assert_len_compat, c(inputs, list(.n = n)))
+  if (n == 0L) {
+    if (!pick_best) return(list())
+    out <- .si_dispatch_best(.si_dispatch_prototype(output), output, list())
+    if (!keep_model_id) out$model_id <- NULL
+    return(out)
+  }
+  v$species <- standardize_species_code(v$species, keep_all = FALSE)
+  known <- !is.na(v$jurisdiction)
+  v$jurisdiction[known] <- standardize_jurisdiction_code(v$jurisdiction[known])
+  v$bec_zone <- toupper(trimws(v$bec_zone))
+  bc_region <- .hd_tree_bc_region(v$bec_zone, NA_character_, v$jurisdiction)
   if (x_name == "si") {
     unpinned <- is.na(v$model_id)
     undefined <- unpinned & (is.na(v$reference_age) | is.na(v$reference_age_basis) |
@@ -244,6 +254,27 @@ si <- function(
   out <- dplyr::bind_rows(lapply(results, `[[`, "best"))
   if (!keep_model_id) out$model_id <- NULL
   out
+}
+
+.si_categorical <- function(x, arg) {
+  if (is.null(x) && arg %in% c("reference_age_basis", "si_datum", "productivity_quantity", "model_id")) {
+    return(NA_character_)
+  }
+  if (is.null(dim(x)) &&
+      (is.character(x) || is.factor(x) || (is.logical(x) && all(is.na(x))))) {
+    return(as.character(x))
+  }
+  cli::cli_abort("{.arg {arg}} must be a character vector.")
+}
+
+.si_dispatch_best <- function(best, output, diagnostics) {
+  best <- best[c(
+    output, "model_id", "definition_id", "input_age_basis", "reference_age",
+    "reference_age_basis", "productivity_quantity", "si_datum", "height_datum",
+    "reference_age_role", "status", "reason"
+  )]
+  best$diagnostics <- diagnostics
+  best
 }
 
 .si_conventional <- function(row) {
@@ -309,7 +340,7 @@ si <- function(
   review <- character()
   if (!.si_conventional(row)) reasons <- c(reasons, "Specialized family outside conventional dispatch.")
   if (!obs$species %in% row$species[[1]]) reasons <- c(reasons, "Species is outside registered coverage.")
-  if (!obs$jurisdiction %in% normalize_province_scope(row$province_scope[[1]])) {
+  if (!obs$jurisdiction %in% .si_registry_provinces(row, obs$species)) {
     reasons <- c(reasons, "Jurisdiction is outside registered coverage.")
   }
   if (nrow(defs) != 1L) reasons <- c(reasons, "No unambiguous species-specific native definition.")
@@ -325,6 +356,11 @@ si <- function(
     reasons <- c(reasons, comparison$reason[comparison$status != "compatible"])
   }
   explicit <- !is.na(obs$model_id)
+  policy <- row$explicit_use_reason[[1]]
+  if (!is.na(policy)) {
+    if (explicit) review <- c(review, policy)
+    else reasons <- c(reasons, paste("Requires an explicit model_id.", policy))
+  }
   if (is.na(obs$stand_origin)) {
     origin_reason <- "stand_origin: observation origin is not supplied."
     if (explicit) review <- c(review, origin_reason) else reasons <- c(reasons, origin_reason)
@@ -348,6 +384,11 @@ si <- function(
   for (arg in intersect(c("bec_zone", "natural_subregion"), inputs$arg[inputs$role == "optional"])) {
     if (!is.null(obs[[arg]]) && !is.na(obs[[arg]])) args[[arg]] <- obs[[arg]]
   }
+  if (row$model_id == "nigh2009") {
+    zonal <- obs$bec_zone %in% row$subregion_scope[[1]]
+    args$variant <- if (zonal) 3 else 2
+    if (!zonal) args$bec_zone <- NULL
+  }
   rules <- row$input_constraints[[1]]
   rules <- rules[rules$operation == operation & rules$kind == "discrete_support", ]
   for (j in seq_len(nrow(rules))) {
@@ -370,6 +411,7 @@ si <- function(
   value <- withCallingHandlers(
     tryCatch(
       do.call(get(row$engine[[1]], envir = asNamespace("CanadaForestAllometry")), args),
+      cfa_si_domain = identity,
       error = function(e) {
         cli::cli_abort(
           "SI engine {.val {row$model_id}} failed for observation {observation}: {conditionMessage(e)}",
@@ -379,6 +421,9 @@ si <- function(
     ),
     warning = function(w) warnings <<- c(warnings, conditionMessage(w))
   )
+  if (inherits(value, "cfa_si_domain")) {
+    return(list(value = NA_real_, warnings = unique(warnings), reason = conditionMessage(value)))
+  }
   if (!is.data.frame(value) || nrow(value) != 1L || !is.numeric(value[[output]]) ||
       length(value[[output]]) != 1L) {
     cli::cli_abort(
@@ -386,7 +431,7 @@ si <- function(
       class = "cfa_si_engine_contract"
     )
   }
-  list(value = value[[output]], warnings = unique(warnings))
+  list(value = value[[output]], warnings = unique(warnings), reason = NULL)
 }
 
 .si_dispatch_one <- function(reg, obs, x_name, output, bc_region, pick_best, observation) {
@@ -394,13 +439,16 @@ si <- function(
   scope <- if (explicit) {
     reg[reg$model_id == obs$model_id, ]
   } else {
-    reg[vapply(reg$species, function(x) obs$species %in% x, logical(1)) &
-          vapply(reg$province_scope, function(x) {
-            obs$jurisdiction %in% normalize_province_scope(x)
-          }, logical(1)), ]
+    matches <- reg[vapply(reg$species, function(x) obs$species %in% x, logical(1)), ]
+    matches[vapply(seq_len(nrow(matches)), function(i) {
+      obs$jurisdiction %in% .si_registry_provinces(matches[i, ], obs$species)
+    }, logical(1)), ]
   }
   scope <- scope[order(-scope$rank, scope$model_id, method = "radix"), ]
-  missing <- anyNA(unlist(obs[c("age", "x", "species", "jurisdiction", "input_age_basis", "height_datum")]))
+  missing <- any(vapply(
+    obs[c("age", "x", "species", "jurisdiction", "input_age_basis", "height_datum")],
+    anyNA, logical(1)
+  ))
   screened <- if (missing) list() else lapply(seq_len(nrow(scope)), function(i) {
     .si_dispatch_candidate(scope[i, ], obs, x_name, output, bc_region)
   })
@@ -409,6 +457,18 @@ si <- function(
     dplyr::bind_rows(lapply(screened, `[[`, "candidate"))
   )
   eligible <- which(candidates$status == "not_tried")
+  selection_reason <- "No candidate was eligible and successful."
+  if (pick_best && !explicit && identical(obs$jurisdiction, "AB") &&
+      identical(obs$input_age_basis, "total_age") &&
+      all(c("site_index", "height_index") %in% candidates$productivity_quantity[eligible])) {
+    selection_reason <- paste(
+      "Both site index and height index are eligible. Specify productivity_quantity,",
+      "a distinguishing native definition, or model_id."
+    )
+    candidates$status[eligible] <- "excluded"
+    candidates$reason[eligible] <- selection_reason
+    eligible <- integer()
+  }
   chosen <- NA_integer_
   applicability <- character()
   anchor <- if (length(eligible)) eligible[[1]] else NA_integer_
@@ -435,7 +495,7 @@ si <- function(
     candidates$warnings[[i]] <- c(candidates$warnings[[i]], result$warnings)
     if (!is.finite(result$value) || result$value <= 0) {
       candidates$status[[i]] <- "failed"
-      candidates$reason[[i]] <- "Engine returned a non-finite or non-positive prediction."
+      candidates$reason[[i]] <- result$reason %||% "Engine returned a non-finite or non-positive prediction."
       next
     }
     candidates[[output]][[i]] <- result$value
@@ -459,7 +519,7 @@ si <- function(
       model_id = NA_character_, status = if (missing) "missing_input" else if (
         any(candidates$status == "failed")
       ) "failed" else "no_model",
-      reason = if (missing) "Missing required observation input." else "No candidate was eligible and successful.",
+      reason = if (missing) "Missing required observation input." else selection_reason,
       definition_id = NA_character_, input_age_basis = obs$input_age_basis,
       reference_age = NA_real_, reference_age_basis = NA_character_,
       productivity_quantity = NA_character_, si_datum = NA_character_,
@@ -467,11 +527,6 @@ si <- function(
     )
     best[[output]] <- NA_real_
   }
-  best <- best[c(
-    output, "model_id", "definition_id", "input_age_basis", "reference_age",
-    "reference_age_basis", "productivity_quantity", "si_datum", "height_datum",
-    "reference_age_role", "status", "reason"
-  )]
-  best$diagnostics <- list(candidates)
+  best <- .si_dispatch_best(best, output, list(candidates))
   list(best = best, candidates = candidates, success = success, applicability = applicability)
 }

@@ -1,5 +1,5 @@
 # testthat 3e tests for si_chenklinka2000()
-# Fidelity tier: published site-index tables (Chen & Klinka 2000, pp. 3-4).
+# Fidelity tier: published site-index tables (Chen & Klinka 1998, pp. 3-4).
 
 test_that("si_chenklinka2000 returns a well-formed tibble (predict height)", {
   out <- si_chenklinka2000(
@@ -111,11 +111,11 @@ test_that("height increases monotonically with age (fixed si)", {
 })
 
 # --- TIER 1 fidelity: published site-index tables --------------------------
-# Values transcribed from Chen & Klinka (2000) published tables (SI50 = 16 m;
-# pp. 3-4). The comparison-value generator under tmp/ regenerates these, but
+# Values transcribed from the 1998 Scientia Silvica extension note (no. 15,
+# pp. 3-4; SI50 = 16 m). The comparison-value generator in tmp/ uses these, but
 # tmp/ is .Rbuildignore'd and absent from installed-package check runs, so the
 # reference grid is inlined here to keep the test portable.
-test_that("si_chenklinka2000 matches published table values (Chen & Klinka 2000)", {
+test_that("si_chenklinka2000 matches the 1998 extension note's site-index tables", {
   ref <- data.frame(
     species = c(
       rep("ABIE.LAS", 6),

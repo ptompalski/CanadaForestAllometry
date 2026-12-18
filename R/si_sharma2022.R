@@ -10,8 +10,10 @@
 #'
 #' \strong{Age definition note:} `age` is breast-height age (years).
 #'
-#' \strong{Height definition note:} the source model uses stand height
-#' (top height) in metres.
+#' \strong{Height definition note:} both stand height and site index are
+#' metres above breast height (1.3 m), as defined in the Methods (p. 3).
+#' Subtract 1.3 m from total heights before calling this function; add it back
+#' to predictions if total height is needed. No offset is applied internally.
 #'
 #' \strong{Base-age note:} the paper defines site index as stand height at
 #' 50 years breast-height age, which is the function's default.
@@ -27,9 +29,9 @@
 #' on repeated measurements from an individual stand.
 #'
 #' @param age Numeric vector. Breast-height age (years), with `age > 0`.
-#' @param height Optional numeric vector. Stand height (m). If provided, `si`
+#' @param height Optional numeric vector. Stand height (m above breast height). If provided, `si`
 #'   is predicted.
-#' @param si Optional numeric vector. Site index (m) at `base_age` years
+#' @param si Optional numeric vector. Site index (m above breast height) at `base_age` years
 #'   breast-height age. If provided, `height` is predicted.
 #' @param species Character vector of species codes (e.g., `"PICE.MAR"` or
 #'   `"POPU.TRE"`).
@@ -38,8 +40,8 @@
 #'
 #' @return A tibble with columns:
 #' \describe{
-#'   \item{height}{Predicted stand height (m), returned when input `si` is provided.}
-#'   \item{si}{Predicted site index (m), returned when input `height` is provided.}
+#'   \item{height}{Predicted stand height (m above breast height), returned when input `si` is provided.}
+#'   \item{si}{Predicted site index (m above breast height), returned when input `height` is provided.}
 #' }
 #'
 #' @references
@@ -48,7 +50,10 @@
 #' https://doi.org/10.3390/f13030430
 #'
 #' @examples
-#' # Predict site index from age + height
+#' # Predict site index from a total height of 15 m at breast-height age 40
+#' si_sharma2022(age = 40, height = 15 - 1.3, species = "PICE.MAR")
+#'
+#' # Predict site index from age + height above breast height
 #' si_sharma2022(
 #'   age = c(40, 60),
 #'   height = c(13, 18),

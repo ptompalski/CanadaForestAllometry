@@ -56,6 +56,8 @@ zone is unknown or is not ICH, IDF or SBS.}
 \item{\code{variant = 3}}{A zone-specific version. Supply \code{bec_zone} as
 \code{"ICH"}, \code{"IDF"} or \code{"SBS"}; recommended for those zones.}
 }
+\code{\link[=si]{si()}} selects variants 2 and 3 according to these recommendations while
+still screening the observation for geographic applicability.
 
 To estimate site index, the function finds the \eqn{SI} value that
 reproduces the supplied height at the given age.

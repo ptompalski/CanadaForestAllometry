@@ -96,11 +96,28 @@ test_that("si_alemdag1991 is plausible vs si_thrower1994 white spruce (sanity)",
   expect_true(all(abs(al - th) / th < 0.30))
 })
 
+test_that("Alemdag inversion remains accurate for tall trees", {
+  # Eq. [9] evaluated with high-precision decimal arithmetic.
+  out <- si_alemdag1991(age = 100, height = c(30, 34.5, 34.9, 40))$si
+  expect_equal(out, c(18.46850567, 21.39204374, 21.65327275, 25.00138798),
+               tolerance = 1e-8)
+  expect_true(all(diff(out) > 0))
+})
+
+test_that("Alemdag rejects nonpositive growth bases before evaluating powers", {
+  for (age in c(25, 50, 100)) {
+    expect_error(si_alemdag1991(age, si = 40.2), class = "cfa_si_domain")
+    expect_error(si_alemdag1991(age, height = 1.87), class = "cfa_si_domain")
+  }
+  expect_equal(si_alemdag1991(50, height = 1.874)$si, 1.874, tolerance = 1e-10)
+  expect_equal(si_alemdag1991(50, si = 40.19)$height, 40.19, tolerance = 1e-10)
+})
+
 test_that("si_alemdag1991 aborts when the site-index estimate is non-finite", {
   # An extreme height combined with a near-zero breast-height age drives the
   # reciprocal in model [9] to overflow, yielding a non-finite site index.
   expect_error(
-    si_alemdag1991(age = 1e-9, height = 1e8),
+    si_alemdag1991(age = 1e-300, height = 2),
     regexp = "Non-finite site index"
   )
 })

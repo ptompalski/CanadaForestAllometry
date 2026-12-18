@@ -25,6 +25,8 @@
 #'   \item{`variant = 3`}{A zone-specific version. Supply `bec_zone` as
 #'     `"ICH"`, `"IDF"` or `"SBS"`; recommended for those zones.}
 #' }
+#' [si()] selects variants 2 and 3 according to these recommendations while
+#' still screening the observation for geographic applicability.
 #'
 #' To estimate site index, the function finds the \eqn{SI} value that
 #' reproduces the supplied height at the given age.
@@ -173,8 +175,8 @@ si_nigh2009 <- function(
   x <- recycled$x
   zone <- recycled$zone
 
-  assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gt = 0.5, bounds_class = "cfa_si_domain")
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   pars <- .nigh2009_parameters()
 

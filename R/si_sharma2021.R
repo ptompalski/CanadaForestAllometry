@@ -14,6 +14,8 @@
 #' \strong{Height definition note:} height is measured from the ground by
 #' default (`total_height = TRUE`). Set `total_height = FALSE` to supply and
 #' predict height above 1.3 m instead. Site index is always height above 1.3 m.
+#' In the above-breast-height datum, both inputs must be strictly below the
+#' model's species-specific upper asymptote.
 #'
 #' \strong{Base-age note:} site index is defined at 50 years breast-height age.
 #' Other positive reference ages can be supplied through `base_age`.
@@ -211,7 +213,8 @@ si_sharma2021 <- function(
     if (isTRUE(total_height)) {
       if (any(out$x <= 1.3)) {
         cli::cli_abort(
-          "{.arg height} must contain values > 1.3 when {.arg total_height = TRUE}."
+          "{.arg height} must contain values > 1.3 when {.arg total_height = TRUE}.",
+          class = "cfa_si_domain"
         )
       }
       out$height <- out$x - 1.3

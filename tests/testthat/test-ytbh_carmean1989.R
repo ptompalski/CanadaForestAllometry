@@ -34,6 +34,13 @@ testthat::test_that("ytbh_carmean1989 interpolates Atlantic white-cedar values i
   testthat::expect_equal(out_mid$ytbh[[1]], 8.5, tolerance = 1e-12)
 })
 
+test_that("northern white-cedar uses the Figure 126 age offsets", {
+  out <- ytbh_carmean1989(
+    si = c(15, 20, 25, 30, 40, 45, 50, 60, 65) / 3.28084, species = "THUJ.OCC"
+  )
+  expect_equal(out$ytbh, c(20, 20, 17.5, 15, 15, 12.5, 10, 10, 10))
+})
+
 testthat::test_that("ytbh_carmean1989 clamps Atlantic white-cedar outside table range", {
   out <- CanadaForestAllometry::ytbh_carmean1989(
     si = c(10, 100) / 3.28084,

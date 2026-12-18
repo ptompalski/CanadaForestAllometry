@@ -221,3 +221,11 @@ testthat::test_that("si_sharmaparton2019 catches non-finite and negative site-in
     ignore.case = TRUE
   )
 })
+
+test_that("Sharma and Parton 2019 reproduce the Equation 1 white pine example", {
+  # p. 1296: heights and SI25 are both measured above breast height.
+  h <- si_sharmaparton2019(
+    c(100, 100, 200, 200), si = c(7, 17, 7, 17), base_age = 25, total_height = FALSE
+  )$height
+  expect_lt(max(abs(h - c(23.29, 43.49, 37.05, 57.89))), 0.015)
+})

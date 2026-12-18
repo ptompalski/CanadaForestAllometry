@@ -10,9 +10,12 @@
 #' BETU.PAP, FRAX.AME, LIQU.STY, LIRI.TUL, POPU.GRA, QUER.ALB}.
 #'
 #' \strong{Geographic use (Canada):} the model is intended for northeastern
-#' forest conditions. In Canada, it is most defensible for species/populations
-#' in eastern regions (notably Atlantic Canada and adjacent central Canada where
-#' these species occur). Use caution outside that domain.
+#' U.S. forest conditions. The white pine curve uses the same Frothingham
+#' (1914) New Hampshire data as Parresol and Vissage (1998); it does not
+#' provide independent geographic validation for Canada. Canadian model
+#' discovery and [si()] omit shortleaf pine, loblolly pine, Virginia pine
+#' and sweetgum, and list yellow-poplar only for Ontario. Direct calls retain
+#' all 19 parameter sets.
 #'
 #' \strong{Age definition note:} `age` is total age by default
 #' (`convert_to_total_age = FALSE`). With `convert_to_total_age = TRUE`,
@@ -41,6 +44,12 @@
 #' required input age type: `scottvoorhis1986_bh_age` takes total age, while
 #' `scottvoorhis1986_total_age` takes breast-height age.
 #'
+#' Table 4 (p. 146) gives species-specific total-age and site-index limits.
+#' Predictions outside them warn, even if the equations are mathematically
+#' defined. With breast-height age inputs, the limits apply to the calculated
+#' total age. When the total-age height curve turns with respect to site index,
+#' inversion uses the increasing branch.
+#'
 #' @param age Numeric vector. Total age (years) when `convert_to_total_age`
 #'   is `FALSE`; breast-height age when it is `TRUE`.
 #' @param height Optional numeric vector. Total tree height (m). If provided,
@@ -68,14 +77,14 @@
 #' # Predict site index from age + height
 #' si_scottvoorhis1986(
 #'   age = c(25, 40, 60),
-#'   height = c(8, 14, 20),
+#'   height = c(5, 8, 20),
 #'   species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN")
 #' )
 #'
 #' # Predict height from age + site index
 #' si_scottvoorhis1986(
 #'   age = c(25, 40, 60),
-#'   si = c(11, 13, 16),
+#'   si = c(11, 10, 16),
 #'   species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN"),
 #'   convert_to_total_age = TRUE
 #' )
@@ -111,22 +120,13 @@ si_scottvoorhis1986 <- function(
   )
 
   if (mode == "predict_height") {
-    total_age <- df$age
-    if (isTRUE(convert_to_total_age)) {
-      bh_age <- .scottvoorhis1986_bhage(
-        si_ft = df$si_ft,
-        b1 = df$b1,
-        b2 = df$b2,
-        b3 = df$b3,
-        b4 = df$b4,
-        b5 = df$b5
-      )
-      total_age <- total_age + bh_age
+    if (any(df$b1 + df$b2 * df$si_ft <= 0)) {
+      cli::cli_abort("The Scott-Voorhis height multiplier must be positive.",
+                     class = "cfa_si_domain")
     }
-
     h_ft <- with(
       df,
-      (b1 + b2 * si_ft) * (1 - exp(-b3 * total_age))^(b4 * (si_ft^b5))
+      .scottvoorhis1986_height(age, si_ft, b1, b2, b3, b4, b5, convert_to_total_age)
     )
 
     if (any(!is.finite(h_ft))) {
@@ -142,7 +142,10 @@ si_scottvoorhis1986 <- function(
       ))
     }
 
-    return(dplyr::tibble(height = h_ft / 3.28084))
+    h <- h_ft / 3.28084
+    .si_check_zero_prediction(h, "height", "si_scottvoorhis1986")
+    .scottvoorhis1986_check_range(df, df$si_ft, convert_to_total_age)
+    return(dplyr::tibble(height = h))
   }
 
   si_ft_est <- vapply(
@@ -156,7 +159,8 @@ si_scottvoorhis1986 <- function(
         b3 = df$b3[[i]],
         b4 = df$b4[[i]],
         b5 = df$b5[[i]],
-        convert_to_total_age = convert_to_total_age
+        convert_to_total_age = convert_to_total_age,
+        recommended_si = .scottvoorhis1986_limits[df$Species[[i]], c("si_min", "si_max")]
       )
     },
     numeric(1)
@@ -179,9 +183,52 @@ si_scottvoorhis1986 <- function(
   }
   # nocov end
 
-  dplyr::tibble(si = si_ft_est / 3.28084)
+  si_est <- si_ft_est / 3.28084
+  .si_check_zero_prediction(si_est, "site index", "si_scottvoorhis1986")
+  .scottvoorhis1986_check_range(df, si_ft_est, convert_to_total_age)
+  dplyr::tibble(si = si_est)
 }
 
+.scottvoorhis1986_limits <- as.matrix(utils::read.table(text = "
+species age_min age_max si_min si_max
+ABIE.BAL 20 90 26 60
+PICE.GLA 20 90 26 58
+PICE.MAR 20 150 26 36
+PICE.RUB 20 90 17 36
+PINU.BAN 20 100 41 60
+PINU.ECH 20 80 40 90
+PINU.RES 20 90 40 60
+PINU.STR 20 80 40 90
+PINU.TAE 20 80 60 120
+PINU.VIR 15 70 40 90
+THUJ.OCC 20 160 14 41
+ACER.SAH 37 97 32 71
+BETU.ALL 30 90 36 81
+BETU.PAP 23 83 39 88
+FRAX.AME 23 83 39 87
+LIQU.STY 20 80 70 120
+LIRI.TUL 20 100 50 130
+POPU.GRA 20 100 52 77
+QUER.ALB 20 90 40 80
+", header = TRUE, row.names = 1))
+
+.scottvoorhis1986_check_range <- function(df, si_ft, convert_to_total_age) {
+  total_age <- df$age
+  if (convert_to_total_age) {
+    total_age <- total_age + with(df, .scottvoorhis1986_bhage(si_ft, b1, b2, b3, b4, b5))
+  }
+  limits <- .scottvoorhis1986_limits[df$Species, , drop = FALSE]
+  tol <- 1e-8
+  outside <- which(total_age < limits[, "age_min"] - tol |
+    total_age > limits[, "age_max"] + tol | si_ft < limits[, "si_min"] - tol |
+    si_ft > limits[, "si_max"] + tol)
+  if (length(outside)) {
+    cli::cli_warn(
+      "Scott-Voorhis (1986) total age or site index is outside the Table 4 recommended range (rows {.val {outside}}).",
+      class = "cfa_si_scottvoorhis_extrapolation"
+    )
+  }
+}
 
 # internal
 .scottvoorhis1986_prepare <- function(age, x, species, x_name) {
@@ -250,22 +297,31 @@ si_scottvoorhis1986 <- function(
 
 
 # internal
+.scottvoorhis1986_bh_log_u <- function(den, p) {
+  if (any(den <= 4.5)) {
+    cli::cli_abort("Breast-height age conversion requires a Scott-Voorhis height multiplier greater than 4.5 ft.",
+                   class = "cfa_si_domain")
+  }
+  -log1p((den - 4.5) / 4.5) / p
+}
+
 .scottvoorhis1986_bhage <- function(si_ft, b1, b2, b3, b4, b5) {
-  den <- b1 + b2 * si_ft
-  expo <- 1 / (b4 * (si_ft^b5))
-  inside <- 1 - (4.5 / den)^expo
-
-  bh_age <- -(1 / b3) * log(inside)
-
-  bad <- !is.finite(bh_age) |
-    !is.finite(inside) |
-    !is.finite(den) |
-    den <= 4.5 |
-    inside <= 0 |
-    inside >= 1
-
-  bh_age[bad] <- NA_real_
+  log_u <- .scottvoorhis1986_bh_log_u(b1 + b2 * si_ft, b4 * si_ft^b5)
+  bh_age <- -.si_log1mexp(log_u) / b3
+  if (any(!is.finite(bh_age))) {
+    cli::cli_abort("Scott-Voorhis breast-height conversion has no finite age.",
+                   class = "cfa_si_domain")
+  }
   bh_age
+}
+
+.scottvoorhis1986_height <- function(age, si_ft, b1, b2, b3, b4, b5, convert) {
+  den <- b1 + b2 * si_ft
+  p <- b4 * si_ft^b5
+  log_u <- -b3 * age
+  # For converted ages, exp(-b3 * YTBH) is 1 minus the conversion's u.
+  if (convert) log_u <- log_u + .si_log1mexp(.scottvoorhis1986_bh_log_u(den, p))
+  den * exp(p * .si_log1mexp(log_u))
 }
 
 
@@ -278,55 +334,57 @@ si_scottvoorhis1986 <- function(
   b3,
   b4,
   b5,
-  convert_to_total_age
+  convert_to_total_age,
+  recommended_si
 ) {
+  fail <- function() {
+    cli::cli_abort("Failed to bracket a site-index solution in {.fn si_scottvoorhis1986}.",
+                   class = "cfa_si_domain")
+  }
+  if (b3 <= 0) fail()
   f <- function(si_ft) {
-    total_age <- age
-    if (isTRUE(convert_to_total_age)) {
-      bh_age <- .scottvoorhis1986_bhage(si_ft, b1, b2, b3, b4, b5)
-      if (!is.finite(bh_age)) {
-        return(NaN)
+    .scottvoorhis1986_height(age, si_ft, b1, b2, b3, b4, b5, convert_to_total_age) - height_ft
+  }
+
+  min_den <- if (convert_to_total_age) 4.5 else 0
+  lower <- max(0, (min_den - b1) / b2)
+  limit <- if (convert_to_total_age && b1 > 4.5) {
+    b1 * exp(-log(b1 / 4.5) * exp(-b3 * age))
+  } else {
+    min_den
+  }
+  f_lower <- limit - height_ft
+  if (f_lower >= 0) fail()
+  upper <- max(recommended_si)
+  peak <- Inf
+  if (!convert_to_total_age && b5 > 0) {
+    # All positive-b5 fits have b1 < 0, so the scaled derivative decreases
+    # from +Inf at the lower SI boundary to -Inf at large SI.
+    curvature <- -log(-expm1(-b3 * age)) * b4 * b5
+    if (curvature > 0) {
+      derivative <- function(s) b2 * s / (b1 + b2 * s) - curvature * s^b5
+      hi <- upper
+      for (i in seq_len(30L)) {
+        if (derivative(hi) <= 0) break
+        hi <- hi * 2
       }
-      total_age <- total_age + bh_age
+      if (derivative(hi) <= 0) {
+        peak <- stats::uniroot(derivative, c(lower, hi), f.lower = .Machine$double.xmax,
+                               tol = 1e-10)$root
+      }
     }
-    h_pred <- (b1 + b2 * si_ft) * (1 - exp(-b3 * total_age))^(b4 * (si_ft^b5))
-    h_pred - height_ft
   }
 
-  lower <- max(1e-6, (4.5 - b1) / b2 + 1e-6)
-  upper <- max(60, height_ft * 3, lower * 2)
-
-  f_lower <- f(lower)
-  while (!is.finite(f_lower) && lower < upper) {
-    lower <- lower * 1.5
-    f_lower <- f(lower)
-  }
-
+  upper <- min(upper, peak)
   f_upper <- f(upper)
-  iter <- 0L
-  while (
-    is.finite(f_lower) &&
-      (!is.finite(f_upper) || sign(f_lower) == sign(f_upper)) &&
-      iter < 30L
-  ) {
-    upper <- upper * 2
+  for (i in seq_len(30L)) {
+    if (!is.finite(f_upper) || f_upper >= 0 || upper == peak) break
+    upper <- min(upper * 2, peak)
     f_upper <- f(upper)
-    iter <- iter + 1L
   }
-
-  if (
-    !is.finite(f_lower) || !is.finite(f_upper) || sign(f_lower) == sign(f_upper)
-  ) {
-    cli::cli_abort(c(
-      "Failed to bracket a site-index solution in {.fn si_scottvoorhis1986}.",
-      "i" = "Check that age, height, and species are within model domain."
-    ))
-  }
-
-  stats::uniroot(
-    f,
-    lower = lower,
-    upper = upper,
-    tol = .Machine$double.eps^0.25
-  )$root
+  if (!is.finite(f_upper) || f_upper < 0) fail()
+  root <- stats::uniroot(f, c(lower, upper), f.lower = f_lower, f.upper = f_upper,
+                         tol = 1e-10)$root
+  if (root <= lower) fail()
+  root
 }

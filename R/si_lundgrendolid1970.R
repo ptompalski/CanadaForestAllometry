@@ -27,8 +27,8 @@
 #' Neither fitted form is recommended for white spruce (Tables 2-3,
 #' footnote 3). The exponential-monomolecular balsam-fir form is recommended
 #' only at ages of at least 20 years BHA (Table 2). The direct engine retains
-#' its equations; [si()] excludes these cases automatically and warns when
-#' explicitly requested with a model ID.
+#' its equations and notes these recommendations. [si()] excludes these cases
+#' automatically and warns when explicitly requested with a model ID.
 #'
 #' @param age Numeric vector. Breast-height age for `ABIE.BAL` and `PICE.GLA`;
 #'   total age for all other supported species (years).
@@ -240,6 +240,12 @@ si_lundgrendolid1970 <- function(
     }
   }
 
+  if (model == "exponential_monomolecular" && any(out$Species == "ABIE.BAL" & out$age < 20)) {
+    inform_once(
+      "Lundgren and Dolid (1970), Table 2, recommend the exponential-monomolecular balsam fir curve only at breast-height ages of at least 20 years.",
+      .id = "si_lundgrendolid1970_young_balsam_fir"
+    )
+  }
   if (any(out$Species == "PICE.GLA")) {
     inform_once(
       c(

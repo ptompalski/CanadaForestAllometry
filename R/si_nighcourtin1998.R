@@ -178,7 +178,7 @@ si_nighcourtin1998 <- function(age, height = NULL, si = NULL, si50 = FALSE) {
   age <- recycled$age
   x <- recycled$x
 
-  assert_numeric_vec(age, "age", finite = TRUE, gt = 0.5, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gt = 0.5, bounds_class = "cfa_si_domain")
   assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
 
   out <- dplyr::tibble(
@@ -195,7 +195,8 @@ si_nighcourtin1998 <- function(age, height = NULL, si = NULL, si50 = FALSE) {
     }
     if (any(out$si <= 1.3)) {
       cli::cli_abort(
-        "{.arg si} must contain values that correspond to SI25 > 1.3 for {.fn si_nighcourtin1998}."
+        "{.arg si} must contain values that correspond to SI25 > 1.3 for {.fn si_nighcourtin1998}.",
+        class = "cfa_si_domain"
       )
     }
   }

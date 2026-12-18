@@ -285,14 +285,13 @@ hd <- function(
 # `bc_region`; NA outside BC.
 .hd_tree_bc_region <- function(bec_zone, bc_region, jurisdiction,
                                call = rlang::caller_env()) {
-  bec <- toupper(trimws(as.character(bec_zone)))
-  bad <- setdiff(unique(bec[!is.na(bec)]), names(.bc_bec_regions))
-  if (length(bad)) {
-    cli::cli_abort(c(
-      "Unknown {.arg bec_zone} code{?s}: {.val {bad}}.",
-      "i" = "Valid codes: {.val {names(.bc_bec_regions)}}."
-    ), call = call)
-  }
+  inputs <- assert_len_compat(
+    bec_zone = bec_zone, bc_region = bc_region, jurisdiction = jurisdiction
+  )
+  bec_zone <- inputs$bec_zone
+  bc_region <- inputs$bc_region
+  jurisdiction <- inputs$jurisdiction
+  bec <- .normalize_bc_bec_zone(bec_zone, call = call)
   from_bec <- unname(.bc_bec_regions[bec])
 
   region <- tolower(trimws(as.character(bc_region)))
