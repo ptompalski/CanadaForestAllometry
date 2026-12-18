@@ -150,6 +150,8 @@ test_that("hd() validates inputs and extra predictors upfront (#89)", {
   expect_error(hd(20, "PICE.MAR", "ON", 25), "must be named")
   expect_error(hd(20, "PICE.MAR", "ON", ba = 25), "Unknown predictor")
   expect_error(hd(20, "PICE.MAR", "ON", stand_origin = "planted"), "stand_origin")
+  expect_error(hd(20, "PICE.MAR", "ON", stand_origin = TRUE), "stand_origin")
+  expect_error(hd(20, "PSEU.MEN", "BC", bc_region = TRUE), "bc_region")
   expect_error(hd(c(20, 25, 30), "PICE.MAR", c("ON", "QC")), "Incompatible")
 
   # Bad types, non-finite values, and negative/zero stand predictors error upfront
@@ -176,6 +178,8 @@ test_that("hd() validates inputs and extra predictors upfront (#89)", {
   expect_error(hd(20, "PINU.BAN", "ON", ecoregion = "ZZ"), "ecoregion")
   expect_error(hd(20, "PINU.BAN", "ON", ecoregion = "4d"), "ecoregion")
   expect_error(hd(20, "PICE.MAR", "QC", ecoregion = "3E"), "ecoregion")
+  expect_error(hd(20, "PICE.MAR", "AB", ecoregion = 3), "ecoregion.*character")
+  expect_error(hd(20, "PICE.MAR", "AB", ecoregion = "ZZ"), "Invalid.*ecoregion")
   expect_error(hd(20, "PINU.BAN", "ON", forest_region = "ZZ"), "forest_region")
   expect_error(hd(20, "PICE.MAR", "QC", bioclim_subdomain = "ZZ"), "bioclim_subdomain")
   expect_error(hd(20, "PICE.MAR", "QC", drainage = "bog"), "drainage")
@@ -186,6 +190,11 @@ test_that("hd() validates inputs and extra predictors upfront (#89)", {
     hd(40, "PSEU.MEN", "BC", bec_zone = "CWH", TPH = 500, DMAX = 30),
     "DMAX"
   )
+
+  # A mixed inventory may carry Ontario or Quebec codes on rows outside those provinces.
+  out <- hd(20, "PICE.MAR", "AB", ecoregion = c(" 3E ", "3a", NA))
+  expect_identical(out$model_id, rep("huang2016", 3))
+  expect_equal(out$height, rep(hd(20, "PICE.MAR", "AB")$height, 3))
 })
 
 test_that("hd() supports DBH = 0, NA inputs, and zero-length inputs (#90)", {
@@ -202,6 +211,16 @@ test_that("hd() supports DBH = 0, NA inputs, and zero-length inputs (#90)", {
   expect_identical(is.na(out_na$height), c(FALSE, TRUE, TRUE, TRUE, FALSE))
   expect_identical(is.na(out_na$model_id), c(FALSE, TRUE, TRUE, TRUE, FALSE))
   expect_identical(hd(NA, "PICE.MAR", "ON")$height, NA_real_)
+  expect_identical(hd(20, NA, "ON")$height, NA_real_)
+  expect_identical(hd(20, "PICE.MAR", NA)$height, NA_real_)
+  expect_identical(
+    hd(20, "PICE.MAR", factor("ON"), stand_origin = NA),
+    hd(20, "PICE.MAR", "ON")
+  )
+  expect_identical(
+    hd(20, "PSEU.MEN", "BC", bec_zone = "CWH", bc_region = NA),
+    hd(20, "PSEU.MEN", "BC", bec_zone = "CWH")
+  )
 
   expect_identical(
     hd(numeric(), character(), character()),
@@ -251,6 +270,26 @@ test_that("hd() drops warnings from failed candidates and counts retries once", 
     20, c("ALNU.RUB", "PSEU.MEN"), "BC",
     bec_zone = "CWH", TPH = 3371, BA = 30.7, DMAX = 55
   ))
+  expect_no_warning(out <- hd(
+    20, "PSEU.MEN", "BC", bec_zone = "CWH", DMAX = 40, TPH = 1500, BA = 30
+  ))
+  expect_identical(out$model_id, "staudhammerlemay2000_density")
+})
+
+test_that("hd() propagates other warnings from a successful model", {
+  local_mocked_bindings(
+    hd_zhang2002 = function(DBH, ...) {
+      warning("Model diagnostic")
+      tibble::tibble(height = rep(12, length(DBH)))
+    }
+  )
+  expect_warning(out <- hd(20, "PINU.BAN", "ON"), "Model diagnostic")
+  expect_identical(out$height, 12)
+})
+
+test_that("hd() does not recycle an invalid number of engine results", {
+  local_mocked_bindings(hd_zhang2002 = function(...) tibble::tibble(height = 12))
+  expect_error(hd(c(20, 25), "PINU.BAN", "ON"), "unexpected number of heights")
 })
 
 test_that("hd() returns physical heights increasing with DBH and HDOM in calibrated ranges", {

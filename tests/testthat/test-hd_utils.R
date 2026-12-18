@@ -103,3 +103,10 @@ test_that(".hd_cr_stand rejects NaN from overflow with complete inputs", {
     class = "ctae_hd_domain_error"
   )
 })
+test_that("height diagnostics truncate a long list without losing the failing-row count", {
+  expect_error(
+    .hd_assert_heights(c(2, rep(0, 12)), rep(TRUE, 13), "test_model"),
+    "12 rows? \\(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, \\.\\.\\.\\)",
+    class = "ctae_hd_domain_error"
+  )
+})

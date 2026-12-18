@@ -573,8 +573,11 @@ test_that("Boudewyn inputs must be finite nonnegative numeric vectors or NA", {
   expect_error(v2b(matrix(100), "PICE.MAR", "AB", 6), "numeric vector")
   expect_error(agb_component_proportions("100", "vol", "PICE.MAR", "AB", 6), "numeric")
   expect_error(agb_component_proportions(NaN, "agb", "PICE.MAR", "AB", 6), "finite")
-  out <- v2b(c(100, NA_real_), "PICE.MAR", "AB", 6)
-  expect_identical(is.na(out$b_total), c(FALSE, TRUE))
+  expect_identical(v2b(NA, "PICE.MAR", "AB", 6), v2b(NA_real_, "PICE.MAR", "AB", 6))
+  expect_identical(
+    agb_component_proportions(NA, "vol", "PICE.MAR", "AB", 6),
+    agb_component_proportions(NA_real_, "vol", "PICE.MAR", "AB", 6)
+  )
 })
 
 testthat::test_that("Boudewyn batch inputs recycle scalars and reject incompatible lengths", {

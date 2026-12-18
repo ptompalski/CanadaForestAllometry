@@ -365,3 +365,17 @@ test_that("Huang 1994 rejects breast-height boundary inputs before inversion", {
   expect_error(si_huang1994(50, si = 1.3, species = "PICE.GLA"),
                class = "cfa_si_domain")
 })
+
+test_that("Huang 1994 resolves a narrow increasing branch above the curve minimum", {
+  # At BHA 60, the provincial white-spruce curve has a minimum near SI 1.3000681.
+  height <- 1.30405567
+  si <- si_huang1994(60, height = height, species = "PICE.GLA")$si
+  expect_gt(si, 1.3000681)
+  expect_equal(
+    si_huang1994(60, si = si, species = "PICE.GLA")$height,
+    height,
+    tolerance = 1e-8
+  )
+  expect_error(si_huang1994(60, height = 1.304, species = "PICE.GLA"),
+               "Failed to bracket", class = "cfa_si_domain")
+})

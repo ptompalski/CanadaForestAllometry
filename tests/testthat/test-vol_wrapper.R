@@ -275,6 +275,8 @@ test_that("vol rejects invalid dimensions before selecting models", {
   expect_error(vol(25, NaN, "PICE.MAR", "AB"), "height.*finite")
   expect_error(vol(25, 0.5, "PICE.MAR", "ON"), "height.*1\\.3")
   expect_error(vol(25, 1.37, "PICE.MAR", "ON"), "height.*> 1\\.37")
+  expect_error(vol(matrix(25), 20, "PICE.MAR", "AB"), "DBH.*vector")
+  expect_identical(vol(NA, 20, "PICE.MAR", "AB"), vol(NA_real_, 20, "PICE.MAR", "AB"))
 })
 
 test_that("vol distinguishes invalid subregions from valid strata with no fit", {
@@ -282,8 +284,11 @@ test_that("vol distinguishes invalid subregions from valid strata with no fit", 
   expect_error(vol(25, 20, "PICE.MAR", "AB", "NOT_A_SUBREGION"), "Invalid.*subregion")
   expect_error(vol(25, 20, "PICE.MAR", "MB", "NOT_AN_ECOZONE"), "Invalid.*subregion")
   expect_error(vol(25, 20, "PICE.MAR", "NL", 2.5), "Invalid NL district")
+  expect_error(vol(25, 20, "PICE.MAR", "ON", "SBS"), "Invalid.*subregion")
 
   expect_identical(vol(25, 20, "PICE.SIT", "BC", " cwh ")$model_id, "regional_kozak94")
+  expect_identical(vol(25, 20, "PICE.MAR", "AB", " ub "),
+                   vol(25, 20, "PICE.MAR", "AB", "UB"))
   # BG is a valid BEC zone without a fit in either provincial volume model.
   expect_warning(out <- vol(25, 20, "PICE.GLA", "BC", "BG"), "bec_zone missing")
   expect_identical(out$model_id, "national_ung_dbh_ht")

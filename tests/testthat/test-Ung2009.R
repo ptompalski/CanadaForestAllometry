@@ -109,6 +109,7 @@ test_that("Ung2009 handles missing and empty records without accepting nonfinite
   )
   expect_identical(mixed[1, ], one)
   expect_true(all(is.na(mixed[2:3, -1])))
+  expect_identical(Ung2009(NA, "PICE.MAR", 1500, 800), mixed[2, ])
   expect_error(Ung2009(Inf, "PICE.MAR", 1500, 800), "finite")
   expect_error(Ung2009(30, "PICE.MAR", NaN, 800), "finite")
 })

@@ -132,3 +132,10 @@ test_that("alemdag1991 is registered and discoverable", {
   expect_equal(row$reference, "@Alemdag1991")
   expect_identical(row$species_manual[[1]], "PICE.GLA")
 })
+test_that("Alemdag inversion rejects values outside the forward curve domain", {
+  expect_error(
+    si_alemdag1991(50, height = 41),
+    "outside the Alemdag forward model's domain",
+    class = "cfa_si_domain"
+  )
+})

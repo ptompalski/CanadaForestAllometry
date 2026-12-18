@@ -290,3 +290,6 @@ test_that("Lambert–Ung distinguishes its hardwood and softwood pooled fits", {
   expect_equal(out$Bwood, c(0.0864 * 20^2.3715, 0.0564 * 20^2.4347))
 })
 
+test_that("Lambert–Ung rejects a matrix of species codes rather than flattening it", {
+  expect_error(agb_lambert_ung(20, species = matrix("PICE.MAR")), "species.*vector")
+})

@@ -354,3 +354,27 @@ testthat::test_that("ScottVoorhis1986 internal solver handles non-finite bh-age 
     ignore.case = TRUE
   )
 })
+test_that("Scott-Voorhis inversion extrapolates only to representable roots", {
+  expect_warning(
+    height <- si_scottvoorhis1986(90, si = 42, species = "PICE.MAR")$height,
+    "outside the Table 4 recommended"
+  )
+  expect_warning(
+    si <- si_scottvoorhis1986(90, height = height, species = "PICE.MAR")$si,
+    "outside the Table 4 recommended"
+  )
+  expect_equal(si, 42)
+  expect_error(
+    si_scottvoorhis1986(50, height = 1e-14, species = "PICE.GLA"),
+    "Failed to bracket",
+    class = "cfa_si_domain"
+  )
+})
+
+test_that("Scott-Voorhis rejects a non-finite breast-height age conversion", {
+  expect_error(
+    .scottvoorhis1986_bhage(si_ft = 50, b1 = 27.1, b2 = 1.13, b3 = 0, b4 = 11.97, b5 = -0.566),
+    "breast-height conversion has no finite age",
+    class = "cfa_si_domain"
+  )
+})

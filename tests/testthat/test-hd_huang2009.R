@@ -125,6 +125,17 @@ test_that("height starts at 1.3 m, increases with DBH, HTOP and BA", {
   expect_true(all(diff(hd_huang2009_quiet(20, "PICE.MAR", 15, c(1, 20, 50))$height) > 0))
 })
 
+test_that("Huang 2009 rejects a nonpositive fitted asymptote", {
+  coefs <- .huang2009_hd_prepare("PICE.MAR", "m11")
+  coefs$beta1 <- -100
+  local_mocked_bindings(.huang2009_hd_prepare = function(...) coefs)
+  expect_error(
+    hd_huang2009_quiet(20, "PICE.MAR", HTOP = 15, BA = 20),
+    "asymptotic height term is non-positive",
+    class = "ctae_hd_domain_error"
+  )
+})
+
 # --- warnings ----------------------------------------------------------------
 
 test_that("inputs outside the fitting-data ranges are computed with one warning", {

@@ -447,6 +447,9 @@ test_that("Kozak94 integrates a taller stump once and applies only marked bias c
 
   p$bias_signf <- 1
   expect_equal(vol_kozak94(25, 2, "PSEU.MEN", "CWH")$vol_total, expected * 1.02^2)
+
+  p$bias_signf <- 2
+  expect_error(vol_kozak94(25, 2, "PSEU.MEN", "CWH"), "bias_signf must be 0 or 1")
 })
 
 testthat::test_that("vol_kozak94 can return zero merchantable above mindbh for very short trees", {

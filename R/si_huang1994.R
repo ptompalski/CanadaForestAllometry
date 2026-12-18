@@ -333,23 +333,7 @@ si_huang1994 <- function(
     )
   }
 
-  if (identical(x_name, "height")) {
-    out$height <- out$x
-    if (any(out$height <= 1.3)) {
-      cli::cli_abort(
-        "{.arg height} must contain values > 1.3 for {.fn si_huang1994}.",
-        class = "cfa_si_domain"
-      )
-    }
-  } else {
-    out$si <- out$x
-    if (any(out$si <= 1.3)) {
-      cli::cli_abort(
-        "{.arg si} must contain values > 1.3 for {.fn si_huang1994}.",
-        class = "cfa_si_domain"
-      )
-    }
-  }
+  out[[x_name]] <- out$x
 
   out |>
     dplyr::select(-".row_id")

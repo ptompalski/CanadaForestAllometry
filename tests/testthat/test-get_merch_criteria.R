@@ -403,3 +403,9 @@ test_that("BC boreal and alpine BEC zones are recognized for utilization", {
     "has no matching utilization rule"
   )
 })
+test_that("BC merchantability treats bare NA as an unspecified zone", {
+  expect_identical(
+    get_merch_criteria("BC", "PSEU.MEN", bec_zone = NA, verbose = FALSE),
+    get_merch_criteria("BC", "PSEU.MEN", verbose = FALSE)
+  )
+})

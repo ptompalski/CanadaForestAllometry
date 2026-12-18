@@ -36,7 +36,10 @@
     )
   }
   if (age == pars$base_age[[1]]) return(height)
-  f <- function(s) .carmean_newnham_height_one(age, s, pars, fn, offset) - height
+  f <- function(s) {
+    if (s == offset || s == upper) return(s - height)
+    .carmean_newnham_height_one(age, s, pars, fn, offset) - height
+  }
   root <- stats::uniroot(
     f, c(offset, upper), f.lower = offset - height, f.upper = upper - height,
     tol = .Machine$double.eps * upper

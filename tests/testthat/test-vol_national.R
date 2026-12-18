@@ -309,3 +309,15 @@ test_that("Ung includes the cylindrical base and fractional tip in total volume"
   total <- 0.3 * area[1] + sum(diff(heights) * (head(area, -1) + tail(area, -1)) / 2)
   expect_equal(vol_ung2013(25, ht, "PICE.MAR", "ON")$vol_total, total)
 })
+test_that("Ung taper rejects overflowing diameters and integrated volumes", {
+  expect_error(vol_ung2013(1e155, 20, "PICE.MAR", "AB"), "non-finite stem diameter")
+  expect_error(vol_ung2013(1e153, 1000, "PICE.MAR", "AB"), "non-finite total volume")
+})
+
+test_that("Ung DBH-only taper rejects an overflowing fitted tree height", {
+  coefs <- get_volume_params("national_ung_dbh", species = "PICE.MAR")
+  coefs$b0 <- .Machine$double.xmax
+  local_mocked_bindings(get_volume_params = function(...) coefs)
+  expect_error(vol_ung2013(20, species = "PICE.MAR", jurisdiction = "AB"),
+               "non-finite tree height")
+})

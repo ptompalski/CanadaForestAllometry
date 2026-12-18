@@ -266,3 +266,10 @@ test_that("coastal BC curves are comparable to Temesgen and von Gadow (2004)", {
     expect_true(all(abs(sl / tg - 1) < 0.25), info = sp)
   }
 })
+test_that("Staudhammer and LeMay density predictions preserve rows with missing species", {
+  out <- hd_staudhammerlemay2000(
+    20, c("PSEU.MEN", NA), variant = "density", DMAX = 40, keep_model_id = TRUE
+  )
+  expect_identical(out$model_id, c("staudhammerlemay2000_density", NA_character_))
+  expect_identical(is.na(out$height), c(FALSE, TRUE))
+})

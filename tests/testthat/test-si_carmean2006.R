@@ -222,3 +222,10 @@ test_that("si_carmean2006 black spruce agrees with cieszewskibella1991 within 20
   rel <- abs(c06 - cb91) / cb91
   expect_true(all(rel < 0.20))
 })
+test_that("Carmean 2006 inversion reports when the root rounds to an excluded endpoint", {
+  expect_error(
+    si_carmean2006(1e-10, height = 15, species = "PICE.MAR"),
+    "No representable interior site-index solution",
+    class = "cfa_si_domain"
+  )
+})

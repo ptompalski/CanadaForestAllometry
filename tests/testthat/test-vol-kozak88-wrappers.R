@@ -397,13 +397,12 @@ test_that("Gal and Bella use the published species-specific inflection points", 
 })
 
 test_that("Kozak88 warns when the merchantable-height iteration does not converge", {
+  coefs <- tibble::tibble(
+    a0 = 1, a1 = 1, a2 = 1, b1 = -5, b2 = 0, b3 = 0, b4 = -0.5,
+    b5 = 0, p = 0.225
+  )
   local_mocked_bindings(
-    get_volume_params = function(...) {
-      tibble::tibble(
-        a0 = 1, a1 = 1, a2 = 1, b1 = -5, b2 = 0, b3 = 0, b4 = -0.5,
-        b5 = 0, p = 0.225
-      )
-    },
+    get_volume_params = function(...) coefs,
     get_merch_criteria = function(...) {
       tibble::tibble(stumpht_m = 0.3, topdbh_cm = 10, mindbh_cm = 5)
     }
@@ -411,6 +410,17 @@ test_that("Kozak88 warns when the merchantable-height iteration does not converg
 
   expect_warning(
     out <- vol_huang94(20, 20, "PICE.MAR"),
+    "last in-range estimate",
+    class = "ctae_volume_solver_nonconvergence"
+  )
+  expect_true(is.finite(out$vol_total))
+
+  # A nearly flat taper exponent can overflow the first fixed-point step.
+  coefs$b1 <- 0
+  coefs$b4 <- -1e-6
+  expect_warning(
+    out <- vol_huang94(20, 20, "PICE.MAR"),
+    "0.9 times total height",
     class = "ctae_volume_solver_nonconvergence"
   )
   expect_true(is.finite(out$vol_total))

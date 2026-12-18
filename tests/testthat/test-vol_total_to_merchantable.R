@@ -218,9 +218,12 @@ testthat::test_that("vol_total_to_merchantable clamps prop to [0,1] when clamp_p
 
 test_that("clamping Boudewyn's predictor does not create additional volume", {
   total <- c(0, 0.5, 200, NA_real_)
-  out <- vol_total_to_merchantable(
-    total, "POPU.SPP", "AB", 4,
-    clamp_x = TRUE, include_props = TRUE, warn_outside = FALSE
+  expect_warning(
+    out <- vol_total_to_merchantable(
+      total, "POPU.SPP", "AB", 4, clamp_x = TRUE, include_props = TRUE
+    ),
+    "The proportion is evaluated at the minimum",
+    class = "ctae_b14_extrapolation"
   )
 
   expect_gt(out$vol_total_used[2], total[2])

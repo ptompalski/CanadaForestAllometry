@@ -167,3 +167,14 @@ test_that("DBH outside the fitting range warns", {
   expect_warning(hd_rijal2012(60, "PICE.MAR", 15, 150, 10), "DBH")
   expect_no_warning(hd_rijal2012(20, "PICE.MAR", 15, 150, 10))
 })
+
+test_that("Rijal 2012 rejects a nonpositive fitted asymptote", {
+  coefs <- .rijal2012_prepare("PICE.MAR", "gnls")
+  coefs$c0 <- -100
+  local_mocked_bindings(.rijal2012_prepare = function(...) coefs)
+  expect_error(
+    hd_rijal2012_quiet(20, "PICE.MAR", 15, 150, 10),
+    "asymptotic height term.*non-positive",
+    class = "ctae_hd_domain_error"
+  )
+})

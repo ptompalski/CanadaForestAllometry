@@ -131,3 +131,15 @@ test_that("si_nigh2017 is plausible vs. si_goudie1984 for lodgepole pine (sanity
   ref <- si_goudie1984(age = ages, si = 18, species = "PINU.CON")$height
   expect_true(all(abs(new - ref) / ref < 0.25))
 })
+test_that("Nigh 2017 distinguishes extrapolation from an invalid curve", {
+  expect_warning(
+    out <- si_nigh2017(20, si = 32),
+    class = "cfa_si_nigh2017_extrapolation"
+  )
+  expect_true(is.finite(out$height))
+  expect_error(
+    suppressWarnings(si_nigh2017(20, si = 100)),
+    "does not define an increasing height curve",
+    class = "cfa_si_domain"
+  )
+})

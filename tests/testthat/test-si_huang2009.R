@@ -230,3 +230,10 @@ test_that("Huang 2009 does not return the final iterate after non-convergence", 
     "did not converge", class = "cfa_si_domain"
   )
 })
+test_that("Huang 2009 rejects a non-finite total-age iterate", {
+  expect_error(
+    si_huang2009(60, height = .Machine$double.xmax, species = "PICE.GLA", index_age = "total"),
+    "became non-finite during inversion",
+    class = "cfa_si_domain"
+  )
+})
