@@ -100,6 +100,10 @@ total_to_merch_prop <- function(vol_total, k, a, b, c) {
 #' Uses Boudewyn et al. (2007) Appendix 6 (Table 14) parameters
 #' to convert total volume (all live trees) to merchantable volume via a genus-level model.
 #'
+#' The four vector inputs must have compatible lengths: length-one inputs
+#' are recycled, and zero-length inputs are compatible only with lengths
+#' zero or one and produce zero rows.
+#'
 #' @param vol_total Numeric vector. Nonnegative total volume per hectare (all live trees).
 #' @param species Character vector. NFI species codes (e.g. \code{"PICE.MAR"}). Only genus is used.
 #' @param jurisdiction Character vector. Jurisdiction code (e.g. \code{"AB"}).
@@ -200,21 +204,19 @@ vol_total_to_merchantable <- function(
 ) {
   assert_numeric_vec(vol_total, "vol_total", gte = 0, allow_na = TRUE)
 
-  n <- max(
-    length(vol_total),
-    length(species),
-    length(jurisdiction),
-    length(ecozone)
+  inputs <- recycle_model_inputs(
+    vol_total = vol_total,
+    species = species,
+    jurisdiction = jurisdiction,
+    ecozone = ecozone
   )
-
-  ecozone <- standardize_ecozone(ecozone)
-
-  vol_total <- rep_len(as.numeric(vol_total), n)
-  species <- rep_len(species, n)
-  jurisdiction <- rep_len(jurisdiction, n)
-  ecozone <- rep_len(ecozone, n)
-
-  keys <- total_to_merch_build_keys(species, jurisdiction, ecozone)
+  vol_total <- as.numeric(inputs$vol_total)
+  ecozone <- as.integer(standardize_ecozone(inputs$ecozone))
+  keys <- total_to_merch_build_keys(
+    inputs$species,
+    inputs$jurisdiction,
+    ecozone
+  )
 
   p14 <- total_to_merch_fetch_params(keys, params_tbl = parameters_v2b$B14)
 
@@ -234,7 +236,7 @@ vol_total_to_merchantable <- function(
   }
 
   vol_total_used <- if (isTRUE(clamp_x)) {
-    ifelse(outside, p14$volmin, vol_total)
+    dplyr::if_else(outside, p14$volmin, vol_total)
   } else {
     vol_total
   }

@@ -47,6 +47,11 @@ Optionally includes \code{prop_merch} and \code{vol_total_used}.
 Uses Boudewyn et al. (2007) Appendix 6 (Table 14) parameters
 to convert total volume (all live trees) to merchantable volume via a genus-level model.
 }
+\details{
+The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.
+}
 \examples{
 # ---- single stand ----------------------------------------------------------
 vol_total_to_merchantable(

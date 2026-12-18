@@ -91,8 +91,14 @@ hg_penner2010 <- function(height, si, species, BAL, variant) {
   assert_numeric_vec(height, "height", gte = 0, allow_na = TRUE)
   assert_numeric_vec(si, "si", gte = 0, allow_na = TRUE)
   assert_numeric_vec(BAL, "BAL", gte = 0, allow_na = TRUE)
-  if (!is.character(species) && !is.factor(species)) {
+  if (is.null(dim(species)) && is.logical(species) && all(is.na(species))) {
+    species <- as.character(species)
+  }
+  if (!is.null(dim(species)) || (!is.character(species) && !is.factor(species))) {
     cli::cli_abort("{.arg species} must be a character vector.")
+  }
+  if (!is.null(dim(variant))) {
+    cli::cli_abort("{.arg variant} must be a character vector.")
   }
   if (is.factor(variant)) variant <- as.character(variant)
   if (is.logical(variant) && all(is.na(variant))) variant <- as.character(variant)

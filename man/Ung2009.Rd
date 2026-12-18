@@ -7,13 +7,13 @@
 Ung2009(age, species, GDD, MAP, variant = c("both", "Nat1", "Nat2"))
 }
 \arguments{
-\item{age}{Numeric vector. The age(s) of the stand in years. Must be greater than 0.}
+\item{age}{Numeric vector. Stand age in years. Nonmissing values must be finite and greater than 0.}
 
-\item{species}{Character. A valid species name as defined in the parameter table of the model.}
+\item{species}{Character vector. Supported NFI species codes (compact codes are also accepted).}
 
-\item{GDD}{Numeric. Growth degree days.}
+\item{GDD}{Numeric vector. Growing degree days above 0 °C.}
 
-\item{MAP}{Numeric. Annual precipitation (source "PREC").}
+\item{MAP}{Numeric vector. Annual precipitation (mm; source "PREC").}
 
 \item{variant}{Character. Which model(s) to use. One of \code{"Nat1"}, \code{"Nat2"}, or
 \code{"both"}. Defaults to \code{"both"}.}
@@ -22,7 +22,7 @@ Ung2009(age, species, GDD, MAP, variant = c("both", "Nat1", "Nat2"))
 A tibble containing:
 \itemize{
 \item{\code{age}}
-\item{\code{H}} (if \code{Nat1} is used): Predicted tree height (m).
+\item{\code{H}} (if \code{Nat1} is used): Predicted dominant stand height (m).
 \item{\code{BA}} (if \code{Nat1} is used): Predicted basal area (m²/ha).
 \item{\code{V}} (if \code{Nat1} is used): Predicted volume (m³/ha).
 \item{\code{V2}} (if \code{Nat2} is used): Predicted volume (m³/ha) based on the Nat2 model.
@@ -40,10 +40,20 @@ using age, GDD, and MAP.}
 }
 }
 \details{
-In the Nat1 model, height and basal area are each modeled using age, GDD, and MAP in a
-Chapman-Richards formulation, and volume is derived via an allometric equation. In contrast,
-Nat2 is more streamlined, modeling volume directly as a function of these same variables
-but without explicit height and basal area components.
+Nat1 fits dominant stand height and merchantable basal area using an
+inverse-age log-linear (Schumacher) form, \eqn{\log(Y) = b_1 + b_2/age},
+described as a simplified Chapman-Richards equation in the article. Its
+coefficients depend on GDD and MAP. It estimates merchantable
+volume allometrically from the fitted log height and log basal area. Nat2
+uses the inverse-age form to estimate merchantable volume directly.
+
+Inputs are recycled from length one to a common length. Compatible
+zero-length inputs return zero rows. Rows with missing values return
+missing predictions.
+
+Tables 4 and 5 report coefficients for black spruce, jack pine, and trembling
+aspen. The taxonomic identity of the legacy \code{"ACER.SAC"} coefficient
+row in the broader bundled table is not verified; using it raises a warning.
 }
 \examples{
 # Example 1: Use both models (default), returning columns: age, H, BA, V, V2

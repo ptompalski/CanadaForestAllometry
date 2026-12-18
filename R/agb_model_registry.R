@@ -193,8 +193,8 @@ agb_model_registry <- function() {
 #' @param jurisdiction Optional single province or territory code. Includes
 #'   national fits and fits listing that jurisdiction.
 #' @param species Optional single NFI code or named species pool. Matches
-#'   explicit species selectors only; unnamed pooled fits are not returned
-#'   when a species is supplied.
+#'   explicit species selectors only, ignoring case; unnamed pooled fits are
+#'   not returned when a species is supplied.
 #' @param available Optional vector of available predictor names. If supplied,
 #'   every required predictor must be in this vector.
 #' @param weight_basis Optional `"oven_dry"` or `"fresh"`.
@@ -213,16 +213,20 @@ find_agb_models <- function(
     weight_basis = NULL, ecozone = NULL
 ) {
   out <- agb_model_registry()
+  if (!is.null(species)) {
+    if (is.factor(species)) species <- as.character(species)
+    assert_chr_scalar(species, "species")
+    key <- tolower(trimws(species))
+    selectors <- lapply(out$species, tolower)
+    if (!key %in% unlist(selectors, use.names = FALSE)) {
+      key <- tolower(standardize_species_code(species))
+    }
+    out <- out[vapply(selectors, function(x) key %in% x, logical(1)), ]
+  }
   if (!is.null(jurisdiction)) {
     assert_chr_scalar(jurisdiction, "jurisdiction")
     jurisdiction <- standardize_jurisdiction_code(jurisdiction)
     out <- out[vapply(out$jurisdictions, function(x) any(c("ALL", jurisdiction) %in% x), logical(1)), ]
-  }
-  if (!is.null(species)) {
-    if (is.factor(species)) species <- as.character(species)
-    assert_chr_scalar(species, "species")
-    keys <- tolower(c(trimws(species), standardize_species_code(species)))
-    out <- out[vapply(out$species, function(x) any(keys %in% tolower(x)), logical(1)), ]
   }
   if (!is.null(available)) {
     if (!is.character(available) || !is.null(dim(available)) ||

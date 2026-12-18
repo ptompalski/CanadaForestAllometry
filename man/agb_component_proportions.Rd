@@ -15,8 +15,8 @@ agb_component_proportions(
 )
 }
 \arguments{
-\item{x}{Numeric vector. Input to the proportion models:
-merchantable volume (t/ha) when value_type = "vol", or total biomass (t/ha)
+\item{x}{Nonnegative finite numeric vector (or NA). Input to the proportion models:
+merchantable volume (m³/ha) when value_type = "vol", or total biomass (t/ha)
 when value_type = "agb".}
 
 \item{value_type}{One of "vol" or "agb".}
@@ -29,9 +29,12 @@ when value_type = "agb".}
 name, or two-letter abbreviation (e.g. \code{"BP"} for Boreal Plains),
 matched without regard to case or accents.}
 
-\item{renormalize}{Logical. Renormalize after capping to sum to 1.}
+\item{renormalize}{Logical. If TRUE (default), normalize proportions to sum
+to 1, removing any rounding error in the Table 7 values.}
 
-\item{clamp_x}{Logical. Clamp x to \code{[x_min, x_max]} from Table 7 before evaluating.}
+\item{clamp_x}{Logical. If TRUE, return \code{x_used}, the input limited to
+the Table 7 calibration range, and suppress the out-of-range warning.
+This does not change the proportions.}
 }
 \value{
 Tibble with p_sw, p_sb, p_br, p_fl and optional x_used.
@@ -46,6 +49,15 @@ Tibble with p_sw, p_sb, p_br, p_fl and optional x_used.
 Compute component proportions (stemwood, bark, branches, foliage) using the
 multinomial-logit models (Table 6) and bounds (Table 7), either as a function
 of merchantable volume ("vol") or total aboveground biomass ("agb").
+}
+\details{
+Table 6 is used within the calibration range (including its endpoints).
+Below or above that range, the corresponding Table 7 boundary proportions
+are used, regardless of \code{clamp_x}. When no bounds are supplied for a
+fit, Table 6 is used without boundary substitution.
+The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.
 }
 \examples{
 # ---- Volume-based proportions (most common use) ---------------------------
@@ -95,4 +107,7 @@ stands |>
     )
   ) |>
   unnest(props)
+}
+\seealso{
+\code{\link{v2b}()}
 }

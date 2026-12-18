@@ -44,6 +44,10 @@
 
 ## Bug fixes
 
+- Corrected Boudewyn biomass proportions to use Table 7 values only outside the input range and prevented negative non-merchantable and sapling stemwood biomass. `v2b()` and `agb_component_proportions()` now recycle scalar inputs, reject incompatible lengths, and return typed empty results for compatible zero-length inputs.
+- Resolved Boudewyn CANFI aliases that mapped to the same NFI key, using the primary code when both fits are available. The Boudewyn functions validate numeric predictors, and `vol_total_to_merchantable()` rejects incompatible lengths and preserves empty inputs.
+- `find_agb_models()` now accepts registered pool names such as `"Hardwood"`. Lambert–Ung validates predictor vectors, accepts missing height and empty inputs, and caches coefficient lookups. Penner height increments now accept missing species and reject matrix selectors.
+- `Ung2009()` now matches coefficients per stand, accepts compact species codes, and validates and recycles input vectors. The unchanged legacy maple fit warns because the species identity could not be verified from the published tables.
 - Preserved BC Coast/Interior eligibility across all rows in `si()` and kept Nigh (2004) outside automatic selection above the juvenile age ranges. Direct Nigh calls warn when extrapolating (#58, #61).
 - Corrected mature-stand Huang (1994) inversion to select the increasing site-index branch and stabilized Alemdag (1991) inversion for tall trees (#59, #60).
 - Restored 142 pooled Lafleche (2013) curves and 25 ecological keys, repaired the `PINU.BAN` 6f/RE21 coefficients, and reconciled five equation labels with the published IQS values. Observed curves with unpublished asymptotes are reported as unavailable (#62).
@@ -125,7 +129,7 @@
 - Added `si_goelz1992()` for jack pine (`PINU.BAN`) in north central Ontario, implementing the Goelz & Burk (1992) base-age invariant Chapman--Richards height-age / site-index model.
 - Added `si_carmean2006()` for black spruce (`PICE.MAR`) and trembling aspen (`POPU.TRE`) in northwest Ontario, implementing the Carmean, Hazenberg & Deschamps (2006) constrained polymorphic height-age / site-index model.
 - Added `si_nigh2004()` for lodgepole pine (`PINU.CON`) and interior spruce (`PICE.GLA`) in British Columbia, implementing the Nigh (2004) juvenile height-age / site-index model, with province-wide and biogeoclimatic-zone parameter sets selectable via `bec_zone`.
-- Added `si_nigh2009()` for paper birch (`BETU.PAP`) in British Columbia, implementing the Nigh, Thomas, Yearsley & Wang (2009) log-logistic height-age / site-index model, with base, operational, and zonal variants selectable via `model`.
+- Added `si_nigh2009()` for paper birch (`BETU.PAP`) in British Columbia, implementing the Nigh, Thomas, Yearsley & Wang (2009) log-logistic height-age / site-index model, with base, operational, and zonal variants selectable via `model` (now `variant`).
 - Added `si_goudie1984()` for lodgepole pine (`PINU.CON`) and white spruce (`PICE.GLA`) in British Columbia, implementing the Goudie (1984) logistic height-age / site-index curves.
 - Added `si_cieszewski1993()` for eleven Saskatchewan timber species, implementing the preliminary variable-age height-growth / site-index model of Cieszewski, Bella and Yeung (1993).
 - Added `si_hugarcia2009()` for interior spruce (`PICE.GLA`, `PICE.ENG`) in the Sub-Boreal Spruce zone of British Columbia, implementing the polymorphic Bertalanffy--Richards model of Hu and García (2009).
@@ -309,7 +313,7 @@ These differences arise because earlier code paths applied the Table 6 proportio
 ## Changes
 
 - Refactored the Lambert & Ung aboveground biomass implementation into a single unified function, `agb_lambert_ung()`, replacing the previous DBH-only and DBH+height variants.
-- The refactored function exposes the two Lambert & Ung equation sets (DBH-only and DBH + height) via the new `equation_set` argument
+- The refactored function exposes the two Lambert & Ung equation sets (DBH-only and DBH + height) via the new `equation_set` argument (now `variant`)
   (`"dbh"`, `"dbh_height"`, or `"auto"`).
 - When `equation_set = "auto"` (default), the function automatically selects the DBH + height equations when valid height is provided, and falls back to the DBH-only equations otherwise.
 - The implementation is now fully vectorized across trees and species and uses cached coefficient lookup for substantially improved performance.

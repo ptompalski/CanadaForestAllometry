@@ -44,7 +44,6 @@ make_mock_params_v2b <- function() {
       genus = c("PICE"),
       species = c("MAR"),
       variety = c(NA_character_),
-      # coefficients chosen to make raw props sometimes outside caps
       a1 = -1.0,
       a2 = 0.0,
       a3 = 0.0,
@@ -179,7 +178,14 @@ testthat::test_that("v2b_component_keys returns expected join keys", {
 
 testthat::test_that("v2b_match_marker picks expected marker and errors when unavailable", {
   out1 <- tibble::tibble(.row_id = 1L, source_table = "B3", a = 1)
-  p1 <- tibble::tibble(juris_id = "AB", ecozone = 4, genus = "PICE", species = "MAR", variety = NA_character_, a = 1)
+  p1 <- tibble::tibble(
+    juris_id = "AB",
+    ecozone = 4,
+    genus = "PICE",
+    species = "MAR",
+    variety = NA_character_,
+    a = 1
+  )
   join1 <- c("juris_id", "ecozone", "genus", "species", "variety")
   testthat::expect_identical(v2b_match_marker(out1, p1, join1), "source_table")
 
@@ -188,7 +194,12 @@ testthat::test_that("v2b_match_marker picks expected marker and errors when unav
   join2 <- c("juris_id", "ecozone", "genus")
   testthat::expect_identical(v2b_match_marker(out2, p2, join2), "a")
 
-  out3 <- tibble::tibble(.row_id = 1L, juris_id = "AB", ecozone = 4, genus = "PICE")
+  out3 <- tibble::tibble(
+    .row_id = 1L,
+    juris_id = "AB",
+    ecozone = 4,
+    genus = "PICE"
+  )
   p3 <- tibble::tibble(juris_id = "AB", ecozone = 4, genus = "PICE")
   testthat::expect_error(
     v2b_match_marker(out3, p3, join2),
@@ -290,16 +301,17 @@ testthat::test_that("v2b_fetch_params species->SPP fallback works when enabled",
   testthat::expect_equal(out$a, 3)
 })
 
-testthat::test_that("math helpers behave and handle caps", {
+testthat::test_that("stemwood expansion retains the upper cap and handles missing inputs", {
   testthat::expect_equal(v2b_stem_merch(100, a = 2, b = 0.7), 2 * (100^0.7))
 
-  # nonmerch factor: cap applies
-  f <- v2b_nonmerch_factor(b_m = 100, a = 1, b = 1, k = 0, cap = 50)
-  testthat::expect_equal(f, 50)
-
-  # sapling factor: cap applies
-  fs <- v2b_sapling_factor(b_nm = 100, a = 1, b = 1, k = 0, cap = 10)
-  testthat::expect_equal(fs, 10)
+  f <- v2b_expansion_factor(
+    stem = c(100, 100, NA_real_),
+    a = 1,
+    b = 1,
+    k = 0,
+    cap = c(50, NA_real_, 50)
+  )
+  testthat::expect_equal(f, c(50, 100, NA_real_))
 })
 
 testthat::test_that("v2b_props_from_table6 returns proportions summing to 1", {
@@ -320,73 +332,6 @@ testthat::test_that("v2b_props_from_table6 returns proportions summing to 1", {
   testthat::expect_equal(as.numeric(s), 1, tolerance = 1e-12)
 })
 
-testthat::test_that("v2b_apply_caps_table7 clamps to low/high and optional renormalize", {
-  props <- tibble::tibble(
-    p_sw = 0.01, # below low
-    p_sb = 0.50, # above high
-    p_br = 0.30, # above high
-    p_fl = 0.19
-  )
-  caps <- tibble::tibble(
-    p_sw_low = 0.60,
-    p_sw_high = 0.80,
-    p_sb_low = 0.05,
-    p_sb_high = 0.20,
-    p_br_low = 0.05,
-    p_br_high = 0.20,
-    p_fl_low = 0.05,
-    p_fl_high = 0.20
-  )
-
-  out_no <- v2b_apply_caps_table7(props, caps, renormalize = FALSE)
-  testthat::expect_equal(out_no$p_sw, 0.60)
-  testthat::expect_equal(out_no$p_sb, 0.20)
-  testthat::expect_equal(out_no$p_br, 0.20)
-  testthat::expect_equal(out_no$p_fl, 0.19)
-
-  out_yes <- v2b_apply_caps_table7(props, caps, renormalize = TRUE)
-  s <- out_yes$p_sw + out_yes$p_sb + out_yes$p_br + out_yes$p_fl
-  testthat::expect_equal(as.numeric(s), 1, tolerance = 1e-12)
-})
-
-testthat::test_that("v2b_clamp_x_table7 clamps x into row-wise [x_min, x_max]", {
-  caps <- tibble::tibble(x_min = c(10, 20, 30), x_max = c(15, 25, 35))
-  x <- c(1, 22, 100)
-  out <- v2b_clamp_x_table7(x, caps)
-  testthat::expect_equal(out, c(10, 22, 35))
-})
-
-testthat::test_that("v2b_biomass_components: warning when outside x-range and clamp_x affects volume_used", {
-  params <- make_mock_params_v2b()
-  keys <- make_mock_keys(species = "PICE.MAR")
-
-  # Build a small wrapper that uses our mock params by temporarily calling internals
-  # We'll test the specific behaviors by reusing the helpers directly.
-
-  p6 <- v2b_fetch_params("B6_vol", keys, params_list = params)
-  p7 <- v2b_fetch_params("B7_vol", keys, params_list = params)
-
-  vol <- 100 # outside x_max=50 in mock
-  testthat::expect_true(vol > p7$x_max)
-
-  props_raw <- v2b_props_from_table6(
-    x = vol,
-    a1 = p6$a1,
-    a2 = p6$a2,
-    a3 = p6$a3,
-    b1 = p6$b1,
-    b2 = p6$b2,
-    b3 = p6$b3,
-    c1 = p6$c1,
-    c2 = p6$c2,
-    c3 = p6$c3
-  )
-  props_cap <- v2b_apply_caps_table7(props_raw, p7, renormalize = FALSE)
-
-  # since vol is outside range, caps should be able to bind (at least for extreme cases)
-  testthat::expect_true(all(props_cap >= 0 & props_cap <= 1))
-})
-
 # ---- integration tests: run against real package tables if available ---------
 
 testthat::test_that("v2b_build_keys validates and standardizes inputs", {
@@ -399,8 +344,8 @@ testthat::test_that("v2b_build_keys validates and standardizes inputs", {
 
   keys <- v2b_build_keys(
     species = c("PICE.MAR", "PICE.MAR.AAA"),
-    jurisdiction = "AB",
-    ecozone = 4
+    jurisdiction = c("AB", "AB"),
+    ecozone = c(4, 4)
   )
 
   testthat::expect_s3_class(keys, "tbl_df")
@@ -427,9 +372,7 @@ testthat::test_that("v2b_stem_biomass returns expected shape and non-negative co
 
   out <- v2b_stem_biomass(
     vol_merchantable = 100,
-    species = "PICE.MAR",
-    jurisdiction = "AB",
-    ecozone = 4
+    keys = v2b_build_keys("PICE.MAR", "AB", 4)
   )
 
   testthat::expect_s3_class(out, "tbl_df")
@@ -447,100 +390,22 @@ testthat::test_that("v2b_stem_biomass returns expected shape and non-negative co
   testthat::expect_true(out$b_s >= 0)
 })
 
-testthat::test_that("v2b_biomass_components returns proportions and components consistent with stem total", {
-  testthat::skip_if_not(exists("parameters_v2b", inherits = TRUE))
-  testthat::skip_if_not(exists("v2b_biomass_components", mode = "function"))
-  testthat::skip_if_not(exists("v2b_stem_biomass", mode = "function"))
-
-  vol <- 400
-  stem <- v2b_stem_biomass(
-    vol,
-    species = "PSEU.MEN",
-    jurisdiction = "BC",
-    ecozone = 13
-  )
-  comp <- v2b_biomass_components(
-    vol,
+testthat::test_that("v2b reports components consistent with stem and aboveground totals", {
+  out <- v2b(
+    400,
     species = "PSEU.MEN",
     jurisdiction = "BC",
     ecozone = 13,
-    renormalize = TRUE,
-    clamp_x = FALSE
+    include_props = TRUE,
+    include_intermediates = TRUE
   )
 
-  testthat::expect_s3_class(comp, "tbl_df")
-  testthat::expect_named(
-    comp,
-    c(
-      "b_total",
-      "b_bark",
-      "b_branches",
-      "b_foliage",
-      "p_sw",
-      "p_sb",
-      "p_br",
-      "p_fl",
-      "b_stem_total"
-    )
-  )
-
-  # proportions sum to 1 when renormalize=TRUE
-  s <- comp$p_sw + comp$p_sb + comp$p_br + comp$p_fl
-  testthat::expect_equal(as.numeric(s), 1, tolerance = 1e-10)
-
-  # b_total should back-calculate from stem_total / p_sw
+  testthat::expect_equal(out$p_sw + out$p_sb + out$p_br + out$p_fl, 1)
+  testthat::expect_equal(out$b_stem_total, out$b_nm + out$b_s)
   testthat::expect_equal(
-    as.numeric(comp$b_total),
-    as.numeric(comp$b_stem_total / comp$p_sw),
-    tolerance = 1e-10
+    out$b_total,
+    out$b_stem_total + out$b_bark + out$b_branches + out$b_foliage
   )
-
-  # b_stem_total matches stem$b_nm + stem$b_s
-  testthat::expect_equal(
-    as.numeric(comp$b_stem_total),
-    as.numeric(stem$b_nm + stem$b_s),
-    tolerance = 1e-12
-  )
-})
-
-testthat::test_that("v2b warns on extrapolation when clamp_x=FALSE and volume outside [x_min, x_max]", {
-  testthat::skip_if_not(exists("parameters_v2b", inherits = TRUE))
-  testthat::skip_if_not(exists("v2b", mode = "function"))
-
-  # pick a volume that is likely to exceed x_max for many species/ecozones
-  # (if this ends up not exceeding, the test will be skipped gracefully)
-  vol <- 10^6
-
-  # Try to run; if no warning, we just don't enforce (tables differ)
-  w <- NULL
-  out <- tryCatch(
-    withCallingHandlers(
-      v2b(
-        vol_merchantable = vol,
-        species = "PICE.MAR",
-        jurisdiction = "AB",
-        ecozone = 4,
-        include_props = TRUE
-      ),
-      warning = function(e) {
-        w <<- e
-        invokeRestart("muffleWarning")
-      }
-    ),
-    error = function(e) e
-  )
-
-  # If it errored due to missing params, skip (depends on coverage in your tables)
-  if (inherits(out, "error")) {
-    testthat::skip(
-      "No parameters available for this integration case in current tables."
-    )
-  }
-
-  # If a warning was raised, confirm it's the extrapolation class
-  if (!is.null(w)) {
-    testthat::expect_true(inherits(w, "ctae_v2b_extrapolation"))
-  }
 })
 
 testthat::test_that("v2b output columns respect include_props/include_intermediates flags", {
@@ -601,29 +466,6 @@ testthat::test_that("v2b output columns respect include_props/include_intermedia
   testthat::expect_true("volume_used" %in% names(with_int_clamped))
 })
 
-testthat::test_that("agb_component_proportions and v2b_biomass_components expose clamp outputs", {
-  props <- agb_component_proportions(
-    x = 1e6,
-    value_type = "vol",
-    species = "PSEU.MEN",
-    jurisdiction = "BC",
-    ecozone = 13,
-    clamp_x = TRUE
-  )
-  testthat::expect_true("x_used" %in% names(props))
-  testthat::expect_true(all(is.finite(props$x_used)))
-
-  comps <- v2b_biomass_components(
-    vol_merchantable = 1e6,
-    species = "PSEU.MEN",
-    jurisdiction = "BC",
-    ecozone = 13,
-    clamp_x = TRUE
-  )
-  testthat::expect_true("volume_used" %in% names(comps))
-  testthat::expect_true(all(is.finite(comps$volume_used)))
-})
-
 testthat::test_that("v2b_build_keys rejects invalid ecozone code", {
   testthat::expect_error(
     v2b_build_keys(
@@ -635,210 +477,172 @@ testthat::test_that("v2b_build_keys rejects invalid ecozone code", {
   )
 })
 
-testthat::test_that("v2b() matches manual calculation for one case (manually pasted params)", {
-  # ---- Choose a single case to validate -------------------------------------
-  # Recreating the example from the pdf, but because the parameters changed and also
-  # now the models require gross (not net) values for BC, the results will differ from the
-  # ones in the publication.
-  case <- list(
-    vol_merchantable = 350, # <-- set the test volume
-    species = "PSEU.MEN", # <-- NFI species code used in v2b() "PSEU.MEN" is 500 canfi code
-    jurisdiction = "BC", # <-- e.g. "AB"
-    ecozone = 13 # <-- 1..15
+testthat::test_that("v2b matches Boudewyn Tables 3-7 below, inside and above the volume range", {
+  # Independent calculations from the Appendix 2 CSVs for BC/13/CANFI 500.
+  expected <- tibble::tribble(
+    ~b_total      , ~b_bark      , ~b_branches  , ~b_foliage  , ~p_sw        , ~p_sb        , ~p_br        , ~p_fl        ,
+      10.10511433 ,   0.98231926 ,   2.52331437 ,  2.64528206 , 0.3913066698 , 0.0972101087 , 0.2497066626 , 0.2617765590 ,
+     287.33673759 ,  33.20885774 ,  47.89210988 , 28.12489753 , 0.6198680821 , 0.1155747017 , 0.1666759019 , 0.0978813143 ,
+    2126.71104987 , 250.17368672 , 177.68735027 , 44.66725604 , 0.7778126497 , 0.1176340748 , 0.0835503019 , 0.0210029736
   )
-
-  # ---- Paste NEW parameter values from the PDF here --------------------------
-  # Copy the exact coefficients for the SAME (juris, ecozone, lead species/genus) row.
-  # Tables:
-  #  - Table 3: a, b (merchantable stem biomass)
-  #  - Table 4: k, a, b, cap (nonmerch factor)
-  #  - Table 5: k, a, b, cap (sapling factor; genus-level; if missing set has_sapling = FALSE)
-  #  - Table 6: a1 a2 a3 b1 b2 b3 c1 c2 c3 (proportion model)
-  #  - Table 7: vol_min vol_max and p_*_low/high caps
-
-  params <- list(
-    # Table 3 (Eq 1)
-    B3 = list(
-      a = 0.497746142, # <-- paste
-      b = 0.9776560066 # <-- paste
-    ),
-
-    # Table 4 (Eq 2)
-    B4 = list(
-      k = 0.923602106, # <-- paste
-      a = 41.27354201, # <-- paste
-      b = -1.025384947, # <-- paste
-      cap = 7.76561681 # <-- paste (upper cap for factor)
-    ),
-
-    # Table 5 (Eq 3) - optional (genus-level). If not available, set has_sapling = FALSE below.
-    B5 = list(
-      has_sapling = TRUE, # <-- set FALSE if no Table 5 row exists for this genus/juris/ecozone
-      k = 0.996274057, # <-- paste
-      a = 0.54870672, # <-- paste
-      b = -0.835829886, # <-- paste
-      cap = 1.022997618 # <-- paste
-    ),
-
-    # Table 6 (Eqs 4–7; volume-based proportions)
-    B6_vol = list(
-      a1 = -1.244877,
-      a2 = -0.0000193,
-      a3 = -0.0728796, # bark numerator
-      b1 = -0.0248945,
-      b2 = -0.0001724,
-      b3 = -0.2091615, # branches numerator
-      c1 = 0.2900703,
-      c2 = -0.0003808,
-      c3 = -0.3410254 # foliage numerator
-    ),
-
-    # Table 7 (caps on proportion models)
-    B7_vol = list(
-      vol_min = 2.587423538, # <-- paste (Table 7 "vol_min")
-      vol_max = 3057.8851584, # <-- paste (Table 7 "vol_max")
-
-      p_sw_low = 0.3913066698,
-      p_sb_low = 0.0972101087,
-      p_br_low = 0.2497066626,
-      p_fl_low = 0.261776559,
-      p_sw_high = 0.7778126497,
-      p_sb_high = 0.1176340748,
-      p_br_high = 0.0835503019,
-      p_fl_high = 0.0210029736
-    )
+  vol <- c(1, 350, 4000)
+  testthat::expect_warning(
+    got <- v2b(vol, "PSEU.MEN", "BC", 13, include_props = TRUE),
+    "boundary proportions",
+    class = "ctae_v2b_extrapolation"
   )
+  testthat::expect_equal(got, expected)
 
-  # ---- Manual calculation (should mirror v2b implementation) -----------------
-
-  vol_merchantable <- as.numeric(case$vol_merchantable)
-  offset <- 5
-
-  # Eq 1 (Table 3)
-  b_m <- params$B3$a * (vol_merchantable^params$B3$b)
-
-  # Eq 2 (Table 4): nonmerchfactor = k + a * b_m^b, then cap
-  f_nm <- params$B4$k + params$B4$a * (b_m^params$B4$b)
-  if (!is.na(params$B4$cap) && !is.na(f_nm) && f_nm > params$B4$cap) {
-    f_nm <- params$B4$cap
-  }
-
-  b_nm <- f_nm * b_m
-  b_n <- b_nm - b_m
-
-  # Eq 3 (Table 5): saplingfactor = k + a * b_nm^b, then cap (if applicable)
-  if (isTRUE(params$B5$has_sapling)) {
-    f_s <- params$B5$k + params$B5$a * (b_nm^params$B5$b)
-    if (!is.na(params$B5$cap) && !is.na(f_s) && f_s > params$B5$cap) {
-      f_s <- params$B5$cap
-    }
-    b_s <- (f_s * b_nm) - b_nm
-  } else {
-    f_s <- NA_real_
-    b_s <- 0
-  }
-
-  b_stem_total <- b_nm + b_s
-
-  # Table 6 proportions (raw)
-  lx <- log(vol_merchantable + offset)
-  p_a <- exp(
-    params$B6_vol$a1 +
-      params$B6_vol$a2 * vol_merchantable +
-      params$B6_vol$a3 * lx
-  )
-  p_b <- exp(
-    params$B6_vol$b1 +
-      params$B6_vol$b2 * vol_merchantable +
-      params$B6_vol$b3 * lx
-  )
-  p_c <- exp(
-    params$B6_vol$c1 +
-      params$B6_vol$c2 * vol_merchantable +
-      params$B6_vol$c3 * lx
-  )
-  den <- 1 + p_a + p_b + p_c
-
-  p_sw_raw <- 1 / den
-  p_sb_raw <- p_a / den
-  p_br_raw <- p_b / den
-  p_fl_raw <- p_c / den
-
-  # Table 7 caps (this is the "set predicted p = p-low/p-high" behavior)
-  clamp <- function(x, lo, hi) pmin(pmax(x, lo), hi)
-
-  p_sw <- clamp(p_sw_raw, params$B7_vol$p_sw_low, params$B7_vol$p_sw_high)
-  p_sb <- clamp(p_sb_raw, params$B7_vol$p_sb_low, params$B7_vol$p_sb_high)
-  p_br <- clamp(p_br_raw, params$B7_vol$p_br_low, params$B7_vol$p_br_high)
-  p_fl <- clamp(p_fl_raw, params$B7_vol$p_fl_low, params$B7_vol$p_fl_high)
-
-  # match v2b default behavior: renormalize is TRUE by default in v2b()
-  renormalize <- TRUE
-  if (isTRUE(renormalize)) {
-    s <- p_sw + p_sb + p_br + p_fl
-    p_sw <- p_sw / s
-    p_sb <- p_sb / s
-    p_br <- p_br / s
-    p_fl <- p_fl / s
-  }
-
-  b_total <- b_stem_total / p_sw
-  b_bark <- b_total * p_sb
-  b_branches <- b_total * p_br
-  b_foliage <- b_total * p_fl
-
-  manual <- tibble::tibble(
-    b_total = b_total,
-    b_bark = b_bark,
-    b_branches = b_branches,
-    b_foliage = b_foliage,
-    p_sw = p_sw,
-    p_sb = p_sb,
-    p_br = p_br,
-    p_fl = p_fl,
-    b_m = b_m,
-    b_n = b_n,
-    b_nm = b_nm,
-    b_s = b_s,
-    f_nm = f_nm,
-    f_s = f_s,
-    has_sapling = isTRUE(params$B5$has_sapling),
-    b_stem_total = b_stem_total
-  )
-
-  # ---- Compare to v2b() ------------------------------------------------------
-
-  got <- v2b(
-    vol_merchantable = case$vol_merchantable,
-    species = case$species,
-    jurisdiction = case$jurisdiction,
-    ecozone = case$ecozone,
+  clamped <- v2b(
+    vol,
+    "PSEU.MEN",
+    "BC",
+    13,
     include_props = TRUE,
     include_intermediates = TRUE,
-    renormalize = renormalize,
-    clamp_x = FALSE
+    renormalize = FALSE,
+    clamp_x = TRUE
   )
+  testthat::expect_equal(clamped[names(expected)], expected)
+  testthat::expect_equal(clamped$volume_used, c(2.587423538, 350, 3057.8851584))
+})
 
-  # Use a slightly relaxed tolerance because PDFs sometimes show rounded coefficients.
-  tol <- 1e-6
+testthat::test_that("biomass-based proportions use Table 7 only outside the input domain", {
+  # Appendix 2 biomass Tables 6 and 7 for AB/6/CANFI 101.
+  x <- c(0, 0.7115, 120, 263.50511875, 300, NA_real_)
+  expected <- tibble::tribble(
+    ~p_sw        , ~p_sb        , ~p_br        , ~p_fl        ,
+    0.6134983398 , 0.1017742562 , 0.1784404225 , 0.1062869815 ,
+    0.6134983398 , 0.1017742562 , 0.1784404225 , 0.1062869815 ,
+    0.6408476085 , 0.1052320079 , 0.1209031938 , 0.1330171898 ,
+    0.7474020190 , 0.0912317952 , 0.0944609434 , 0.0669052424 ,
+    0.7474020190 , 0.0912317952 , 0.0944609434 , 0.0669052424 ,
+    NA_real_     , NA_real_     , NA_real_     , NA_real_
+  )
+  got <- agb_component_proportions(
+    x,
+    "agb",
+    "PICE.MAR",
+    "AB",
+    6,
+    clamp_x = TRUE
+  )
+  testthat::expect_equal(got[names(expected)], expected)
+  testthat::expect_equal(got$x_used, x[c(2, 2, 3, 4, 4, 6)])
+})
 
-  testthat::expect_equal(got$b_total, manual$b_total, tolerance = tol)
-  testthat::expect_equal(got$b_bark, manual$b_bark, tolerance = tol)
-  testthat::expect_equal(got$b_branches, manual$b_branches, tolerance = tol)
-  testthat::expect_equal(got$b_foliage, manual$b_foliage, tolerance = tol)
+testthat::test_that("Boudewyn expansion factors do not subtract stemwood biomass", {
+  # Within the Table 7 ranges, B4 falls below 1 for ABIE.LAS and B5 for PSEU.MEN.
+  got <- v2b(
+    c(260, 1000),
+    c("ABIE.LAS", "PSEU.MEN"),
+    "BC",
+    c(4, 13),
+    include_intermediates = TRUE
+  )
+  testthat::expect_equal(got$f_nm[1], 1)
+  testthat::expect_equal(got$f_s[2], 1)
+  testthat::expect_true(all(got$b_n >= 0 & got$b_s >= 0 & got$b_nm >= got$b_m))
+})
 
-  testthat::expect_equal(got$p_sw, manual$p_sw, tolerance = tol)
-  testthat::expect_equal(got$p_sb, manual$p_sb, tolerance = tol)
-  testthat::expect_equal(got$p_br, manual$p_br, tolerance = tol)
-  testthat::expect_equal(got$p_fl, manual$p_fl, tolerance = tol)
+test_that("Boudewyn uses the primary CANFI fit when two rows share an NFI key", {
+  # Table 4 predictions from the distinct primary rows in Nova Scotia and Quebec.
+  out <- v2b(
+    100, c("GENH.SPP", "FRAX.PEN"), c("NS", "QC"), c(7, 8),
+    include_intermediates = TRUE, clamp_x = TRUE
+  )
+  expect_equal(out$f_nm, c(1.213032146041, 1.109485751909))
+  for (component in c("B3", "B4", "B6_vol", "B6_tb", "B7_vol", "B7_tb")) {
+    p <- parameters_v2b[[component]]
+    expect_identical(anyDuplicated(p[v2b_component_keys(component)]), 0L)
+  }
+  expect_true(is.finite(v2b(100, "GENH.SPP", "PE", 7, clamp_x = TRUE)$b_total))
+})
 
-  testthat::expect_equal(got$b_m, manual$b_m, tolerance = tol)
-  testthat::expect_equal(got$b_n, manual$b_n, tolerance = tol)
-  testthat::expect_equal(got$b_nm, manual$b_nm, tolerance = tol)
-  testthat::expect_equal(got$b_s, manual$b_s, tolerance = tol)
+test_that("the Saskatchewan ash fit uses Table 6 when Table 7 gives no bounds", {
+  vol <- v2b(100, "FRAX.SPP", "SK", 6, include_props = TRUE)
+  agb <- agb_component_proportions(100, "agb", "FRAX.SPP", "SK", 6, clamp_x = TRUE)
+  expect_equal(vol$p_sw, 0.72057428081753)
+  expect_equal(agb$p_sw, 0.7308787247628)
+  expect_identical(agb$x_used, 100)
+})
 
-  testthat::expect_equal(got$f_nm, manual$f_nm, tolerance = tol)
-  testthat::expect_equal(got$f_s, manual$f_s, tolerance = tol)
+test_that("Boudewyn inputs must be finite nonnegative numeric vectors or NA", {
+  expect_error(v2b(-10, "PICE.MAR", "AB", 6), "vol_merchantable")
+  expect_error(v2b(Inf, "PICE.MAR", "AB", 6), "finite")
+  expect_error(v2b(matrix(100), "PICE.MAR", "AB", 6), "numeric vector")
+  expect_error(agb_component_proportions("100", "vol", "PICE.MAR", "AB", 6), "numeric")
+  expect_error(agb_component_proportions(NaN, "agb", "PICE.MAR", "AB", 6), "finite")
+  out <- v2b(c(100, NA_real_), "PICE.MAR", "AB", 6)
+  expect_identical(is.na(out$b_total), c(FALSE, TRUE))
+})
+
+testthat::test_that("Boudewyn batch inputs recycle scalars and reject incompatible lengths", {
+  x <- c(100, 200, 300)
+  expected <- dplyr::bind_rows(lapply(
+    x,
+    v2b,
+    species = "PICE.MAR",
+    jurisdiction = "AB",
+    ecozone = 9
+  ))
+  testthat::expect_equal(v2b(x, "PICE.MAR", "AB", 9), expected)
+  testthat::expect_equal(
+    v2b(100, c("PICE.MAR", "PICE.GLA"), "AB", 9),
+    dplyr::bind_rows(
+      v2b(100, "PICE.MAR", "AB", 9),
+      v2b(100, "PICE.GLA", "AB", 9)
+    )
+  )
+  testthat::expect_error(
+    v2b(x, c("PICE.MAR", "PICE.GLA"), "AB", 9),
+    "Incompatible input lengths"
+  )
+  testthat::expect_error(
+    agb_component_proportions(x, "agb", "PICE.MAR", c("AB", "BC"), 6),
+    "Incompatible input lengths"
+  )
+})
+
+testthat::test_that("Boudewyn functions return typed empty output for compatible empty inputs", {
+  for (clamp_x in c(FALSE, TRUE)) {
+    one <- v2b(100, "PICE.MAR", "AB", 9, TRUE, TRUE, clamp_x = clamp_x)
+    testthat::expect_identical(
+      v2b(
+        numeric(),
+        character(),
+        character(),
+        integer(),
+        TRUE,
+        TRUE,
+        clamp_x = clamp_x
+      ),
+      one[0, ]
+    )
+    one <- agb_component_proportions(
+      120,
+      "agb",
+      "PICE.MAR",
+      "AB",
+      6,
+      clamp_x = clamp_x
+    )
+    testthat::expect_identical(
+      agb_component_proportions(
+        120,
+        "agb",
+        character(),
+        "AB",
+        6,
+        clamp_x = clamp_x
+      ),
+      one[0, ]
+    )
+  }
+  testthat::expect_error(
+    v2b(numeric(), c("PICE.MAR", "PICE.GLA"), "AB", 9),
+    "Incompatible input lengths"
+  )
 })
 
 

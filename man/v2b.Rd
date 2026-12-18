@@ -16,7 +16,8 @@ v2b(
 )
 }
 \arguments{
-\item{vol_merchantable}{Numeric vector. Gross merchantable volume per hectare.}
+\item{vol_merchantable}{Nonnegative finite numeric vector (or NA). Gross
+merchantable volume (m³/ha).}
 
 \item{species}{Character vector. NFI species codes (e.g., \code{"PICE.MAR"}).
 Genus-level codes (\code{"PICE.SPP"}) and variety-level codes
@@ -35,12 +36,12 @@ matched without regard to case or accents.}
 quantities (\code{b_m}, \code{b_n}, \code{b_nm}, \code{b_s}) and factors
 (\code{f_nm}, \code{f_s}, \code{has_sapling}, \code{b_stem_total}).}
 
-\item{renormalize}{Logical. If TRUE (default), renormalize capped proportions
-to sum to 1. This can be helpful when multiple components hit bounds.}
+\item{renormalize}{Logical. If TRUE (default), normalize proportions to sum
+to 1, removing any rounding error in the Table 7 values.}
 
-\item{clamp_x}{Logical. If TRUE, clamp \code{vol_merchantable} to the calibration range
-\code{[x_min, x_max]} from Table 7 before evaluating the proportion equations.
-Disabled by default.}
+\item{clamp_x}{Logical. If TRUE, suppress the out-of-range proportion warning
+and include \code{volume_used} (the input limited to the Table 7 range)
+when \code{include_intermediates = TRUE}. This does not change predictions.}
 }
 \value{
 A tibble with one row per input observation. By default includes:
@@ -61,29 +62,24 @@ function:
 \item converts volume to stem wood biomass components (Tables 3--5; Eqs. 1--3),
 \item computes biomass proportions using the volume-based multinomial-logit
 models (Table 6; Eqs. 4--7),
-\item applies the Table 7 proportion bounds (caps) to prevent unrealistic
-proportions when extrapolating,
+\item substitutes the Table 7 boundary proportions outside the calibration
+range,
 \item returns total aboveground biomass and components (bark, branches, foliage).
 }
 }
 \details{
-The function is vectorized over all inputs and is designed to work naturally
-inside \code{dplyr::mutate()} (typically followed by \code{tidyr::unnest()}).
+The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows. The function can be used inside
+\code{dplyr::mutate()} (typically followed by \code{tidyr::unnest()}).
 
-Proportion caps (Table 7).
-The Table 6 proportion models can yield extreme values when extrapolated beyond
-the calibration range. This implementation applies Table 7 bounds (low/high
-caps) to each proportion to keep outputs within plausible limits.
+The stemwood expansion factors cannot be less than 1, since adding
+non-merchantable or sapling stemwood cannot reduce stemwood biomass.
 
-Extrapolation vs clamping.
-By default (\code{clamp_x = FALSE}), the input \code{vol_merchantable} is used directly.
-If \code{vol_merchantable} falls outside the calibration range (\code{x_min/x_max}) reported
-in Table 7, results are extrapolations, although Table 7 proportion caps are still
-applied. Setting \code{clamp_x = TRUE} replaces \code{vol_merchantable} with
-\code{min(max(vol_merchantable, x_min), x_max)} before computing proportions; this can
-materially change results for high-volume stands and may lead to systematic
-underestimation where \code{vol_merchantable > x_max}. For this reason, clamping is disabled
-by default.
+Table 6 is used within the calibration range (including its endpoints).
+Below or above that range, the corresponding Table 7 boundary proportions
+are used, regardless of \code{clamp_x}. Stemwood biomass is always calculated
+from the supplied volume, not \code{volume_used}.
 }
 \examples{
 # Single case (one stand)
@@ -129,4 +125,11 @@ stands |>
   ) |>
   unnest(v2b)
 
+}
+\references{
+Boudewyn, P. A., Song, X., Magnussen, S., and Gillis, M. D. (2007).
+Model-based, volume-to-biomass conversion for forested and vegetated land
+in Canada. Canadian Forest Service, Information Report BC-X-411, p. 12
+(stemwood expansion limits) and Appendix 2, Table 7 (boundary proportions).
+\url{https://ostrnrcan-dostrncan.canada.ca/handle/1845/221201}
 }

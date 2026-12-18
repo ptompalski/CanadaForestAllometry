@@ -1,77 +1,10 @@
-# Lambert & Ung AGB (CanadaForestAllometry-style refactor, vectorized + cached coefficients)
-# -------------------------------------------------------------------------
-# Changes requested:
-#   1) Assume `standardize_species_code()` exists (CanadaForestAllometry-wide helper) and use it directly
-#   2) Allow `height` to be NA in validation (needed for variant = "auto" or "dbh")
-#
-# Core behavior:
-#   - variant = "auto": per-tree choice
-#       * if height is valid (>0, finite, non-NA) -> DBHHT
-#       * else                                   -> DBH
-#   - variant = "dbh":        always DBH
-#   - variant = "dbh_height": always DBHHT (requires valid height for all rows)
-#
-# Performance:
-#   - vectorized across species and equation set, grouped by (model_id, species)
-#   - coefficients cached in a closure (built once per session)
-
-# ---- internal: validate numeric inputs and recycling rules --------------
-
-# Validate DBH and height.
-# DBH: must be numeric, non-NA, > 0
-# height: must be numeric; NA is allowed (auto/dbh), but any *non-NA* values must be > 0
-# (We validate "height required" separately when variant forces DBHHT.)
-.lu_validate_inputs <- function(DBH, height = NULL) {
-  # DBH checks
-  if (!is.numeric(DBH)) {
-    rlang::abort("`DBH` must be numeric.")
-  }
-  if (anyNA(DBH)) {
-    rlang::abort("`DBH` contains NA values.")
-  }
-  if (any(DBH <= 0)) {
-    rlang::abort("`DBH` must be > 0.")
-  }
-
-  # height checks (if supplied)
-  if (!is.null(height)) {
-    if (!is.numeric(height)) {
-      rlang::abort("`height` must be numeric.")
-    }
-
-    # height may be NA (e.g., variant = "auto"), but non-NA values must be > 0
-    h_ok <- is.na(height) | (is.finite(height) & height > 0)
-    if (any(!h_ok)) {
-      rlang::abort("`height` must be > 0 and finite (or NA when allowed).")
-    }
-
-    # Recycling sanity: DBH and height must be same length, or one of them length 1
-    n1 <- length(DBH)
-    n2 <- length(height)
-    if (!(n1 == n2 || n1 == 1L || n2 == 1L)) {
-      rlang::abort(
-        "`DBH` and `height` must have the same length, or one must be length 1."
-      )
-    }
-  }
-
-  invisible(TRUE)
-}
-
-
-# ---- internal: standardize species code (CanadaForestAllometry helper) --------------------
-
-# CanadaForestAllometry assumption: `standardize_species_code()` exists and returns NFI-style codes.
-# We still handle NA/blank by mapping to UNKN.SPP (safe fallback).
 .lu_standardize_species <- function(species) {
   if (!is.character(species)) {
     species <- as.character(species)
   }
 
-  species <- vapply(species, standardize_species_code, character(1))
-
-  species[is.na(species) | !nzchar(species)] <- "UNKN.SPP"
-  species
+  species[is.na(species)] <- "UNKN.SPP"
+  standardize_species_code(species)
 }
 
 
@@ -118,29 +51,26 @@
 }
 
 
-.lu_get_coefs_cached <- function(model_id, species) {
-  m <- .lu_coef_map()
+.lu_get_coefs_cached <- local({
+  coef_map <- NULL
 
-  if (!model_id %in% names(m)) {
-    rlang::abort(paste0(
-      "No coefficients found for model_id = `",
-      model_id,
-      "`."
-    ))
-  }
-  smap <- m[[model_id]]
-  if (!species %in% names(smap)) {
-    rlang::abort(paste0(
-      "Unknown species `",
-      species,
-      "` for model_id = `",
-      model_id,
-      "`."
-    ))
-  }
+  function(model_id, species) {
+    if (is.null(coef_map)) {
+      coef_map <<- .lu_coef_map()
+    }
 
-  smap[[species]]
-}
+    if (!model_id %in% names(coef_map)) {
+      cli::cli_abort("No coefficients found for model_id = {.val {model_id}}.")
+    }
+    smap <- coef_map[[model_id]]
+    if (!species %in% names(smap)) {
+      cli::cli_abort(
+        "Unknown species {.val {species}} for model_id = {.val {model_id}}."
+      )
+    }
+    smap[[species]]
+  }
+})
 
 
 # ---- internal: compute AGB components -----------------------------------
@@ -194,10 +124,15 @@
 #' dbh-only and dbh+height. By default (`variant = "auto"`), the dbh+height
 #' set is used when valid `height` is provided, otherwise the dbh-only set is used.
 #'
+#' The three vector inputs must have compatible lengths: length-one inputs
+#' are recycled, and zero-length inputs are compatible only with lengths
+#' zero or one and produce zero rows.
+#'
 #' @param DBH Tree DBH (cm). Numeric vector.
 #' @param height Tree height (m). Numeric vector. Optional for the dbh-only equation set.
-#' @param species Tree species code in the NFI standard (e.g. `"POPU.TRE"`). Can be a
-#'   scalar (recycled) or a vector matching `DBH`.
+#' @param species Tree species code in the NFI standard (e.g. `"POPU.TRE"`).
+#'   Model-specific pooled codes `"UNKN.HWD"` and `"UNKN.SWD"` select hardwood
+#'   and softwood fits. Missing species use the combined pool `"UNKN.SPP"`.
 #' @param variant Which Lambert & Ung equation set to use. One of `"auto"`, `"dbh"`,
 #'   `"dbh_height"`. `"auto"` makes a per-tree choice based on whether `height` is valid.
 #' @param keep_model_id Logical. If `TRUE`, include a `model_id` column indicating which
@@ -267,29 +202,35 @@ agb_lambert_ung <- function(
 ) {
   variant <- match.arg(variant)
 
-  # Validate DBH and height *shape* + numeric sanity.
-  # Height is allowed to be NA here (auto/dbh); "height required" is enforced later.
-  .lu_validate_inputs(DBH, height)
-
-  # Recycle DBH/height/species to a common length
-  if (!is.character(species)) {
-    species <- as.character(species)
+  if (is.logical(height) && is.null(dim(height)) && all(is.na(height))) {
+    height <- as.numeric(height)
   }
-  n <- max(length(DBH), length(height), length(species))
+  assert_numeric_vec(DBH, "DBH", gt = 0)
+  assert_numeric_vec(height, "height", gt = 0, allow_na = TRUE)
+  if (!is.null(dim(species))) {
+    cli::cli_abort("{.arg species} must be a vector.")
+  }
 
-  ok_len <- function(x) length(x) %in% c(1L, n)
-  if (!ok_len(DBH) || !ok_len(height) || !ok_len(species)) {
-    rlang::abort(
-      "`DBH`, `height`, and `species` must have the same length, or be length 1."
+  inputs <- recycle_model_inputs(DBH = DBH, height = height, species = species)
+  n <- length(inputs$DBH)
+  if (n == 0L) {
+    out <- tibble::tibble(
+      Bwood = numeric(),
+      Bbark = numeric(),
+      Bstem = numeric(),
+      Bfoliage = numeric(),
+      Bbranches = numeric(),
+      Bcrown = numeric(),
+      Btotal = numeric()
     )
+    if (isTRUE(keep_model_id)) {
+      out$model_id <- character()
+    }
+    return(out)
   }
-
-  DBH <- rep_len(DBH, n)
-  height <- rep_len(height, n)
-  species <- rep_len(species, n)
-
-  # Standardize species codes (vectorized; CanadaForestAllometry helper)
-  species <- .lu_standardize_species(species)
+  DBH <- inputs$DBH
+  height <- inputs$height
+  species <- .lu_standardize_species(inputs$species)
 
   # Height is "usable" only if finite and > 0
   has_ht <- !is.na(height) & is.finite(height) & height > 0

@@ -191,27 +191,13 @@ test_that("agb_lambert_ung matches manual DBH+height calculations (real coeffici
 })
 
 
-test_that(".lu_validate_inputs catches DBH and height problems", {
-  ns <- lu_ns()
-
-  expect_error(ns$.lu_validate_inputs(DBH = "x", height = 10), "`DBH` must be numeric")
-  expect_error(ns$.lu_validate_inputs(DBH = c(10, NA_real_), height = 10), "`DBH` contains NA")
-  expect_error(ns$.lu_validate_inputs(DBH = c(10, 0), height = 10), "`DBH` must be > 0")
-  expect_error(ns$.lu_validate_inputs(DBH = 10, height = "nope"), "`height` must be numeric")
-  expect_error(ns$.lu_validate_inputs(DBH = 10, height = c(10, -1)), "`height` must be > 0 and finite")
-  expect_error(ns$.lu_validate_inputs(DBH = 10, height = c(10, Inf)), "`height` must be > 0 and finite")
-})
-
-
-test_that(".lu_validate_inputs allows height NA but enforces recycling rule", {
-  ns <- lu_ns()
-
-  expect_silent(ns$.lu_validate_inputs(DBH = c(10, 20), height = c(NA_real_, 15)))
-
-  expect_error(
-    ns$.lu_validate_inputs(DBH = c(10, 20), height = c(10, 20, 30)),
-    "must have the same length, or one must be length 1"
-  )
+test_that("Lambert–Ung requires positive DBH and positive or missing height", {
+  expect_error(agb_lambert_ung("x", 10), "DBH.*numeric")
+  expect_error(agb_lambert_ung(c(10, NA_real_), 10), "DBH.*NA")
+  expect_error(agb_lambert_ung(c(10, 0), 10), "DBH.*> 0")
+  expect_error(agb_lambert_ung(10, "nope"), "height.*numeric")
+  expect_error(agb_lambert_ung(10, c(10, -1)), "height.*> 0")
+  expect_error(agb_lambert_ung(10, c(10, Inf)), "height.*finite")
 })
 
 
@@ -254,8 +240,7 @@ test_that("agb_lambert_ung errors on length mismatch across DBH/height/species",
 
   expect_error(
     ns$agb_lambert_ung(DBH = 1:2, height = 1:3, species = "PICE.MAR"),
-    "`DBH` and `height` must have the same length, or one must be length 1",
-    fixed = TRUE
+    "Incompatible input lengths"
   )
 })
 
@@ -264,8 +249,7 @@ test_that("agb_lambert_ung checks species length against recycled common length"
 
   expect_error(
     ns$agb_lambert_ung(DBH = c(10, 20), height = c(15, 16), species = c("PICE.MAR", "ABIE.BAL", "PINU.BAN")),
-    "`DBH`, `height`, and `species` must have the same length, or be length 1.",
-    fixed = TRUE
+    "Incompatible input lengths"
   )
 })
 
@@ -282,5 +266,27 @@ test_that("agb_lambert_ung: variant dbh_height requires valid height", {
     ),
     "height.*must be provided"
   )
+})
+
+test_that("Lambert–Ung rejects nonfinite DBH and matrices and accepts an unspecified height", {
+  expect_error(agb_lambert_ung(Inf, species = "PICE.MAR"), "DBH.*finite")
+  expect_error(agb_lambert_ung(matrix(20), species = "PICE.MAR"), "DBH.*vector")
+  expect_error(agb_lambert_ung(20, matrix(15), "PICE.MAR"), "height.*vector")
+  expect_identical(
+    agb_lambert_ung(20, height = NA, species = "PICE.MAR"),
+    agb_lambert_ung(20, species = "PICE.MAR", variant = "dbh")
+  )
+})
+
+test_that("Lambert–Ung preserves its schema for compatible empty inputs", {
+  one <- agb_lambert_ung(20, species = "PICE.MAR", keep_model_id = TRUE)
+  expect_identical(agb_lambert_ung(numeric(), species = "PICE.MAR", keep_model_id = TRUE), one[0, ])
+  expect_identical(agb_lambert_ung(numeric(), numeric(), character()), one[0, 1:7])
+  expect_error(agb_lambert_ung(numeric(), species = c("PICE.MAR", "PICE.GLA")), "Incompatible input lengths")
+})
+
+test_that("Lambert–Ung distinguishes its hardwood and softwood pooled fits", {
+  out <- agb_lambert_ung(20, species = c("UNKN.HWD", "UNKN.SWD"))
+  expect_equal(out$Bwood, c(0.0864 * 20^2.3715, 0.0564 * 20^2.4347))
 })
 

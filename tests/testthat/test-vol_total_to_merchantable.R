@@ -127,6 +127,18 @@ testthat::test_that("vol_total_to_merchantable vectorizes over vol_total", {
   ))
 })
 
+test_that("total-to-merchantable conversion rejects uneven lengths and preserves empty output types", {
+  predict <- function(x, species = "PICE.MAR") {
+    vol_total_to_merchantable(
+      x, species, "AB", 6, include_props = TRUE, warn_outside = FALSE, clamp_x = TRUE
+    )
+  }
+  expect_error(predict(c(100, 200, 300), c("PICE.MAR", "PINU.BAN")), "Incompatible input lengths")
+  expect_identical(predict(numeric()), predict(100)[0, ])
+  expect_identical(predict(100, character()), predict(100)[0, ])
+  expect_error(predict(numeric(), c("PICE.MAR", "PINU.BAN")), "Incompatible input lengths")
+})
+
 testthat::test_that("vol_total_to_merchantable respects include_props and clamp_x output columns", {
   testthat::skip_if_not(exists("parameters_v2b", inherits = TRUE))
 

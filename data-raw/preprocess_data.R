@@ -92,6 +92,20 @@ usethis::use_data(merchcrit, overwrite = T)
 # data - national agb parameters (Lambert/Ung) ####
 parameters_LambertUng <- read.csv("data-raw/parameters_LambertUng.csv")
 
+# data - national growth and yield (Ung et al. 2009) ####
+# Preserve the legacy 25-species tables. The article reports estimates for
+# three species and does not establish the identity of the legacy maple row.
+parameters_Ung2009 <- list(
+  Nat1 = read.csv("data-raw/ung2009_nat1.csv"),
+  Nat2 = read.csv("data-raw/ung2009_nat2.csv")
+)
+stopifnot(
+  !anyNA(parameters_Ung2009$Nat1),
+  !anyNA(parameters_Ung2009$Nat2),
+  !anyDuplicated(parameters_Ung2009$Nat1$Species),
+  identical(parameters_Ung2009$Nat1$Species, parameters_Ung2009$Nat2$Species)
+)
+
 # data - climate-based agb parameters (Xu et al. 2021) ####
 parameters_Xu2021 <- readr::read_csv(
   "data-raw/Xu2021_parameters.csv",
@@ -595,6 +609,24 @@ canfi_genus_codes <-
               81 , NA_character_
   )
 
+resolve_v2b_canfi_aliases <- function(df, source_table) {
+  keys <- c("juris_id", "ecozone", "genus", "species", "variety")
+  # Prefer the general spruce, hardwood and red ash CANFI groups over their
+  # alternate codes when both have the same NFI key. The alder pair has
+  # identical fits; retain 1804 for its shared key. Keep alternate-only fits.
+  primary <- c(`109` = 100, `1550` = 1500, `1805` = 1804, `3405` = 3403)
+  out <- df |>
+    dplyr::mutate(primary_code = unname(primary[as.character(.data$canfi_species)])) |>
+    dplyr::filter(
+      is.na(.data$primary_code) | !.data$primary_code %in% .data$canfi_species,
+      .by = dplyr::all_of(keys)
+    ) |>
+    dplyr::select(-"primary_code")
+  if (anyDuplicated(out[keys])) {
+    stop("Unresolved Boudewyn species-key collision in ", source_table, ".", call. = FALSE)
+  }
+  out
+}
 
 add_ecozone_names <- function(df, ecozone_tbl = CodesEcozones) {
   df %>%
@@ -635,6 +667,7 @@ prep_species_level <- function(
     dplyr::rename(
       canfi_species = dplyr::any_of("canfi_spec")
     ) %>%
+    resolve_v2b_canfi_aliases(source_table) %>%
     dplyr::mutate(
       component = component,
       source_table = source_table
@@ -732,6 +765,7 @@ prep_caps_species_level <- function(
   df %>%
     # standardize CANFI column name
     dplyr::rename(canfi_species = dplyr::any_of("canfi_spec")) %>%
+    resolve_v2b_canfi_aliases(source_table) %>%
     # standardize min/max column names to a common pair
     dplyr::rename(
       x_min = dplyr::any_of(c("vol_min", "biom_min", "tb_min")),
@@ -2186,6 +2220,7 @@ stopifnot(
 
 internal_objs <- c(
   "parameters_LambertUng",
+  "parameters_Ung2009",
   "parameters_Xu2021",
   "parameters_Xing2019",
   "parameters_Flade2020",

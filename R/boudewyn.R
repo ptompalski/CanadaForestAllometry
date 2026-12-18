@@ -181,15 +181,12 @@ v2b_fetch_params <- function(
 }
 
 v2b_split_species_nfi <- function(species_nfi) {
-  parts <- stringr::str_split(species_nfi, "\\.", simplify = TRUE)
+  parts <- stringr::str_split_fixed(species_nfi, "\\.", 3)
 
   genus <- parts[, 1]
   spp <- parts[, 2]
-  var <- if (ncol(parts) >= 3) {
-    parts[, 3]
-  } else {
-    rep(NA_character_, length(species_nfi))
-  }
+  var <- parts[, 3]
+  spp[is.na(genus)] <- NA_character_
   var[var == ""] <- NA_character_
 
   tibble::tibble(
@@ -200,25 +197,14 @@ v2b_split_species_nfi <- function(species_nfi) {
 }
 
 v2b_build_keys <- function(species, jurisdiction, ecozone) {
-  n <- max(length(species), length(jurisdiction), length(ecozone))
-  species <- rep_len(species, n)
-  jurisdiction <- rep_len(jurisdiction, n)
-  ecozone <- rep_len(ecozone, n)
-
-  if (any(!is.na(ecozone) & !ecozone %in% 1:15)) {
-    rlang::abort(
-      "Invalid ecozone code detected. Valid ecozone codes are integers 1-15.",
-      class = "ctae_invalid_ecozone"
-    )
-  }
-
+  ecozone <- as.integer(standardize_ecozone(ecozone))
   juris_id <- standardize_jurisdiction_code(jurisdiction)
 
   species_nfi <- standardize_species_code(species, keep_all = FALSE)
   sp <- v2b_split_species_nfi(species_nfi)
 
   tibble::tibble(
-    .row_id = seq_len(n),
+    .row_id = seq_along(species),
     juris_id = juris_id,
     ecozone = ecozone,
     species_nfi = species_nfi,
@@ -243,52 +229,25 @@ v2b_stem_merch <- function(vol_merchantable, a, b) {
   )
 }
 
-v2b_nonmerch_factor <- function(b_m, a, b, k, cap) {
-  b_m <- as.numeric(b_m)
+v2b_expansion_factor <- function(stem, a, b, k, cap) {
+  stem <- as.numeric(stem)
   a <- as.numeric(a)
   b <- as.numeric(b)
   k <- as.numeric(k)
   cap <- as.numeric(cap)
 
   f <- dplyr::if_else(
-    is.na(b_m) | is.na(a) | is.na(b) | is.na(k),
+    is.na(stem) | is.na(a) | is.na(b) | is.na(k),
     NA_real_,
-    k + a * (b_m^b)
+    k + a * (stem^b)
   )
 
-  dplyr::if_else(!is.na(cap) & !is.na(f) & f > cap, cap, f)
-}
-
-v2b_sapling_factor <- function(b_nm, a, b, k, cap) {
-  b_nm <- as.numeric(b_nm)
-  a <- as.numeric(a)
-  b <- as.numeric(b)
-  k <- as.numeric(k)
-  cap <- as.numeric(cap)
-
-  f <- dplyr::if_else(
-    is.na(b_nm) | is.na(a) | is.na(b) | is.na(k),
-    NA_real_,
-    k + a * (b_nm^b)
-  )
-
-  dplyr::if_else(!is.na(cap) & !is.na(f) & f > cap, cap, f)
+  pmax(1, pmin(f, dplyr::coalesce(cap, Inf)))
 }
 
 # ---- wrapper: volume -> stem biomass -----------------------------------------
 
-v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
-  # Build standardized keys (validates species/juris/ecozone)
-  keys <- v2b_build_keys(
-    species = species,
-    jurisdiction = jurisdiction,
-    ecozone = ecozone
-  )
-  n <- nrow(keys)
-
-  # align vol_merchantable
-  vol_merchantable <- rep_len(as.numeric(vol_merchantable), n)
-
+v2b_stem_biomass <- function(vol_merchantable, keys) {
   # fetch required params
   p3 <- v2b_fetch_params("B3", keys, allow_variety_fallback = TRUE)
   p4 <- v2b_fetch_params("B4", keys, allow_variety_fallback = TRUE)
@@ -297,8 +256,8 @@ v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
   b_m <- v2b_stem_merch(vol_merchantable = vol_merchantable, a = p3$a, b = p3$b)
 
   # Eq2
-  f_nm <- v2b_nonmerch_factor(
-    b_m = b_m,
+  f_nm <- v2b_expansion_factor(
+    stem = b_m,
     a = p4$a,
     b = p4$b,
     k = p4$k,
@@ -306,7 +265,6 @@ v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
   )
   b_nm <- f_nm * b_m
   b_n <- b_nm - b_m
-  b_mn <- b_m + b_n
 
   # Sapling params (B5) are genus-level and may be missing -> left-join, compute where present
   p5_tbl <- parameters_v2b$B5
@@ -329,10 +287,12 @@ v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
 
   has_sapling <- !is.na(k5$a) & !is.na(k5$b) & !is.na(k5$k)
 
-  f_s <- dplyr::if_else(
-    has_sapling,
-    v2b_sapling_factor(b_nm = b_nm, a = k5$a, b = k5$b, k = k5$k, cap = k5$cap),
-    NA_real_
+  f_s <- v2b_expansion_factor(
+    stem = b_nm,
+    a = k5$a,
+    b = k5$b,
+    k = k5$k,
+    cap = k5$cap
   )
 
   b_s <- dplyr::if_else(
@@ -346,7 +306,6 @@ v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
     b_m = b_m,
     b_n = b_n,
     b_nm = b_nm,
-    # b_mn = b_mn,
     b_s = b_s,
     f_nm = f_nm,
     f_s = f_s,
@@ -354,7 +313,7 @@ v2b_stem_biomass <- function(vol_merchantable, species, jurisdiction, ecozone) {
   )
 }
 
-# ---- proportion helpers (vol path only) --------------------------------------
+# ---- proportion helpers -----------------------------------------------------
 
 v2b_props_from_table6 <- function(
   x,
@@ -388,46 +347,14 @@ v2b_props_from_table6 <- function(
   )
 }
 
-v2b_apply_caps_table7 <- function(props, caps, renormalize = TRUE) {
-  clamp <- function(x, lo, hi) pmin(pmax(x, lo), hi)
-
-  out <- props |>
-    dplyr::mutate(
-      p_sw = clamp(.data$p_sw, caps$p_sw_low, caps$p_sw_high),
-      p_sb = clamp(.data$p_sb, caps$p_sb_low, caps$p_sb_high),
-      p_br = clamp(.data$p_br, caps$p_br_low, caps$p_br_high),
-      p_fl = clamp(.data$p_fl, caps$p_fl_low, caps$p_fl_high)
-    )
-
-  if (renormalize) {
-    s <- out$p_sw + out$p_sb + out$p_br + out$p_fl
-    out <- out |>
-      dplyr::mutate(
-        p_sw = .data$p_sw / s,
-        p_sb = .data$p_sb / s,
-        p_br = .data$p_br / s,
-        p_fl = .data$p_fl / s
-      )
-  }
-
-  out
-}
-
-v2b_clamp_x_table7 <- function(x, caps) {
-  # caps has x_min/x_max; clamp x into that domain (row-wise)
-  x <- as.numeric(x)
-  pmin(pmax(x, caps$x_min), caps$x_max)
-}
-
-
 #' Boudewyn biomass component proportions (Tables 6–7)
 #'
 #' Compute component proportions (stemwood, bark, branches, foliage) using the
 #' multinomial-logit models (Table 6) and bounds (Table 7), either as a function
 #' of merchantable volume ("vol") or total aboveground biomass ("agb").
 #'
-#' @param x Numeric vector. Input to the proportion models:
-#'   merchantable volume (t/ha) when value_type = "vol", or total biomass (t/ha)
+#' @param x Nonnegative finite numeric vector (or NA). Input to the proportion models:
+#'   merchantable volume (m³/ha) when value_type = "vol", or total biomass (t/ha)
 #'   when value_type = "agb".
 #' @param value_type One of "vol" or "agb".
 #' @param species Character vector. NFI species codes (e.g., "PICE.MAR").
@@ -435,8 +362,19 @@ v2b_clamp_x_table7 <- function(x, caps) {
 #' @param ecozone Ecozone code (1–15, number or string), English or French
 #'   name, or two-letter abbreviation (e.g. `"BP"` for Boreal Plains),
 #'   matched without regard to case or accents.
-#' @param renormalize Logical. Renormalize after capping to sum to 1.
-#' @param clamp_x Logical. Clamp x to \code{[x_min, x_max]} from Table 7 before evaluating.
+#' @param renormalize Logical. If TRUE (default), normalize proportions to sum
+#'   to 1, removing any rounding error in the Table 7 values.
+#' @param clamp_x Logical. If TRUE, return \code{x_used}, the input limited to
+#'   the Table 7 calibration range, and suppress the out-of-range warning.
+#'   This does not change the proportions.
+#' @details
+#' Table 6 is used within the calibration range (including its endpoints).
+#' Below or above that range, the corresponding Table 7 boundary proportions
+#' are used, regardless of \code{clamp_x}. When no bounds are supplied for a
+#' fit, Table 6 is used without boundary substitution.
+#' The four vector inputs must have compatible lengths: length-one inputs
+#' are recycled, and zero-length inputs are compatible only with lengths
+#' zero or one and produce zero rows.
 #'
 #' @return Tibble with p_sw, p_sb, p_br, p_fl and optional x_used.
 #' \describe{
@@ -445,6 +383,7 @@ v2b_clamp_x_table7 <- function(x, caps) {
 #'   \item{p_br}{Proportion of total biomass in branches.}
 #'   \item{p_fl}{Proportion of total biomass in foliage.}
 #' }
+#' @seealso \code{\link{v2b}()}
 #' @examples
 #' # ---- Volume-based proportions (most common use) ---------------------------
 #'
@@ -503,40 +442,49 @@ agb_component_proportions <- function(
   renormalize = TRUE,
   clamp_x = FALSE
 ) {
-  offset <- 5
   value_type <- match.arg(value_type)
-  ecozone <- standardize_ecozone(ecozone)
-
-  keys <- v2b_build_keys(
+  if (is.logical(x) && is.null(dim(x)) && all(is.na(x))) {
+    x <- as.numeric(x)
+  }
+  assert_numeric_vec(x, "x", gte = 0, allow_na = TRUE, allow_nan = FALSE)
+  inputs <- recycle_model_inputs(
+    x = x,
     species = species,
     jurisdiction = jurisdiction,
     ecozone = ecozone
   )
-  n <- nrow(keys)
-  x <- rep_len(as.numeric(x), n)
+  keys <- v2b_build_keys(inputs$species, inputs$jurisdiction, inputs$ecozone)
 
+  v2b_proportions(inputs$x, keys, value_type, renormalize, clamp_x)
+}
+
+v2b_proportions <- function(x, keys, value_type, renormalize, clamp_x) {
+  x <- as.numeric(x)
   comp6 <- if (value_type == "vol") "B6_vol" else "B6_tb"
   comp7 <- if (value_type == "vol") "B7_vol" else "B7_tb"
 
   p6 <- v2b_fetch_params(comp6, keys, allow_variety_fallback = TRUE)
   p7 <- v2b_fetch_params(comp7, keys, allow_variety_fallback = TRUE)
 
-  outside <- (x < p7$x_min) | (x > p7$x_max)
+  below <- which(x < p7$x_min)
+  above <- which(x > p7$x_max)
+  outside <- c(below, above)
 
-  if (!clamp_x && any(outside, na.rm = TRUE)) {
+  if (!clamp_x && length(outside)) {
     rlang::warn(
       paste0(
         "Some inputs are outside the calibration range of the Boudewyn proportion models (Table 7). ",
-        "Results are extrapolations. Set clamp_x = TRUE to clamp to [x_min, x_max]."
+        "Table 7 boundary proportions are used. Set clamp_x = TRUE to acknowledge this."
       ),
       class = "ctae_v2b_extrapolation"
     )
   }
 
-  x_used <- if (clamp_x) pmin(pmax(x, p7$x_min), p7$x_max) else x
-
+  # Table 7 replaces predictions outside the domain, so do not extrapolate Table 6.
+  x_eval <- x
+  x_eval[outside] <- NA_real_
   props <- v2b_props_from_table6(
-    x = x_used,
+    x = x_eval,
     a1 = p6$a1,
     a2 = p6$a2,
     a3 = p6$a3,
@@ -546,37 +494,28 @@ agb_component_proportions <- function(
     c1 = p6$c1,
     c2 = p6$c2,
     c3 = p6$c3
-  ) |>
-    v2b_apply_caps_table7(caps = p7, renormalize = renormalize)
-
-  if (clamp_x) dplyr::mutate(props, x_used = x_used) else props
+  )
+  for (component in names(props)) {
+    props[[component]][below] <- p7[[paste0(component, "_low")]][below]
+    props[[component]][above] <- p7[[paste0(component, "_high")]][above]
+  }
+  if (renormalize) {
+    totals <- rowSums(props)
+    props <- dplyr::mutate(
+      props,
+      dplyr::across(dplyr::everything(), ~ .x / totals)
+    )
+  }
+  if (clamp_x) {
+    x[below] <- p7$x_min[below]
+    x[above] <- p7$x_max[above]
+    props$x_used <- x
+  }
+  props
 }
 
-
-v2b_biomass_components <- function(
-  vol_merchantable,
-  species,
-  jurisdiction,
-  ecozone,
-  renormalize = TRUE,
-  clamp_x = FALSE
-) {
-  offset <- 5
-  ecozone <- standardize_ecozone(ecozone)
-
-  stem <- v2b_stem_biomass(vol_merchantable, species, jurisdiction, ecozone)
+v2b_biomass_components <- function(stem, props) {
   b_stem_total <- stem$b_nm + stem$b_s
-
-  props <- agb_component_proportions(
-    x = vol_merchantable,
-    value_type = "vol",
-    species = species,
-    jurisdiction = jurisdiction,
-    ecozone = ecozone,
-    renormalize = renormalize,
-    clamp_x = clamp_x
-  )
-
   b_total <- b_stem_total / props$p_sw
 
   out <- tibble::tibble(
@@ -599,105 +538,6 @@ v2b_biomass_components <- function(
 }
 
 
-# v2b_biomass_components <- function(
-#   vol_merchantable,
-#   species,
-#   jurisdiction,
-#   ecozone,
-#   offset = 5, # used in log calculations to protect against log(0)
-#   renormalize = TRUE,
-#   clamp_x = FALSE
-# ) {
-#   # keys
-#   keys <- v2b_build_keys(
-#     species = species,
-#     jurisdiction = jurisdiction,
-#     ecozone = ecozone
-#   )
-#   n <- nrow(keys)
-#   vol_merchantable <- rep_len(as.numeric(vol_merchantable), n)
-
-#   # stage 1: stem wood biomass (Tables 3–5)
-#   stem <- v2b_stem_biomass(
-#     vol_merchantable = vol_merchantable,
-#     species = species,
-#     jurisdiction = jurisdiction,
-#     ecozone = ecozone
-#   )
-#   b_stem_total <- stem$b_nm + stem$b_s
-
-#   # stage 2: proportions (Table 6 vol) + caps (Table 7 vol)
-#   p6 <- v2b_fetch_params(
-#     "B6_vol",
-#     keys,
-#     allow_variety_fallback = TRUE,
-#     allow_species_spp_fallback = FALSE
-#   )
-#   p7 <- v2b_fetch_params(
-#     "B7_vol",
-#     keys,
-#     allow_variety_fallback = TRUE,
-#     allow_species_spp_fallback = FALSE
-#   )
-
-#   # warn on extrapolation (do not modify volume)
-#   outside <- (vol_merchantable < p7$x_min) | (vol_merchantable > p7$x_max)
-
-#   if (!clamp_x && any(outside, na.rm = TRUE)) {
-#     rlang::warn(
-#       paste0(
-#         "Some volumes are outside the calibration range of the Boudewyn ",
-#         "proportion models (Table 7). Results are extrapolations. ",
-#         "Set clamp_x = TRUE to clamp volume to [x_min, x_max]."
-#       ),
-#       class = "ctae_v2b_extrapolation"
-#     )
-#   }
-
-#   volume_used <- if (clamp_x) {
-#     pmin(pmax(vol_merchantable, p7$x_min), p7$x_max)
-#   } else {
-#     vol_merchantable
-#   }
-
-#   props <- v2b_props_from_table6(
-#     x = volume_used,
-#     a1 = p6$a1,
-#     a2 = p6$a2,
-#     a3 = p6$a3,
-#     b1 = p6$b1,
-#     b2 = p6$b2,
-#     b3 = p6$b3,
-#     c1 = p6$c1,
-#     c2 = p6$c2,
-#     c3 = p6$c3,
-#     offset = offset
-#   )
-
-#   props <- v2b_apply_caps_table7(props, caps = p7, renormalize = renormalize)
-
-#   # convert stem wood -> total biomass
-#   b_total <- b_stem_total / props$p_sw
-
-#   out <- tibble::tibble(
-#     b_total = b_total,
-#     b_bark = b_total * props$p_sb,
-#     b_branches = b_total * props$p_br,
-#     b_foliage = b_total * props$p_fl,
-#     p_sw = props$p_sw,
-#     p_sb = props$p_sb,
-#     p_br = props$p_br,
-#     p_fl = props$p_fl,
-#     b_stem_total = b_stem_total
-#   )
-
-#   if (clamp_x) {
-#     out <- dplyr::mutate(out, volume_used = volume_used)
-#   }
-
-#   out
-# }
-
 #' Convert volume to aboveground biomass components (Boudewyn et al. 2007)
 #'
 #' High-level wrapper for the Boudewyn et al. (2007) model-based volume-to-biomass
@@ -707,15 +547,18 @@ v2b_biomass_components <- function(
 #'   \item converts volume to stem wood biomass components (Tables 3--5; Eqs. 1--3),
 #'   \item computes biomass proportions using the volume-based multinomial-logit
 #'         models (Table 6; Eqs. 4--7),
-#'   \item applies the Table 7 proportion bounds (caps) to prevent unrealistic
-#'         proportions when extrapolating,
+#'   \item substitutes the Table 7 boundary proportions outside the calibration
+#'         range,
 #'   \item returns total aboveground biomass and components (bark, branches, foliage).
 #' }
 #'
-#' The function is vectorized over all inputs and is designed to work naturally
-#' inside \code{dplyr::mutate()} (typically followed by \code{tidyr::unnest()}).
+#' The four vector inputs must have compatible lengths: length-one inputs
+#' are recycled, and zero-length inputs are compatible only with lengths
+#' zero or one and produce zero rows. The function can be used inside
+#' \code{dplyr::mutate()} (typically followed by \code{tidyr::unnest()}).
 #'
-#' @param vol_merchantable Numeric vector. Gross merchantable volume per hectare.
+#' @param vol_merchantable Nonnegative finite numeric vector (or NA). Gross
+#'   merchantable volume (m³/ha).
 #' @param species Character vector. NFI species codes (e.g., \code{"PICE.MAR"}).
 #'   Genus-level codes (\code{"PICE.SPP"}) and variety-level codes
 #'   (\code{"PICE.MAR.AAA"}) are supported.
@@ -728,27 +571,20 @@ v2b_biomass_components <- function(
 #' @param include_intermediates Logical. If TRUE, include intermediate stem-biomass
 #'   quantities (\code{b_m}, \code{b_n}, \code{b_nm}, \code{b_s}) and factors
 #'   (\code{f_nm}, \code{f_s}, \code{has_sapling}, \code{b_stem_total}).
-#' @param renormalize Logical. If TRUE (default), renormalize capped proportions
-#'   to sum to 1. This can be helpful when multiple components hit bounds.
-#' @param clamp_x Logical. If TRUE, clamp \code{vol_merchantable} to the calibration range
-#'   \code{[x_min, x_max]} from Table 7 before evaluating the proportion equations.
-#'   Disabled by default.
+#' @param renormalize Logical. If TRUE (default), normalize proportions to sum
+#'   to 1, removing any rounding error in the Table 7 values.
+#' @param clamp_x Logical. If TRUE, suppress the out-of-range proportion warning
+#'   and include \code{volume_used} (the input limited to the Table 7 range)
+#'   when \code{include_intermediates = TRUE}. This does not change predictions.
 #'
 #' @details
-#' Proportion caps (Table 7).
-#' The Table 6 proportion models can yield extreme values when extrapolated beyond
-#' the calibration range. This implementation applies Table 7 bounds (low/high
-#' caps) to each proportion to keep outputs within plausible limits.
+#' The stemwood expansion factors cannot be less than 1, since adding
+#' non-merchantable or sapling stemwood cannot reduce stemwood biomass.
 #'
-#' Extrapolation vs clamping.
-#' By default (\code{clamp_x = FALSE}), the input \code{vol_merchantable} is used directly.
-#' If \code{vol_merchantable} falls outside the calibration range (\code{x_min/x_max}) reported
-#' in Table 7, results are extrapolations, although Table 7 proportion caps are still
-#' applied. Setting \code{clamp_x = TRUE} replaces \code{vol_merchantable} with
-#' \code{min(max(vol_merchantable, x_min), x_max)} before computing proportions; this can
-#' materially change results for high-volume stands and may lead to systematic
-#' underestimation where \code{vol_merchantable > x_max}. For this reason, clamping is disabled
-#' by default.
+#' Table 6 is used within the calibration range (including its endpoints).
+#' Below or above that range, the corresponding Table 7 boundary proportions
+#' are used, regardless of \code{clamp_x}. Stemwood biomass is always calculated
+#' from the supplied volume, not \code{volume_used}.
 #'
 #' @return A tibble with one row per input observation. By default includes:
 #' \describe{
@@ -759,6 +595,13 @@ v2b_biomass_components <- function(
 #' }
 #' Additional columns are included when \code{include_props} and/or
 #' \code{include_intermediates} are TRUE.
+#'
+#' @references
+#' Boudewyn, P. A., Song, X., Magnussen, S., and Gillis, M. D. (2007).
+#' Model-based, volume-to-biomass conversion for forested and vegetated land
+#' in Canada. Canadian Forest Service, Information Report BC-X-411, p. 12
+#' (stemwood expansion limits) and Appendix 2, Table 7 (boundary proportions).
+#' \url{https://ostrnrcan-dostrncan.canada.ca/handle/1845/221201}
 #'
 #' @examples
 #' # Single case (one stand)
@@ -815,28 +658,37 @@ v2b <- function(
   renormalize = TRUE,
   clamp_x = FALSE
 ) {
-  offset <- 5
-  ecozone <- standardize_ecozone(ecozone)
-
-  # compute stem biomass (Tables 3–5)
-  stem <- v2b_stem_biomass(
+  if (
+    is.logical(vol_merchantable) &&
+      is.null(dim(vol_merchantable)) &&
+      all(is.na(vol_merchantable))
+  ) {
+    vol_merchantable <- as.numeric(vol_merchantable)
+  }
+  assert_numeric_vec(
+    vol_merchantable,
+    "vol_merchantable",
+    gte = 0,
+    allow_na = TRUE,
+    allow_nan = FALSE
+  )
+  inputs <- recycle_model_inputs(
     vol_merchantable = vol_merchantable,
     species = species,
     jurisdiction = jurisdiction,
     ecozone = ecozone
   )
+  keys <- v2b_build_keys(inputs$species, inputs$jurisdiction, inputs$ecozone)
 
-  # compute total biomass + components (Tables 6–7 vol)
-  comp <- v2b_biomass_components(
-    vol_merchantable = vol_merchantable,
-    species = species,
-    jurisdiction = jurisdiction,
-    ecozone = ecozone,
-    renormalize = renormalize,
-    clamp_x = clamp_x
+  stem <- v2b_stem_biomass(inputs$vol_merchantable, keys)
+  props <- v2b_proportions(
+    inputs$vol_merchantable,
+    keys,
+    "vol",
+    renormalize,
+    clamp_x
   )
-
-  out <- dplyr::bind_cols(stem, comp)
+  out <- dplyr::bind_cols(stem, v2b_biomass_components(stem, props))
 
   # minimal default output
   keep <- c("b_total", "b_bark", "b_branches", "b_foliage")
