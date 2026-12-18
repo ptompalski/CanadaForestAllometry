@@ -41,13 +41,14 @@
 - Corrected the Fortin (2007) merchantable-volume citation and linked the Rijal (2012) climate site-index rasters from the model documentation.
 - Expanded volume regression coverage using published coefficients and reference values, and checked a reference tree across 550 species and stratum combinations spanning all 12 registry entries.
 - Clarified that Sharma (2022) uses metres above breast height and that Brisco (2002) only approximately returns the supplied SI at age 50 (#78, #79). Added independent published site-index benchmarks and repaired the Nigh (2009) comparison generator (#81).
+- Corrected the merchantable-volume units in `agb_component_proportions()`, documented `Ung2009()`'s inverse-age log-linear equation, and noted the current `variant` argument name in historical release notes (#106).
 
 ## Bug fixes
 
-- Corrected Boudewyn biomass proportions to use Table 7 values only outside the input range and prevented negative non-merchantable and sapling stemwood biomass. `v2b()` and `agb_component_proportions()` now recycle scalar inputs, reject incompatible lengths, and return typed empty results for compatible zero-length inputs.
-- Resolved Boudewyn CANFI aliases that mapped to the same NFI key, using the primary code when both fits are available. The Boudewyn functions validate numeric predictors, and `vol_total_to_merchantable()` rejects incompatible lengths and preserves empty inputs.
-- `find_agb_models()` now accepts registered pool names such as `"Hardwood"`. Lambert–Ung validates predictor vectors, accepts missing height and empty inputs, and caches coefficient lookups. Penner height increments now accept missing species and reject matrix selectors.
-- `Ung2009()` now matches coefficients per stand, accepts compact species codes, and validates and recycles input vectors. The unchanged legacy maple fit warns because the species identity could not be verified from the published tables.
+- Corrected Boudewyn biomass proportions to use Table 7 values only outside the input range (#102) and prevented negative non-merchantable and sapling stemwood biomass (#100). `v2b()` and `agb_component_proportions()` now recycle scalar inputs, reject incompatible lengths, and return typed empty results for compatible zero-length inputs (#101).
+- Resolved Boudewyn CANFI aliases that mapped to the same NFI key, using the primary code when both fits are available (#99). The Boudewyn functions validate numeric predictors, and `vol_total_to_merchantable()` rejects incompatible lengths and preserves empty inputs (#101).
+- `find_agb_models()` now accepts registered pool names such as `"Hardwood"` (#104). Lambert–Ung validates predictor vectors, accepts missing height and empty inputs, and caches coefficient lookups. Penner height increments now accept missing species and reject matrix selectors (#105).
+- `Ung2009()` now matches coefficients per stand, accepts compact species codes, and validates and recycles input vectors. The unchanged legacy maple fit warns because the species identity could not be verified from the published tables (#103).
 - Preserved BC Coast/Interior eligibility across all rows in `si()` and kept Nigh (2004) outside automatic selection above the juvenile age ranges. Direct Nigh calls warn when extrapolating (#58, #61).
 - Corrected mature-stand Huang (1994) inversion to select the increasing site-index branch and stabilized Alemdag (1991) inversion for tall trees (#59, #60).
 - Restored 142 pooled Lafleche (2013) curves and 25 ecological keys, repaired the `PINU.BAN` 6f/RE21 coefficients, and reconciled five equation labels with the published IQS values. Observed curves with unpublished asymptotes are reported as unavailable (#62).
