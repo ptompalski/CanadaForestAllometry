@@ -41,6 +41,8 @@
 - Corrected the Fortin (2007) merchantable-volume citation and linked the Rijal (2012) climate site-index rasters from the model documentation.
 - Expanded volume regression coverage using published coefficients and reference values, and checked a reference tree across 550 species and stratum combinations spanning all 12 registry entries.
 - Clarified that Sharma (2022) uses metres above breast height and that Brisco (2002) only approximately returns the supplied SI at age 50 (#78, #79). Added independent published site-index benchmarks and repaired the Nigh (2009) comparison generator (#81).
+- Repaired the Auger (2025) benchmark generator, removed test helpers that shadowed `hd()`, and added tests for plausible heights and dispatcher warnings (#96).
+- Corrected the Eslamdoust (2026) tamarack figure reference and the Auger (2016) vignette's minimum plotted DBH. Clarified how HD engines select variants, report coefficient groups, and use species-specific stand predictors (#97).
 - Corrected the merchantable-volume units in `agb_component_proportions()`, documented `Ung2009()`'s inverse-age log-linear equation, and noted the current `variant` argument name in historical release notes (#106).
 
 ## Bug fixes
