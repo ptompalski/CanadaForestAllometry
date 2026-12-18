@@ -16,7 +16,7 @@ vol_total_to_merchantable(
 )
 }
 \arguments{
-\item{vol_total}{Numeric vector. Total volume per hectare (all live trees).}
+\item{vol_total}{Numeric vector. Nonnegative total volume per hectare (all live trees).}
 
 \item{species}{Character vector. NFI species codes (e.g. \code{"PICE.MAR"}). Only genus is used.}
 
@@ -28,20 +28,29 @@ matched without regard to case or accents.}
 
 \item{include_props}{Logical. If TRUE, return the predicted merchantable proportion.}
 
-\item{clamp_prop}{Logical. If TRUE (default), clamp predicted proportion to \code{[0, 1]}.}
+\item{clamp_prop}{Logical. If TRUE (default), clamp the reported proportion to
+\code{[0, 1]}. Merchantable volume is bounded by zero and the input total
+volume regardless.}
 
 \item{warn_outside}{Logical. If TRUE (default), warn when \code{vol_total < volmin}.}
 
-\item{clamp_x}{Logical. If TRUE, replace \code{vol_total} with \code{pmax(vol_total, volmin)}
-before computing the proportion model. Disabled by default.}
+\item{clamp_x}{Logical. If TRUE, raise values below a known calibration
+minimum (\code{volmin}) only when evaluating the proportion model.
+The resulting proportion is applied to the original total volume.
+Disabled by default.}
 }
 \value{
-A tibble with one row per input and column \code{merchantable_volume}.
+A tibble with one row per input and column \code{vol_merchantable}.
 Optionally includes \code{prop_merch} and \code{vol_total_used}.
 }
 \description{
 Uses Boudewyn et al. (2007) Appendix 6 (Table 14) parameters
 to convert total volume (all live trees) to merchantable volume via a genus-level model.
+}
+\details{
+The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.
 }
 \examples{
 # ---- single stand ----------------------------------------------------------

@@ -43,12 +43,12 @@ ytbh_thrower1994 <- function(si, species) {
 
   pars <- .thrower1994_parameters() |>
     dplyr::select(
-      Species,
-      ytb_const,
-      ytb_s_div_coef,
-      ytb_lnS_coef,
-      ytb_s_linear_coef,
-      ytb_s_linear_scale
+      "Species",
+      "ytb_const",
+      "ytb_s_div_coef",
+      "ytb_lnS_coef",
+      "ytb_s_linear_coef",
+      "ytb_s_linear_scale"
     )
 
   out <- dplyr::tibble(

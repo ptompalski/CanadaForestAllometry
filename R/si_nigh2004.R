@@ -6,17 +6,22 @@
 #' engelmannii}, and their hybrid) in British Columbia.
 #'
 #' \strong{Model scope (species coverage):} lodgepole pine (NFI code
-#' \code{PINU.CON}) and interior spruce, modelled as white spruce (NFI code
-#' \code{PICE.GLA}), following the source publication.
+#' \code{PINU.CON}) and interior spruce. White spruce (\code{PICE.GLA}) and
+#' Engelmann spruce (\code{PICE.ENG}) use the same coefficients, following
+#' the source publication.
 #'
 #' \strong{Age definition note:} `age` is \emph{total} age (years), not
-#' breast-height age. The model predicts a height of zero at
-#' total age zero.
+#' breast-height age. The juvenile curve approaches zero at total age zero;
+#' the function requires strictly positive ages.
 #'
 #' \strong{SI definition note:} SI is total site height at 50 years
 #' breast-height age, although the supplied `age` is total age.
 #' This model is for young trees; it should not be used to predict height
 #' at mature ages or assumed to return `height = si` at input age 50.
+#' The package uses conservative total-age limits of 15 years for lodgepole
+#' pine and 20 years for interior spruce based on the juvenile ranges
+#' discussed in the report. Direct calls warn above these ages; [si()] excludes
+#' them from automatic selection.
 #'
 #' \strong{Model form:} the base model (eq. 3) is
 #' \deqn{H = a_1 \times SI \times A^{a_2 + a_3 SI} \times a_4^{A}}
@@ -26,12 +31,14 @@
 #'
 #' \strong{Zone selection:} supply `bec_zone` to use a zone-specific parameter
 #' set (one of `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`, `"SBPS"`).
-#' When `bec_zone` is `NULL` (the default), the province-wide average parameters
+#' When `bec_zone` is `NULL` (the default), `NA`, or a valid unsampled zone, the province-wide average parameters
 #' are used, as recommended by the author when the zone is unknown or was not
 #' sampled.
 #'
 #' To estimate site index, the function finds the \eqn{SI} value that
-#' reproduces the supplied height at the given age.
+#' reproduces the supplied height at the given age, using the increasing
+#' branch if the curve turns. The numerical search ceiling of 60 m is not a
+#' published applicability limit or an endorsement of extrapolation.
 #'
 #' Provide exactly one of `height` or `si`:
 #' \itemize{
@@ -45,11 +52,13 @@
 #' @param si Optional numeric vector. Site index (m total height at 50 years
 #'   breast-height age). If provided, `height` is predicted.
 #' @param species Character vector of NFI species codes: `"PINU.CON"`
-#'   (lodgepole pine) or `"PICE.GLA"` (interior spruce). Recycled to a common
+#'   (lodgepole pine), `"PICE.GLA"` or `"PICE.ENG"` (shared interior spruce
+#'   coefficients). Recycled to a common
 #'   length with the other inputs.
 #' @param bec_zone Optional character vector selecting zone-specific
 #'   coefficients. One of `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`,
-#'   `"SBPS"`. When `NULL` (default), the province-wide parameters are used.
+#'   `"SBPS"`. `NULL` (default), `NA` and valid unsampled zones use the
+#'   province-wide parameters.
 #'
 #' @return A tibble with a single column:
 #' \describe{
@@ -95,6 +104,17 @@ si_nigh2004 <- function(
     bec_zone = bec_zone,
     x_name = x_name
   )
+  limits <- .nigh2004_juvenile_ages()
+  extrapolated <- which(df$age > limits[df$Species])
+  if (length(extrapolated)) {
+    cli::cli_warn(
+      c(
+        "{.fn si_nigh2004}: total age exceeds the juvenile range (15 years for lodgepole pine, 20 for interior spruce).",
+        "i" = "Rows: {.val {extrapolated}}."
+      ),
+      class = "cfa_nigh2004_age_extrapolation"
+    )
+  }
 
   if (mode == "predict_height") {
     out <- .nigh2004_height(age = df$age, si = df$si, pars = df)
@@ -136,6 +156,12 @@ si_nigh2004 <- function(
 
 
 # internal
+.nigh2004_juvenile_ages <- function() {
+  c(PINU.CON = 15, PICE.GLA = 20, PICE.ENG = 20)
+}
+
+
+# internal
 .nigh2004_prepare <- function(age, species, x, bec_zone, x_name) {
   n <- max(
     length(age),
@@ -152,8 +178,9 @@ si_nigh2004 <- function(
   }
 
   # NULL bec_zone means the province-wide parameter set.
-  zone <- if (is.null(bec_zone)) "PROV" else as.character(bec_zone)
+  zone <- .normalize_bc_bec_zone(bec_zone %||% "PROV", extra_codes = "PROV")
   species <- standardize_species_code(as.character(species))
+  species[species %in% "PICE.ENG"] <- "PICE.GLA"
 
   recycled <- assert_len_compat(
     age = age,
@@ -177,18 +204,11 @@ si_nigh2004 <- function(
   if (length(bad_sp) > 0) {
     cli::cli_abort(c(
       "Unknown {.arg species}: {paste(bad_sp, collapse = ', ')}.",
-      "i" = "Supported species: {paste(sort(unique(pars$Species)), collapse = ', ')}."
+      "i" = "Supported species: {.val {sort(names(.nigh2004_juvenile_ages()))}}."
     ))
   }
 
-  bad_zone <- setdiff(unique(zone), unique(pars$bec_zone))
-  if (length(bad_zone) > 0) {
-    valid <- setdiff(sort(unique(pars$bec_zone)), "PROV")
-    cli::cli_abort(c(
-      "Unknown {.arg bec_zone}: {paste(setdiff(bad_zone, 'PROV'), collapse = ', ')}.",
-      "i" = "Valid zones: {paste(valid, collapse = ', ')} (or NULL for province-wide)."
-    ))
-  }
+  zone[!zone %in% pars$bec_zone] <- "PROV"
 
   out <- dplyr::tibble(
     age = as.numeric(age),
@@ -231,17 +251,15 @@ si_nigh2004 <- function(
     # nocov end
   }
   f <- function(s) .nigh2004_height(age = age, si = s, pars = pars) - height
-  lo <- 1e-6
-  hi <- 60
-  if (!is.finite(f(lo)) || !is.finite(f(hi)) || f(lo) * f(hi) > 0) {
-    # nocov start
-    # Defensive: height is monotone increasing in SI over (0, 60], so a valid
-    # positive height brackets a unique root; heights above the value at SI = 60
-    # would fail to bracket and surface as a non-finite abort.
-    return(NaN)
-    # nocov end
+  # d(log H)/d(SI) = 1/SI + a3 * log(age).
+  rate <- pars$a3[[1]] * log(age)
+  hi <- if (rate < 0) min(60, -1 / rate) else 60
+  f_hi <- f(hi)
+  if (!is.finite(f_hi) || f_hi < 0) {
+    cli::cli_abort("No site-index solution on the increasing branch within the Nigh (2004) search range.",
+                   class = "cfa_si_domain")
   }
-  stats::uniroot(f, c(lo, hi), tol = .Machine$double.eps^0.5)$root
+  stats::uniroot(f, c(0, hi), f.lower = -height, f.upper = f_hi, tol = 1e-10)$root
 }
 
 

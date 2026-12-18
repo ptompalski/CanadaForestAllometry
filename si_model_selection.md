@@ -5,9 +5,10 @@ proposed selection policy. Mermaid diagrams render on GitHub and in
 Mermaid-enabled Markdown previews.
 
 **Current implementation:** all **46 conventional variants** have resolved
-scientific contracts and can participate in automatic selection for compatible
-observations. The previous unknown-origin and unresolved-definition groups are
-gone. Models not identified as plantation or mixed-origin now default to
+scientific contracts. The Parresol–Vissage New Hampshire proxy and mixedwood
+Sharma (2021 and 2022) models require an explicit ID; the other variants can
+participate in automatic selection for compatible observations.
+Models not identified as plantation or mixed-origin now default to
 **assumed natural origin**, with the assumption retained in evidence.
 The **five specialized variants** remain outside `si()`.
 
@@ -20,6 +21,10 @@ with another's.
 
 Selection is repeated independently for each observation after common-length
 recycling. A fixed `model_id` prevents observation-wise switching between models.
+Factors and bare `NA` are accepted for categorical inputs. Compatible
+zero-length inputs return a typed zero-row tibble (or an empty list in
+comparison mode); they cannot be recycled against multiple observations.
+These conveniences apply to `si()`, not to the direct model engines.
 
 ```mermaid
 flowchart TD
@@ -27,7 +32,9 @@ flowchart TD
     valid -->|No| error["Abort with an explicit error"]
     valid -->|Yes| idcheck{"Explicit model IDs valid<br/>and conventional?"}
     idcheck -->|No: unknown or specialized| error
-    idcheck -->|Yes, or no ID supplied| direction{"Which input is supplied?"}
+    idcheck -->|Yes, or no ID supplied| empty{"Zero observations?"}
+    empty -->|Yes| emptyresult["Return a typed empty result"]
+    empty -->|No| direction{"Which input is supplied?"}
 
     direction -->|Measured height| infer["Estimate SI<br/>Native scale allowed;<br/>requested definition fields are filters"]
     direction -->|Supplied SI| declaration{"Originating model_id supplied?"}
@@ -59,9 +66,9 @@ flowchart TD
     optional["Check supplied discrete optional inputs<br/>Forward supported regional arguments;<br/>otherwise use native defaults"]
     optional --> supported{"Supported inputs?"}
     supported -->|No| excluded
-    supported -->|Yes| recommendation{"Published recommendation violated?<br/>Lundgren-Dolid white spruce;<br/>exponential balsam fir below BHA20"}
+    supported -->|Yes| recommendation{"Explicit-only policy applies or<br/>published recommendation violated?"}
     recommendation -->|Yes, automatic selection| excluded
-    recommendation -->|Yes, explicit ID| cautionuse["Permit explicit use with warning<br/>Retain source recommendation limitation"]
+    recommendation -->|Yes, explicit ID| cautionuse["Permit explicit use with warning<br/>Retain applicability or recommendation limitation"]
     recommendation -->|No| eligible["Eligible candidate"]
     cautionuse --> eligible
     eligible --> execution["Continue to execution diagram"]
@@ -81,6 +88,10 @@ value when estimating SI. `input_age_basis` is always required; `height_datum`
 defaults to total height and remains independent of SI datum.
 
 Encoded BC geography checks include coast/interior and SBS/ESSF restrictions.
+Within that geographic screen, Nigh (2002) and Nigh (2004) use the base fit for
+valid unsampled zones. Nigh (2009) selects Model 3 in ICH, IDF and SBS or Model 2
+otherwise. An unknown BC region still excludes these interior models from
+automatic selection; explicit selection warns and uses the general fit.
 Free-text stand composition, structure, local geography and height sampling
 still need source review; passing these checks is not universal ecological
 validation.
@@ -96,15 +107,17 @@ flowchart TD
     any -->|Yes| order["Order by highest registry rank<br/>Then lexical model_id, using stable radix order"]
     order --> mode{"pick_best?"}
 
-    mode -->|TRUE: default| anchor["Anchor on the first eligible model's<br/>native scientific definition"]
+    mode -->|TRUE: default| scale{"Alberta total-age automatic selection:<br/>both SI and HI eligible?"}
+    scale -->|Yes| none
+    scale -->|No| anchor["Anchor on the first eligible model's<br/>native scientific definition"]
     mode -->|FALSE| compare["Evaluate all eligible models independently<br/>Different native scales remain labelled<br/>This is comparison, not SI conversion"]
     anchor --> run["Call candidate engine with native defaults<br/>and registered variant arguments"]
     compare --> run
 
     run --> outcome{"Engine outcome?"}
-    outcome -->|Error or malformed return| abort["Abort with model / observation context<br/>Do not hide errors behind fallback"]
+    outcome -->|Unexpected error or malformed return| abort["Abort with model / observation context<br/>Do not hide errors behind fallback"]
     outcome -->|Finite positive prediction| success["Keep prediction + scientific provenance<br/>Native warnings pass through and are recorded<br/>No extrapolation clipping"]
-    outcome -->|Non-finite or non-positive prediction| failed["Record candidate as failed"]
+    outcome -->|Known domain error or unusable prediction| failed["Record candidate as failed<br/>Keep its diagnostic reason and continue the batch"]
 
     failed --> failedmode{"pick_best?"}
     failedmode -->|FALSE| nextcompare{"More eligible comparison candidates?"}

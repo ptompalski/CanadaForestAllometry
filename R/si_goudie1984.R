@@ -141,8 +141,8 @@ si_goudie1984 <- function(age, height = NULL, si = NULL, species) {
   x <- recycled$x
   species <- recycled$species
 
-  assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gt = 0.5, bounds_class = "cfa_si_domain")
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   species_std <- standardize_species_code(species)
 

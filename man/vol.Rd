@@ -15,17 +15,21 @@ vol(
 )
 }
 \arguments{
-\item{DBH}{Numeric vector. Diameter at breast height (cm).}
+\item{DBH}{Numeric vector. Finite, positive diameter at breast height (cm).}
 
-\item{height}{Numeric vector. Total height (m). Can be \code{NA} to use the DBH-only models (currently only \code{vol_ung2013()}).}
+\item{height}{Numeric vector. Finite total height (m), at least 1.3 m.
+Can be \code{NA} to use the DBH-only model. Individual engines may impose
+stricter limits.}
 
 \item{species}{Character vector. Species codes (e.g., "PICE.GLA").}
 
 \item{jurisdiction}{Character scalar or vector. Province/territory code (e.g., "BC", "QC").}
 
-\item{subregion}{Optional character vector. Subregion identifier (e.g., BEC zone for \code{vol_kozak94()}).}
+\item{subregion}{Optional vector. BEC zone or \code{"Coast"}/\code{"Interior"} in BC,
+natural subregion in Alberta, ecozone in Manitoba, or forest district in
+Newfoundland and Labrador. Use \code{NA} when not supplied.}
 
-\item{pick_best}{Logical. If \code{TRUE} (default), pick the single best model per tree using \code{rank}.
+\item{pick_best}{Logical. If \code{TRUE} (default), pick one model per tree.
 If \code{FALSE}, compute all candidate model outputs per tree and return a list-column
 (one tibble per tree) that can be unnested for comparison.}
 
@@ -56,13 +60,16 @@ Model selection is driven by the model registry and occurs per input tree:
 \code{province_scope} includes the provided \code{jurisdiction} (or \code{"ALL"}).
 \item Species coverage: models are filtered to those that include the
 provided \code{species} in their parameter tables. Some models may include
-genus/group codes (e.g., \code{"PICE.SPP"}); these are treated
-as covering all matching species within that genus/group.
+parent species for variety codes, and genus/group codes (e.g., \code{"PICE.SPP"})
+for matching species within that genus/group.
 \item Required inputs: models that require total height are excluded
 when \code{height} is missing. Models that require a subregion (e.g., BEC zone
 for certain provincial models) are excluded when \code{subregion} is missing.
-\item Model ranking: if multiple eligible models remain, \code{pick_best = TRUE}
-selects the highest-ranked model (\code{rank}) for each tree.
+\item Model ranking: \code{pick_best = TRUE} prefers a model that estimates
+both total and merchantable volume, then uses \code{rank} to choose among
+models. If no model returns both estimates, the highest-ranked result
+is used. Partial results such as Fortin in Quebec remain available with
+\code{pick_best = FALSE}; estimates from different models are not combined.
 }
 }
 
@@ -73,7 +80,8 @@ This means a regional/provincial model may exist for a jurisdiction but may
 not include coefficients for the provided species. In such cases, \code{vol()}
 automatically falls back to another eligible model (e.g., a multi-province
 regional model or a national model) that \emph{does} cover the species and required
-inputs.
+inputs. Invalid inputs and model execution errors are reported rather than
+treated as missing fits.
 }
 
 \section{Important limitations and recommended use}{
@@ -98,6 +106,14 @@ When \code{pick_best = FALSE}, \code{vol()} returns a list-column (one element p
 tree) containing a tibble of candidate model outputs; this can be unnested
 to compare models.
 }
+}
+
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce zero rows. Rows missing DBH, species, or
+jurisdiction return missing estimates (or an empty candidate tibble).
+A missing height can use a DBH-only model.
 }
 
 \examples{

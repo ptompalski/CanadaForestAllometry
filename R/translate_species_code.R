@@ -14,7 +14,8 @@
 #' supplied values. Numeric inputs are treated as CANFI codes, NFI-formatted
 #' values are treated as NFI codes, and other code-like inputs are treated as
 #' jurisdiction codes. For jurisdiction-style inputs, the full input vector is
-#' used to infer a single shared jurisdiction when possible. If the lookup does
+#' used to infer a single shared jurisdiction when possible, ignoring missing
+#' values. Missing codes follow `unmatched`. If the lookup does
 #' not support a unique interpretation, the function errors and asks the user
 #' to supply `from` or `jurisdiction` explicitly.
 #'
@@ -156,6 +157,10 @@ translate_species_code <- function(
 
   if (!is.character(code)) {
     cli::cli_abort("{.arg code} must be a character vector.")
+  }
+
+  if (!length(code)) {
+    return(if (multiple == "all") list() else character())
   }
 
   dictionary <- .get_package_data("species_dictionary")
@@ -324,7 +329,9 @@ translate_species_code <- function(
       dplyr::pull(.data$NFI_code) |>
       unique()
 
-    vals <- if (to %in% names(to_map)) {
+    vals <- if (is.na(code[i])) {
+      NA_character_
+    } else if (to %in% names(to_map)) {
       row_matches |>
         dplyr::pull(!!rlang::sym(to_resolved)) |>
         unique()
@@ -460,37 +467,23 @@ translate_species_code <- function(
     return(tbl)
   }
 
-  child_vals <- vapply(
-    nfi_vals,
-    function(one_code) {
-      any(startsWith(nfi_vals, paste0(one_code, ".")))
-    },
-    logical(1)
-  )
-
-  parent_vals <- nfi_vals[child_vals]
-  if (length(parent_vals) == 0L) {
-    return(tbl)
-  }
+  child_vals <- nfi_vals[nchar(nfi_vals) == 12L & substr(nfi_vals, 1L, 8L) %in% nfi_vals]
 
   tbl |>
-    dplyr::filter(is.na(.data$NFI_code) | .data$NFI_code %in% parent_vals)
+    dplyr::filter(!.data$NFI_code %in% child_vals)
 }
 
 
 # internal
 .infer_species_code_input <- function(code, lookup, jurisdiction = NULL) {
+  code <- code[!is.na(code)]
   code_trim <- stringr::str_to_upper(stringr::str_trim(as.character(code)))
 
-  is_nfi <- !is.na(code_trim) &
-    stringr::str_detect(
-      code_trim,
-      "^[A-Z]{4}\\.(?:[A-Z]{3}|SPP)(?:\\.[A-Z]{3})?$"
-    )
-  is_canfi <- !is.na(code_trim) & stringr::str_detect(code_trim, "^[0-9]+$")
+  is_nfi <- stringr::str_detect(code_trim, "^[A-Z]{4}\\.[A-Z]{3}(?:\\.[A-Z]{3})?$")
+  is_canfi <- stringr::str_detect(code_trim, "^[0-9]+$")
 
   code_class <- ifelse(is_nfi, "nfi", ifelse(is_canfi, "canfi", "other"))
-  distinct_classes <- unique(code_class[!is.na(code_class)])
+  distinct_classes <- unique(code_class)
 
   if (length(distinct_classes) == 1L && identical(distinct_classes, "nfi")) {
     if (!is.null(jurisdiction)) {
@@ -527,6 +520,10 @@ translate_species_code <- function(
   if (!is.null(jurisdiction)) {
     jurisdiction_std <- tolower(standardize_jurisdiction_code(jurisdiction))
     return(list(from = "jurisdiction", jurisdiction = jurisdiction_std))
+  }
+
+  if (!length(code)) {
+    return(list(from = "nfi", jurisdiction = NULL))
   }
 
   juris_lookup <- lookup |>

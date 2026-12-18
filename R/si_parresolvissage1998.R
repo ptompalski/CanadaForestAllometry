@@ -6,10 +6,12 @@
 #'
 #' \strong{Species coverage:} \code{PINU.STR}.
 #'
-#' \strong{Geographic use (Canada):} the source data were adopted for the
-#' southern U.S. forest survey. In Canada, use is most defensible for eastern
-#' white pine in eastern regions, and should be treated cautiously outside that
-#' domain.
+#' \strong{Geographic use (Canada):} the model uses Frothingham's (1914)
+#' site-quality averages from 196 fully stocked second-growth eastern white
+#' pine stands in New Hampshire. The Southern Forest Survey adopted those
+#' data as its standard; the stands were not sampled in the southern U.S.
+#' The model is an unvalidated proxy for Canadian stands and requires an
+#' explicit `model_id = "parresolvissage1998"` in [si()].
 #'
 #' \strong{Age definition note:} `age` is total age (years), not breast-height age.
 #' The antecedent Frothingham (1914) data include growth from germination.
@@ -112,7 +114,9 @@ si_parresolvissage1998 <- function(age, height = NULL, si = NULL, base_age = 50)
       ))
     }
 
-    return(dplyr::tibble(height = h_ft / 3.28084))
+    h <- h_ft / 3.28084
+    .si_check_zero_prediction(h, "height", "si_parresolvissage1998")
+    return(dplyr::tibble(height = h))
   }
 
   si_ft <- .parresolvissage1998_si(
@@ -134,7 +138,9 @@ si_parresolvissage1998 <- function(age, height = NULL, si = NULL, base_age = 50)
     ))
   }
 
-  dplyr::tibble(si = si_ft / 3.28084)
+  si_est <- si_ft / 3.28084
+  .si_check_zero_prediction(si_est, "site index", "si_parresolvissage1998")
+  dplyr::tibble(si = si_est)
 }
 
 
@@ -182,7 +188,7 @@ si_parresolvissage1998 <- function(age, height = NULL, si = NULL, base_age = 50)
   age <- recycled$age
   x <- recycled$x
 
-  assert_numeric_vec(age, "age", finite = TRUE, gte = 10, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gte = 10, bounds_class = "cfa_si_domain")
   assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
 
   out <- dplyr::tibble(

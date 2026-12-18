@@ -1,6 +1,7 @@
 #' Merchantability criteria
 #'
-#' A dataset containing merchantability criteria, by jurisdiction, and species
+#' A dataset containing merchantability criteria by jurisdiction and species.
+#' No default criteria are available for Nunavut.
 #'
 #'
 #' @format A data frame consisting of merchantability criteria.
@@ -9,7 +10,9 @@
 #' Species dictionary for Canadian tree code systems
 #'
 #' A canonical species reference table derived from the raw cross-jurisdiction
-#' species coding source used by the package.
+#' species coding source used by the package, supplemented with identifiers
+#' for species used by published models. These supplemental identifiers do not
+#' imply a CANFI or jurisdiction-specific code mapping.
 #'
 #' @format A tibble with one row per canonical NFI species code and the
 #' following columns:
@@ -117,18 +120,6 @@
 # #'
 # #'
 # "parameters_Honer"
-
-# #' Kozak (1988) variable-exponent taper model parameters
-# #'
-# #' Model parameter table for the Kozak (1988) variable-exponent taper equation,
-# #' used to predict inside-bark diameter along the stem (and derived volumes).
-# #'
-# #' @format A data frame containing species/species-group parameter sets required
-# #'   by the Kozak (1988) taper implementation in this package.
-# #' @references Kozak, A. (1988). A variable-exponent taper equation. *Canadian Journal
-# #'   of Forest Research*, 18, 1363–1368.
-
-# "parameters_Kozak88"
 
 # #' Kozak (1994) taper model parameters for British Columbia
 # #'

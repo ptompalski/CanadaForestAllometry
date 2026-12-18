@@ -231,3 +231,8 @@ testthat::test_that("si_payandeh1974 catches non-finite predictions in both mode
     ignore.case = TRUE
   )
 })
+
+test_that("Payandeh Table 1 ponderosa pine heights use the published b4", {
+  out <- si_payandeh1974(age = c(50, 100, 150), si = 25, species = "PINU.PON")
+  expect_equal(out$height, c(15.7051034, 24.7819529, 31.0498761), tolerance = 1e-7)
+})

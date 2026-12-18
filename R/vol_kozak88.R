@@ -20,27 +20,23 @@ vol_kozak88_engine <- function(
   # user-facing argument name used in messages
   subregion_name = "subregion"
 ) {
-  # ---- recycle scalars (common in usage) ----
-  n <- max(length(DBH), length(height), length(species), length(subregion))
-  if (
-    length(DBH) %in%
-      c(1L, n) &&
-      length(height) %in% c(1L, n) &&
-      length(species) %in% c(1L, n) &&
-      length(subregion) %in% c(1L, n)
-  ) {
-    DBH <- rep(DBH, length.out = n)
-    height <- rep(height, length.out = n)
-    species <- rep(species, length.out = n)
-    subregion <- rep(subregion, length.out = n)
-  } else {
-    rlang::abort(paste0(
-      "DBH, height, species, and ",
-      subregion_name,
-      " must have compatible lengths (each length 1 or the same length)."
-    ))
+  engine <- function(DBH, height, species, subregion, .rows) {
+    .vol_kozak88(
+      DBH, height, species, subregion, jurisdiction, model_id,
+      fallback_subregion, subregion_map, subregion_name, .rows
+    )
   }
+  .volume_predict(engine, DBH = DBH, height = height, species = species, subregion = subregion)
+}
 
+.vol_kozak88 <- function(
+  DBH, height, species, subregion, jurisdiction, model_id,
+  fallback_subregion, subregion_map, subregion_name, .rows
+) {
+  n <- length(DBH)
+  if (model_id == "regional_klos2007") {
+    subregion <- .ecozone_fit_key(subregion, fallback_subregion)
+  }
   # ---- standardize inputs ----
   jurisdiction_std <- standardize_jurisdiction_code(jurisdiction)
   species_std <- standardize_species_code(species)
@@ -60,10 +56,10 @@ vol_kozak88_engine <- function(
   cons <- 0.00007854
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_kozak88_engine() failed for row ",
-      i,
+      .rows[i],
       " (model_id=",
       model_id,
       ", jurisdiction=",
@@ -80,7 +76,7 @@ vol_kozak88_engine <- function(
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- merchantability criteria (cache once; species-specific if supported) ----
@@ -137,9 +133,9 @@ vol_kozak88_engine <- function(
     mc
   }
 
-  # ---- internal: check wide params row (now supports optional p) ----
+  # ---- internal: check wide params row ----
   check_params_wide <- function(p_w) {
-    need <- c("a0", "a1", "a2", "b1", "b2", "b3", "b4", "b5")
+    need <- c("a0", "a1", "a2", "b1", "b2", "b3", "b4", "b5", "p")
     # nocov start
     # Defensive-only: data accessor is expected to return one fully-formed row.
     if (nrow(p_w) != 1) {
@@ -147,12 +143,6 @@ vol_kozak88_engine <- function(
     }
     if (!all(need %in% names(p_w))) {
       return(NULL)
-    }
-
-    # p is optional in your tables; default to Kozak88 constant if absent
-    p_val <- 0.225
-    if ("p" %in% names(p_w)) {
-      p_val <- p_w$p[[1]]
     }
 
     p <- list(
@@ -164,7 +154,7 @@ vol_kozak88_engine <- function(
       b3 = p_w$b3[[1]],
       b4 = p_w$b4[[1]],
       b5 = p_w$b5[[1]],
-      p = p_val
+      p = p_w$p[[1]]
     )
 
     if (any(!is.finite(unlist(p)))) {
@@ -230,14 +220,14 @@ vol_kozak88_engine <- function(
   }
 
   # ---- internal: colleague-compatible solver for g (with reset-to-0.9 behavior) ----
-  solve_g_colleague <- function(DBH, HT, p, topdbh) {
+  solve_g_colleague <- function(DBH, HT, p, topdbh, row) {
     g0 <- 0.9
-    g1 <- 0
     maxiter <- 500
     tol <- 1e-9
     per <- (1.0 - sqrt(p$p))
+    ff <- p$a0 * (DBH^p$a1) * (p$a2^DBH)
 
-    for (iii in seq_len(maxiter)) {
+    for (iter in seq_len(maxiter)) {
       cee <- p$b1 *
         (g0^2) +
         p$b2 * log(g0 + 0.001) +
@@ -245,35 +235,29 @@ vol_kozak88_engine <- function(
         p$b4 * exp(g0) +
         p$b5 * (DBH / HT)
 
-      ff <- p$a0 * (DBH^p$a1) * (p$a2^DBH)
-
-      # If things go odd, break and reset later
       if (!is.finite(cee) || cee == 0 || !is.finite(ff) || ff <= 0) {
         g0 <- NA_real_
         break
       }
 
       g1 <- (1 - ((topdbh / ff)^(1 / cee)) * per)^2
-      g0 <- (g0 + g1) / 2
-
-      # nocov start
-      # Defensive-only: reset behavior mirrors legacy implementation.
-      if (is.nan(g0) || is.infinite(g0)) {
+      if (!is.finite(g1)) {
+        g0 <- NA_real_
         break
       }
-      if (abs(g0 - g1) < tol) break
+      if (abs(g0 - g1) < tol && g1 <= 1) {
+        return(g1)
+      }
+      g0 <- (g0 + g1) / 2
     }
 
-    # Reset behavior exactly like colleague
-    if (!is.finite(g0) || is.nan(g0) || is.infinite(g0) || g0 > 1) {
-      g0 <- 0.9
-    }
-    if (g0 < 0) {
-      g0 <- 0.9
-    }
-    # nocov end
-
-    g0
+    valid <- is.finite(g0) && g0 >= 0 && g0 <= 1
+    used <- if (valid) "the last in-range estimate" else "0.9 times total height"
+    cli::cli_warn(
+      "Kozak (1988) merchantable-height solver did not converge for row {row}; using {used}.",
+      class = "ctae_volume_solver_nonconvergence"
+    )
+    if (valid) g0 else 0.9
   }
 
   # ---- internal: Simpson integration (20 sub-sections => 10 Simpson segments) ----
@@ -325,19 +309,6 @@ vol_kozak88_engine <- function(
     dbh <- DBH[i]
     HT <- height[i]
 
-    if (is.na(dbh) || is.na(HT) || !is.finite(dbh) || !is.finite(HT)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (HT <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-    if (HT < 1.3) {
-      HT <- 1.3
-    }
-
     # merch criteria (can be species-specific)
     mc <- get_mc_row(species_std[i])
     stumpht <- mc$stumpht_m[[1]]
@@ -368,7 +339,7 @@ vol_kozak88_engine <- function(
           "); using ",
           fallback_subregion,
           " parameters instead (row ",
-          i,
+          .rows[i],
           ")."
         ))
       }
@@ -392,7 +363,8 @@ vol_kozak88_engine <- function(
           "' nor fallback_subregion='",
           fallback_subregion,
           "')."
-        )
+        ),
+        class = "ctae_missing_volume_params"
       )
     }
 
@@ -400,7 +372,7 @@ vol_kozak88_engine <- function(
     if (is.null(p)) {
       abort_i(
         i,
-        "Returned parameter row is missing required coefficients (a0,a1,a2,b1..b5[,p]) or contains NA/Inf."
+        "Returned parameter row has missing required coefficients (a0, a1, a2, b1-b5, p), non-finite values, or p outside (0, 1)."
       )
     }
 
@@ -418,7 +390,7 @@ vol_kozak88_engine <- function(
     # nocov end
 
     # ---- colleague logic: compute hi via solver (with reset behavior), then totvol = section + tip + stump ----
-    g0 <- solve_g_colleague(dbh, HT, p, topdbh)
+    g0 <- solve_g_colleague(dbh, HT, p, topdbh, .rows[i])
     hi <- g0 * HT
 
     # guard: if hi ends up below stump, clamp (prevents negative integration lengths)
@@ -491,11 +463,16 @@ vol_kozak88_engine <- function(
 #'
 #' @return A tibble with volumes (m^3): total and merchantable.
 #'
+#' @section Merchantable-height solver:
+#' If the iteration does not converge, the engine warns and uses the final
+#' iterate when it is in range, or 90% of total height otherwise.
+#'
 #' @references
 #' Huang, S. (1994). Ecologically Based Individual Tree Volume Estimation for Major Alberta Tree Species. Report 1 - Individual tree volume estimation procedures for Alberta: Methods of Formulation and Statistical Foundations. Alberta Environmental Protection, Land and Forest Service, Forest Management Division, Edmonton, AB.
 #'
 #' Kozak, A. (1988). A variable-exponent taper equation. \emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
   # Huang 1994 note: UB treated as LBH
@@ -528,13 +505,15 @@ vol_huang94 <- function(DBH, height, species, natural_subregion = "Province") {
 #'
 #' Kozak, A. (1988). A variable-exponent taper equation. \emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
+#' @inheritSection vol_honer83 Vector inputs
+#' @inheritSection vol_huang94 Merchantable-height solver
 #' @export
 vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
   vol_kozak88_engine(
     DBH = DBH,
     height = height,
     species = species,
-    subregion = .ecozone_fit_key(ecozone, "Province"),
+    subregion = ecozone,
     jurisdiction = "MB",
     model_id = "regional_klos2007",
     fallback_subregion = "Province",
@@ -552,6 +531,8 @@ vol_klos2007 <- function(DBH, height, species, ecozone = "Province") {
 
 #' Kozak, A. (1988). A variable-exponent taper equation.\emph{Canadian Journal of Forest Research}, 18, 1363–1368.
 #'
+#' @inheritSection vol_honer83 Vector inputs
+#' @inheritSection vol_huang94 Merchantable-height solver
 #' @export
 vol_galbella94 <- function(DBH, height, species) {
   vol_kozak88_engine(

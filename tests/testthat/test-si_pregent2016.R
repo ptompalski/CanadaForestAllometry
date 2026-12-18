@@ -211,3 +211,8 @@ testthat::test_that("si_pregent2016 catches non-finite and negative site-index p
     ignore.case = TRUE
   )
 })
+test_that("Prégent 2016 reports a positive height that underflows to zero", {
+  expect_error(si_pregent2016(age = 1e-4, si = 0.1), "Zero height",
+               class = "cfa_si_domain")
+  expect_gt(si_pregent2016(age = 10, si = 8)$height, 0)
+})

@@ -18,10 +18,10 @@ m2 <- tibble::tribble(
   "PICE.GLA", 7.4622, 0.4368, 0.0314, 0.0664, 1.1101
 )
 
-hd <- function(...) suppressWarnings(hd_sharmaparton2007(...))
+hd_sharmaparton2007_quiet <- function(...) suppressWarnings(hd_sharmaparton2007(...))
 
 test_that("hd_sharmaparton2007 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "PICE.MAR", HDOM = 18, BA = 25, TPH = 2000)
+  out <- hd_sharmaparton2007_quiet(DBH = c(10, 20), species = "PICE.MAR", HDOM = 18, BA = 25, TPH = 2000)
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
@@ -42,9 +42,9 @@ test_that("hd_sharmaparton2007 recycles inputs and works inside mutate()", {
     res$height,
     hd_sharmaparton2007(trees$DBH, trees$species, trees$HDOM, trees$BA, trees$TPH)$height
   )
-  expect_equal(nrow(hd(c(10, 20, 30), "PICE.MAR", 18, 25, 2000)), 3L)
-  expect_error(hd(1:3, c("PICE.MAR", "PICE.GLA"), 18, 25, 2000), "Incompatible")
-  expect_error(hd(1:3, "PICE.MAR", c(18, 20), 25, 2000), "Incompatible")
+  expect_equal(nrow(hd_sharmaparton2007_quiet(c(10, 20, 30), "PICE.MAR", 18, 25, 2000)), 3L)
+  expect_error(hd_sharmaparton2007_quiet(1:3, c("PICE.MAR", "PICE.GLA"), 18, 25, 2000), "Incompatible")
+  expect_error(hd_sharmaparton2007_quiet(1:3, "PICE.MAR", c(18, 20), 25, 2000), "Incompatible")
 })
 
 test_that("hd_sharmaparton2007 validates inputs", {
@@ -60,7 +60,7 @@ test_that("hd_sharmaparton2007 validates inputs", {
 })
 
 test_that("NA in any input returns NA height", {
-  out <- hd(
+  out <- hd_sharmaparton2007_quiet(
     DBH = c(NA, 20, 20, 20, 20, 20),
     species = c("PICE.MAR", NA, "PICE.MAR", "PICE.MAR", "PICE.MAR", "PICE.MAR"),
     HDOM = c(18, 18, NA, 18, 18, 18),
@@ -77,17 +77,17 @@ test_that("predictions use the Table 6 Method 2 coefficients for all species", {
   for (i in seq_len(nrow(m2))) {
     r <- m2[i, ]
     expect_equal(
-      hd(DBH, r$species, 17, 30, 1800)$height,
+      hd_sharmaparton2007_quiet(DBH, r$species, 17, 30, 1800)$height,
       eq8(DBH, 17, 30, 1800, r$theta, r$delta, r$beta, r$phi, r$gamma),
       info = r$species
     )
   }
   # not the Method 1 (fixed-effects-only) estimates, e.g. black spruce
   expect_false(isTRUE(all.equal(
-    hd(20, "PICE.MAR", 17, 30, 1800)$height,
+    hd_sharmaparton2007_quiet(20, "PICE.MAR", 17, 30, 1800)$height,
     eq8(20, 17, 30, 1800, 3.7096, 0.6206, 0.0451, 0.1239, 1.3222)
   )))
-  expect_equal(hd(20, "PICEMAR", 17, 30, 1800), hd(20, "PICE.MAR", 17, 30, 1800))
+  expect_equal(hd_sharmaparton2007_quiet(20, "PICEMAR", 17, 30, 1800), hd_sharmaparton2007_quiet(20, "PICE.MAR", 17, 30, 1800))
 })
 
 # --- TIER: figure-read (no exact source benchmark) -----------------------------
@@ -102,16 +102,16 @@ test_that("hd_sharmaparton2007 reproduces Fig. 2 curves (p. 196) within reading 
     "PICE.GLA", 40, 23.45,
     "PINU.BAN", 2, 6.10
   )
-  h <- hd(fig2$DBH, fig2$species, 20, 25, 2500)$height
+  h <- hd_sharmaparton2007_quiet(fig2$DBH, fig2$species, 20, 25, 2500)$height
   expect_true(all(abs(h - fig2$expected) <= 0.5))
 })
 
 test_that("species ranking matches the source text (p. 195)", {
   # At 10 cm: white spruce < balsam fir < black spruce; at 40 cm white spruce
   # is tallest, followed by black spruce (Fig. 2 conditions).
-  h10 <- hd(10, c("PICE.GLA", "ABIE.BAL", "PICE.MAR"), 20, 25, 2500)$height
+  h10 <- hd_sharmaparton2007_quiet(10, c("PICE.GLA", "ABIE.BAL", "PICE.MAR"), 20, 25, 2500)$height
   expect_true(h10[1] < h10[2] && h10[2] < h10[3])
-  h40 <- stats::setNames(hd(40, m2$species, 20, 25, 2500)$height, m2$species)
+  h40 <- stats::setNames(hd_sharmaparton2007_quiet(40, m2$species, 20, 25, 2500)$height, m2$species)
   expect_identical(names(sort(h40, decreasing = TRUE))[1:2], c("PICE.GLA", "PICE.MAR"))
 })
 
@@ -120,15 +120,15 @@ test_that("species ranking matches the source text (p. 195)", {
 test_that("height starts at 1.3 m, increases with DBH and responds to stand predictors", {
   d <- c(0, 0.5, seq(1, 60, by = 1))
   for (sp in m2$species) {
-    h <- hd(d, sp, 20, 25, 2500)$height
+    h <- hd_sharmaparton2007_quiet(d, sp, 20, 25, 2500)$height
     expect_equal(h[1], 1.3, info = sp)
     expect_true(all(diff(h) > 0), info = sp)
     expect_true(all(h < 40), info = sp)
 
     # delta > 0: taller with dominant height; phi > 0: taller with TPH / BA
-    expect_true(all(diff(hd(20, sp, c(8, 15, 25, 33), 25, 2500)$height) > 0), info = sp)
-    expect_true(all(diff(hd(20, sp, 20, 25, c(200, 1000, 5000))$height) > 0), info = sp)
-    expect_true(all(diff(hd(20, sp, 20, c(10, 25, 60), 2500)$height) < 0), info = sp)
+    expect_true(all(diff(hd_sharmaparton2007_quiet(20, sp, c(8, 15, 25, 33), 25, 2500)$height) > 0), info = sp)
+    expect_true(all(diff(hd_sharmaparton2007_quiet(20, sp, 20, 25, c(200, 1000, 5000))$height) > 0), info = sp)
+    expect_true(all(diff(hd_sharmaparton2007_quiet(20, sp, 20, c(10, 25, 60), 2500)$height) < 0), info = sp)
   }
 })
 

@@ -32,6 +32,7 @@
 #'
 #' The `LOGIST3` curve is not supported and raises an error because its printed
 #' equation and coefficients could not be matched to the published values.
+#' Observed curves with an unpublished asymptote also raise an error.
 #'
 #' @param age Numeric vector. Corrected age above 1 m (years), with `age > 0`.
 #' @param species Character vector of NFI species codes
@@ -170,25 +171,27 @@ si_lafleche2013 <- function(
     ))
   }
 
+  .si_check_zero_prediction(height, "height", "si_lafleche2013")
+  .si_check_zero_prediction(si, "IQS", "si_lafleche2013")
   out <- dplyr::tibble(height = height, si = si)
   if (isTRUE(include_metadata)) {
     out <- dplyr::bind_cols(
       out,
       dplyr::select(
         df,
-        curve_set,
-        species_qc,
-        Species,
-        ecological_region,
-        ecological_region_description,
-        ecological_subregion,
-        ecological_type,
-        ecological_type_description_fr,
-        ecological_type_description_en,
-        equation_used,
-        n_trees,
-        n_observations,
-        pseudo_r2
+        "curve_set",
+        "species_qc",
+        "Species",
+        "ecological_region",
+        "ecological_region_description",
+        "ecological_subregion",
+        "ecological_type",
+        "ecological_type_description_fr",
+        "ecological_type_description_en",
+        "equation_used",
+        "n_trees",
+        "n_observations",
+        "pseudo_r2"
       )
     )
   }
@@ -304,9 +307,9 @@ si_lafleche2013 <- function(
       )
     ) |>
     dplyr::rename(
-      ecological_region_description = region_description,
-      ecological_type_description_fr = type_ecologique_description_fr,
-      ecological_type_description_en = type_ecologique_description_en
+      ecological_region_description = "region_description",
+      ecological_type_description_fr = "type_ecologique_description_fr",
+      ecological_type_description_en = "type_ecologique_description_en"
     )
 
   if (anyNA(out$equation_used)) {
@@ -326,6 +329,14 @@ si_lafleche2013 <- function(
       "No Lafleche2013 IQS curve found for one or more input combinations.",
       "i" = paste(unique(bad_text), collapse = "; "),
       "i" = "Check {.arg curve_set}, ecological keys, and whether {.arg ecological_subregion} is required."
+    ))
+  }
+
+  withheld <- which(is.na(out$b1))
+  if (length(withheld)) {
+    cli::cli_abort(c(
+      "The Lafleche2013 asymptote {.val b1} was not published for these observed curves.",
+      "i" = "Rows: {.val {withheld}}."
     ))
   }
 

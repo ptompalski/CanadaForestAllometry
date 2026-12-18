@@ -119,7 +119,9 @@ cat(paste(bullets$bullet, collapse = "\n"))
 - species availability in model parameter tables
 - geographic scope (province/jurisdiction)
 - required inputs (e.g. total height, subregion such as BEC zone)
-- model ranking (regional models preferred over national where available)
+- output completeness (prefer one model that estimates both volumes), then model rank
+
+The Québec Fortin tariff estimates merchantable volume only. Use `pick_best = FALSE` to see its estimate alongside other eligible models, or call `vol_fortin2007()` directly.
 
 Example:
 ```{r, echo=T, warning=F, message=F}

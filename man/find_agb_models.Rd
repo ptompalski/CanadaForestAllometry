@@ -17,8 +17,8 @@ find_agb_models(
 national fits and fits listing that jurisdiction.}
 
 \item{species}{Optional single NFI code or named species pool. Matches
-explicit species selectors only; unnamed pooled fits are not returned
-when a species is supplied.}
+explicit species selectors only, ignoring case; unnamed pooled fits are
+not returned when a species is supplied.}
 
 \item{available}{Optional vector of available predictor names. If supplied,
 every required predictor must be in this vector.}

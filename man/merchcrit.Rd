@@ -11,6 +11,7 @@ A data frame consisting of merchantability criteria.
 merchcrit
 }
 \description{
-A dataset containing merchantability criteria, by jurisdiction, and species
+A dataset containing merchantability criteria by jurisdiction and species.
+No default criteria are available for Nunavut.
 }
 \keyword{datasets}

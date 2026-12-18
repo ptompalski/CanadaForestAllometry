@@ -83,7 +83,8 @@ Missing stand type is not inferred.}
 
 \item{bec_zone}{Optional character vector of British Columbia
 biogeoclimatic zone codes. Helps select models for the appropriate region
-and is passed to model functions that accept it.}
+and is passed to model functions that use it. For Nigh (2009), this
+selects Model 3 in ICH, IDF and SBS or Model 2 otherwise if eligible.}
 
 \item{model_id}{Optional character vector of model IDs from
 \code{\link[=si_model_registry]{si_model_registry()}}. Selects a specific model for each observation;
@@ -127,12 +128,22 @@ species, jurisdiction, stand type and age type. Does not convert between
 age types, height definitions or site indices from different models.
 }
 \details{
+Compatible zero-length inputs return a typed zero-row tibble, or an empty
+list in comparison mode. Categorical inputs accept factors and bare \code{NA}.
+For the Ontario plantation Sharma models, \code{reference_age = 25} selects a
+published SI25 variant. SI25 is always above breast height; \code{height_datum}
+selects the datum of the measured or predicted height.
+
 Automatic selection first checks which models match the supplied species,
 jurisdiction, stand type, age type and requested SI and height definitions.
 It then chooses the matching model with the highest registry \code{rank}.
 Ties are resolved alphabetically by model ID. Rank is a selection preference,
 not a guarantee of better predictions. Use \code{\link[=find_si_models]{find_si_models()}} to explore
 models and \code{\link[=get_si_model_info]{get_si_model_info()}} to check an individual model's requirements.
+In Alberta, if both site index (SI) and height index (HI) match a total-age
+observation, specify \code{productivity_quantity}, another definition field that
+distinguishes the candidates, or an explicit \code{model_id}. Comparison mode
+(\code{pick_best = FALSE}) can show both scales without choosing between them.
 
 When estimating SI without a requested reference age, the result uses the
 selected model's own definition. If a model returns an unusable SI prediction,
@@ -144,8 +155,8 @@ models should not be treated as interchangeable.
 Warnings from individual models are shown and saved in \code{diagnostics}.
 Missing inputs or no usable prediction produce missing values and a warning;
 inspect \code{status}, \code{reason} and \code{diagnostics} for an explanation.
-Invalid inputs and errors reported by individual model functions stop the
-calculation rather than silently selecting a different model.
+Known model-domain failures are reported per observation; structural input
+errors and unexpected engine errors still stop the calculation.
 
 Growth-intercept models (using annual height growth), ecological-site curves
 and climate-dependent models are not selected by \code{si()}. Call their individual

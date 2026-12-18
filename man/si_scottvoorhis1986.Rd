@@ -48,9 +48,12 @@ PINU.RES, PINU.STR, PINU.TAE, PINU.VIR, THUJ.OCC, ACER.SAH, BETU.ALL,
 BETU.PAP, FRAX.AME, LIQU.STY, LIRI.TUL, POPU.GRA, QUER.ALB}.
 
 \strong{Geographic use (Canada):} the model is intended for northeastern
-forest conditions. In Canada, it is most defensible for species/populations
-in eastern regions (notably Atlantic Canada and adjacent central Canada where
-these species occur). Use caution outside that domain.
+U.S. forest conditions. The white pine curve uses the same Frothingham
+(1914) New Hampshire data as Parresol and Vissage (1998); it does not
+provide independent geographic validation for Canada. Canadian model
+discovery and \code{\link[=si]{si()}} omit shortleaf pine, loblolly pine, Virginia pine
+and sweetgum, and list yellow-poplar only for Ontario. Direct calls retain
+all 19 parameter sets.
 
 \strong{Age definition note:} \code{age} is total age by default
 (\code{convert_to_total_age = FALSE}). With \code{convert_to_total_age = TRUE},
@@ -77,19 +80,25 @@ the function converts internally.
 When using \code{\link[=si]{si()}}, note that the existing model IDs do not describe the
 required input age type: \code{scottvoorhis1986_bh_age} takes total age, while
 \code{scottvoorhis1986_total_age} takes breast-height age.
+
+Table 4 (p. 146) gives species-specific total-age and site-index limits.
+Predictions outside them warn, even if the equations are mathematically
+defined. With breast-height age inputs, the limits apply to the calculated
+total age. When the total-age height curve turns with respect to site index,
+inversion uses the increasing branch.
 }
 \examples{
 # Predict site index from age + height
 si_scottvoorhis1986(
   age = c(25, 40, 60),
-  height = c(8, 14, 20),
+  height = c(5, 8, 20),
   species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN")
 )
 
 # Predict height from age + site index
 si_scottvoorhis1986(
   age = c(25, 40, 60),
-  si = c(11, 13, 16),
+  si = c(11, 10, 16),
   species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN"),
   convert_to_total_age = TRUE
 )

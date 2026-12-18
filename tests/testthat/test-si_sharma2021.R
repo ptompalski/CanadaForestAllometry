@@ -194,6 +194,24 @@ testthat::test_that("si_sharma2021 validates zero-length inputs", {
   )
 })
 
+test_that("Sharma McDill-Amateis inputs stay below the native asymptote", {
+  for (total_height in c(FALSE, TRUE)) {
+    offset <- if (total_height) 1.3 else 0
+    h <- si_sharma2021(c(20, 100), si = 25.1986 - 1e-4, species = "PINU.BAN",
+                      total_height = total_height)$height
+    expect_true(all(diff(h) > 0) && all(h < 25.1986 + offset))
+    for (delta in c(0, 0.1)) {
+      expect_error(si_sharma2021(100, si = 25.1986 + delta, species = "PINU.BAN",
+                                 total_height = total_height), class = "cfa_si_domain")
+      expect_error(si_sharma2021(100, height = 25.1986 + offset + delta,
+                                 species = "PINU.BAN", total_height = total_height),
+                   class = "cfa_si_domain")
+    }
+    expect_equal(si_sharma2021(c(20, 100), height = h, species = "PINU.BAN",
+                              total_height = total_height)$si, rep(25.1986 - 1e-4, 2))
+  }
+})
+
 testthat::test_that("si_sharma2021 catches non-finite and negative height predictions", {
   testthat::expect_error(
     testthat::with_mocked_bindings(

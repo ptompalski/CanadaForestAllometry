@@ -141,17 +141,16 @@ hd_fortin2009 <- function(DBH, species, BA, QMD, ecoregion, drainage, MAT,
   drainage <- .fortin2009hd_codes(drainage, "drainage")
   disturbance <- .fortin2009hd_codes(disturbance, "disturbance")
 
-  if (length(DBH) == 0L) {
-    out <- tibble::tibble(height = numeric())
-    if (isTRUE(keep_model_id)) out$model_id <- character()
-    return(out)
-  }
-
-  v <- assert_len_compat(
+  v <- .hd_recycle(
     DBH = DBH, species = as.character(species), BA = BA, QMD = QMD,
     subdivision = subdivision, drainage = drainage, MAT = MAT,
     disturbance = disturbance
   )
+  if (length(v$DBH) == 0L) {
+    out <- tibble::tibble(height = numeric())
+    if (isTRUE(keep_model_id)) out$model_id <- character()
+    return(out)
+  }
 
   p <- .fortin2009hd_prepare(v$species)
   has_sp <- !is.na(p$Species)
@@ -177,12 +176,13 @@ hd_fortin2009 <- function(DBH, species, BA, QMD, ecoregion, drainage, MAT,
     fn = fn
   )
 
-  if (any(!is.na(height) & !is.finite(height))) {
-    # nocov start
-    # Defensive: inputs are finite, so eq. (6) is finite.
-    cli::cli_abort("{.fn {fn}} produced non-finite heights.")
-    # nocov end
-  }
+  complete <- has_sp & !is.na(v$DBH) & !is.na(v$BA) & !is.na(v$QMD) &
+    !is.na(v$subdivision) & !is.na(v$drainage) & !is.na(v$MAT) &
+    !is.na(v$disturbance)
+  .hd_assert_heights(
+    height, complete, fn = fn, min_height = 1.3,
+    hint = "Check that stand and climate predictors are within the calibration ranges of the source (Tableau 3)."
+  )
 
   out <- tibble::tibble(height = height)
   if (isTRUE(keep_model_id)) {

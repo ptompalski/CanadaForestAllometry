@@ -76,27 +76,20 @@ test_that("si_carmean2006 rejects si / height at or below breast height", {
   )
 })
 
-test_that("si_carmean2006 aborts on non-finite height from out-of-domain si", {
-  # For black spruce, a site index far above the model's domain yields a
-  # non-finite height and the forward prediction aborts.
-  expect_error(
-    suppressWarnings(si_carmean2006(age = 25, si = 60, species = "PICE.MAR")),
-    "Non-finite height"
-  )
+test_that("black spruce stays inside its Newnham domain at all ages", {
+  for (age in c(25, 50, 100)) {
+    expect_error(si_carmean2006(age, si = 28, species = "PICE.MAR"), class = "cfa_si_domain")
+    expect_error(si_carmean2006(age, height = 28, species = "PICE.MAR"), class = "cfa_si_domain")
+    h <- si_carmean2006(age, si = 25.66, species = "PICE.MAR")$height
+    expect_equal(si_carmean2006(age, height = h, species = "PICE.MAR")$si, 25.66,
+                 tolerance = 1e-8)
+  }
 })
 
-test_that("si_carmean2006 aborts on non-invertible height", {
-  # A height above the maximum attainable by the black-spruce curve cannot be
-  # bracketed to a site index; the inverse solver returns NaN and aborts. This
-  # also exercises the adaptive bracket-expansion path.
-  expect_error(
-    suppressWarnings(si_carmean2006(
-      age = 25,
-      height = 40,
-      species = "PICE.MAR"
-    )),
-    "Non-finite site index"
-  )
+test_that("Carmean 2006 reproduces the published 20-m black spruce crossings", {
+  # Figure 1 interpretation, p. 240: ages rounded to whole years.
+  out <- si_carmean2006(c(50, 62, 76, 96), si = c(20, 18, 16, 14), species = "PICE.MAR")
+  expect_lt(max(abs(out$height - 20)), 0.15)
 })
 
 # --- fidelity guard 1: exact at base age (height == si at BHA 50) -----------
@@ -218,8 +211,7 @@ test_that("si_carmean2006 height is monotonic in age and in si (sanity check)", 
 })
 
 test_that("si_carmean2006 black spruce agrees with cieszewskibella1991 within 20%", {
-  # No source benchmark for black spruce; cross-check magnitude/shape against
-  # another BHA-50 black-spruce SI model over the fitted age range.
+  # Cross-check magnitude and shape against another BHA-50 black spruce model.
   ages <- seq(10, 100, by = 10)
   c06 <- si_carmean2006(age = ages, si = 14, species = "PICE.MAR")$height
   cb91 <- si_cieszewskibella1991(

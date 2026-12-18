@@ -7,7 +7,13 @@
 #' @param height Total height (m)
 #' @param species Species code (e.g., "PINU.CON")
 #'
-#' @return data.frame with vol_total and vol_merchantable
+#' @return A tibble with `vol_total` and `vol_merchantable` (m^3).
+#'
+#' @details The merchantability calculation uses fixed limits: a 0.3048 m
+#' stump, a 10 cm inside-bark top diameter, and a 9 cm minimum DBH. It does
+#' not use jurisdiction-specific criteria from [get_merch_criteria()].
+#' These package limits differ from the stump height and top diameter used
+#' to tabulate Appendix II of the report.
 #'
 #' @references
 #' Honer, T.G.; Ker, M.F.; Alemdag, I.S. 1983. Metric timber tables for the commercial tree species of central and eastern Canada.
@@ -37,19 +43,24 @@
 #'   species = c("PICE.GLA", "PICE.GLA", "ABIE.BAL", "PINU.BAN")
 #' )
 #' trees |> dplyr::mutate(vol=vol_honer83(dbh, ht, species)) |> tidyr::unnest(vol)
+#' @section Vector inputs:
+#' Scalars are recycled; non-scalar inputs must share a length. Zero-length
+#' inputs combined with scalars produce a zero-row tibble. Rows missing a
+#' required input return missing volumes. Non-missing DBH must be finite and
+#' positive, and measured height must be finite and at least 1.3 m unless a
+#' stricter model-specific limit is documented.
+#'
 #' @export
 
 vol_honer83 <- function(DBH, height, species) {
+  .volume_predict(.vol_honer83, DBH = DBH, height = height, species = species)
+}
+
+.vol_honer83 <- function(DBH, height, species) {
   # ---- internal constants (match original Honer implementation intent) ----
   stumpht <- 0.3048 # m  (1 ft)
   topdbh <- 10 # cm (merchantable top diameter; commonly 10 cm)
   mindbh <- 9 # cm (minimum DBH for merchantable volume)
-
-  # ---- input handling / recycling ----
-  n <- max(length(DBH), length(height), length(species))
-  DBH <- rep(DBH, length.out = n)
-  height <- rep(height, length.out = n)
-  species <- rep(species, length.out = n)
 
   sp_std <- standardize_species_code(species)
 
@@ -65,14 +76,7 @@ vol_honer83 <- function(DBH, height, species) {
     unique(df$Species),
     function(sp) {
       p <- get_volume_params("regional_honer83", species = sp, strict = TRUE)
-      # ensure join key exists/consistent
-      # Defensive compatibility guard: get_volume_params() is expected to return
-      # the Species column from the underlying parameter table.
-      # nocov start
-      if (!"Species" %in% names(p)) {
-        p$Species <- sp
-      }
-      # nocov end
+      p$Species <- sp
       p
     }
   )
@@ -86,7 +90,6 @@ vol_honer83 <- function(DBH, height, species) {
 
   totvol <- rep(NA_real_, nrow(df))
   mvol <- rep(NA_real_, nrow(df))
-  stpvol <- rep(NA_real_, nrow(df))
 
   # Total volume
   totvol[valid] <-
@@ -112,37 +115,8 @@ vol_honer83 <- function(DBH, height, species) {
   mvol <- dplyr::if_else(is.na(mvol), NA_real_, pmax(mvol, 0))
   mvol <- dplyr::if_else(!is.na(df$dbh) & df$dbh < mindbh, 0, mvol)
 
-  # Stump volume (truncated cone; original uses inside-bark table params b2..b5)
-  rup <- rep(NA_real_, nrow(df))
-  rdown <- rep(NA_real_, nrow(df))
-
-  rup[valid] <-
-    (df$b3[valid] +
-      df$dbh[valid] *
-        (1 - 0.04365 * df$b2[valid]) *
-        (df$b4[valid] + df$b5[valid] * log(1.6764 / (stumpht + 0.3048)))) /
-    200
-
-  rdown[valid] <-
-    (df$b3[valid] +
-      df$dbh[valid] *
-        (1 - 0.04365 * df$b2[valid]) *
-        (df$b4[valid] + df$b5[valid] * log(1.6764 / (0 + 0.3048)))) /
-    200
-
-  stpvol[valid] <- (1 / 3) *
-    pi *
-    (rdown[valid]^2 + rup[valid] * rdown[valid] + rup[valid]^2) *
-    stumpht
-  stpvol <- dplyr::if_else(is.na(stpvol), NA_real_, pmax(stpvol, 0))
-
-  tipvol <- totvol - mvol - stpvol
-  tipvol <- dplyr::if_else(is.na(tipvol), NA_real_, pmax(tipvol, 0))
-
   dplyr::tibble(
     vol_total = totvol,
     vol_merchantable = mvol
-    # vol_tip = tipvol,
-    # vol_stump = stpvol
   )
 }

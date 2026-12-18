@@ -14,7 +14,8 @@
 #'
 #' \strong{Species coverage:} \code{PINU.RES}.
 #'
-#' \strong{Geographic use:} Ontario
+#' \strong{Geographic use:} the curve was developed for the U.S. Lake States
+#' (Michigan, Minnesota, and Wisconsin). Ontario use is a geographic proxy.
 #'
 #' \strong{Age definition note:} `age` is stand age from seed (years)
 #'

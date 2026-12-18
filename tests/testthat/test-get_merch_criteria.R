@@ -372,3 +372,34 @@ testthat::test_that("get_merch_criteria: BC errors on duplicate match rows", {
 #     fixed = FALSE
 #   )
 # })
+test_that("merchantability uses parent species and genus rules for varieties", {
+  expect_equal(get_merch_criteria("BC", "PINU.CON.LAT", "IDF")$topdbh_cm, 10)
+  expect_equal(get_merch_criteria("ON", "PINU.CON.LAT")$topdbh_cm, 9.1)
+})
+
+test_that("yellow cedar uses its BC rule and Nunavut has no default criteria", {
+  warn <- tryCatch(get_merch_criteria("BC", "CHAM.NOO", "CWH"), warning = identity)
+  expect_match(conditionMessage(warn), "no matching utilization rule")
+  expect_false(grepl("Species='ALL'", conditionMessage(warn), fixed = TRUE))
+  expect_equal(get_merch_criteria("BC", "CHAM.NOO", "CWH", verbose = FALSE)$topdbh_cm, 15)
+  expect_error(get_merch_criteria("NU"), class = "ctae_missing_merch_criteria")
+  expect_error(vol(30, species = "TILI.AME", jurisdiction = "NU"),
+               class = "ctae_missing_merch_criteria")
+})
+test_that("merchantability lookup validates scalar keys before normalizing them", {
+  expect_error(get_merch_criteria(c("ON", "BC")), "jurisdiction.*single")
+  expect_error(get_merch_criteria("BC", c("PICE.GLA", "PINU.CON")), "species.*single")
+  expect_error(get_merch_criteria("BC", "PICE.GLA", c("SBPS", "SBS")), "bec_zone.*single")
+  expect_identical(get_merch_criteria("ON", NA), get_merch_criteria("ON"))
+})
+
+test_that("BC boreal and alpine BEC zones are recognized for utilization", {
+  expect_no_warning(bwbs <- get_merch_criteria("BC", "PICE.GLA", " bwbs "))
+  expect_identical(bwbs, get_merch_criteria("BC", "PICE.GLA", "SBS"))
+  expect_no_warning(sbps <- get_merch_criteria("BC", "PINU.CON", "SBPS"))
+  expect_identical(sbps, get_merch_criteria("BC", "PINU.CON", "IDF"))
+  expect_warning(
+    get_merch_criteria("BC", "PICE.GLA", "BAFA"),
+    "has no matching utilization rule"
+  )
+})

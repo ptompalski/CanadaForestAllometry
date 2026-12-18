@@ -85,9 +85,12 @@ M5.
 
 \strong{Corrected coefficient:} the tamarack M5 \eqn{\alpha_2} is printed
 as 0.9793 in Table 5, which gives a near-flat curve (about 16 m at DBH 2.5
-cm) inconsistent with Fig. 3b and the fitting data (Table 1). It is treated
+cm) inconsistent with Fig. 3f and the fitting data (Table 1). It is treated
 as a misprint and 0.09793 is used, which reproduces the tamarack curve in
-Fig. 3b. This value is inferred, not published.
+Fig. 3f. This value is inferred, not published.
+\code{\link[=hd]{hd()}} prefers M4 for tamarack and eastern hemlock: M4 does not use the
+inferred tamarack coefficient and had lower validation bias than M5 for
+eastern hemlock (Table 3).
 
 The authors report increased bias for DBH > 50 cm, particularly for white
 pine, sugar maple, beech and hemlock (p. 225).

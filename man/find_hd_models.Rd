@@ -4,7 +4,14 @@
 \alias{find_hd_models}
 \title{Find DBH–height models usable with your data}
 \usage{
-find_hd_models(jurisdiction = NULL, species = NULL, available = "DBH")
+find_hd_models(
+  jurisdiction = NULL,
+  species = NULL,
+  available = "DBH",
+  stand_origin = NULL,
+  bec_zone = NULL,
+  bc_region = NULL
+)
 }
 \arguments{
 \item{jurisdiction}{Optional character vector of province/territory codes
@@ -18,12 +25,25 @@ applies no filter.}
 \item{available}{Character vector of predictor argument names you can
 supply (e.g. \code{c("DBH", "BA", "TPH")}). Names follow the \verb{hd_*()} argument
 names, which are case-sensitive.}
+
+\item{stand_origin}{Optional stand origin (\code{"natural"} or \code{"plantation"}).
+Natural stands exclude plantation-only models. Natural models remain
+visible as fallbacks for plantations, as in \code{\link[=hd]{hd()}}. \code{NULL} includes both.}
+
+\item{bec_zone, bc_region}{Optional single BC biogeoclimatic zone code or
+\code{"coastal"}/\code{"interior"} region, as in \code{\link[=hd]{hd()}}. Restricts BC candidates
+without filtering models from other jurisdictions.}
 }
 \value{
 The matching rows of \code{hd_model_registry()} with species coverage
 (\code{species}, \code{n_species}, \code{species_text}), plus \code{missing_predictors}
 (list-column of required predictors not in \code{available}) and \code{usable}
-(logical). Usable models are listed first.
+(logical). Requirements include those specific to any requested species
+covered by the model (all covered species if \code{species = NULL}). Usable
+models are listed first. Predictor values and applicability ranges are
+not checked. The uncalibrated Rijal (2012) NLME fit is listed in
+\code{\link[=hd_model_registry]{hd_model_registry()}} but is not offered here; use \code{\link[=hd_rijal2012]{hd_rijal2012()}}
+directly to evaluate it.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}

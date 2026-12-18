@@ -16,6 +16,21 @@ vol_galbella94(DBH, height, species)
 \description{
 Estimate tree volume in Saskatchewan using Kozak (1988) form with Gal & Bella (1994) parameters
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
+\section{Merchantable-height solver}{
+
+If the iteration does not converge, the engine warns and uses the final
+iterate when it is in range, or 90\% of total height otherwise.
+}
+
 \references{
 Gal, J., & Bella, I.E. (1994). \emph{New stem taper functions for 12 Saskatchewan timber species}. Natural Resources Canada, Canadian Forest Service, Northwest Region, Information Report NOR-X-338. Table 5.
 Kozak, A. (1988). A variable-exponent taper equation.\emph{Canadian Journal of Forest Research}, 18, 1363–1368.

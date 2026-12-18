@@ -45,23 +45,6 @@ testthat::test_that("merchantable volume is non-negative and is zero below minim
   testthat::expect_true(all(out$vol_total >= 0, na.rm = TRUE))
 })
 
-testthat::test_that("invalid DBH/height yield NA volumes (but do not error)", {
-  out <- vol_honer83(
-    DBH = c(30, NA, -5, 25),
-    height = c(22, 20, 18, 0),
-    species = c("PICE.GLA", "PICE.GLA", "PICE.GLA", "PICE.GLA")
-  )
-
-  # valid row (1) should be finite
-  testthat::expect_true(is.finite(out$vol_total[1]))
-  testthat::expect_true(is.finite(out$vol_merchantable[1]))
-
-  # NA / negative / zero height should propagate to NA (by current implementation)
-  testthat::expect_true(is.na(out$vol_total[2]))
-  testthat::expect_true(is.na(out$vol_total[3]))
-  testthat::expect_true(is.na(out$vol_total[4]))
-})
-
 testthat::test_that("species codes are standardized internally", {
   # This assumes standardize_species_code normalizes common variants.
   # Example: lowercase / whitespace / hyphenation. Adjust to match your helper’s behavior.
@@ -112,4 +95,14 @@ testthat::test_that("total volume is calculated for small trees (below minimum D
 
   # total volume should still be computed for valid positive DBH/height
   testthat::expect_true(all(out$vol_total > 0, na.rm = TRUE))
+})
+test_that("Honer black spruce matches the original Table 3 and Table 6 coefficients", {
+  d <- 25
+  h <- 20
+  adjusted_dbh <- d * (1 - 0.04365 * 0.164)
+  total <- 0.0043891 * adjusted_dbh^2 / (1.588 + 0.3048 * 333.364 / h)
+  x <- (10 / adjusted_dbh)^2 * (1 + 0.3048 / h)
+  out <- vol_honer83(d, h, "PICE.MAR")
+  expect_equal(out$vol_total, total)
+  expect_equal(out$vol_merchantable, total * (0.9526 - 0.1027 * x - 0.8199 * x^2))
 })

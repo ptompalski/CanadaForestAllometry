@@ -11,7 +11,6 @@
 - Added `agb_bondlamberty2002()` for aboveground biomass of six boreal tree groups in northern Manitoba.
 - Added `agb_voicu2026()` for individual-tree aboveground biomass of small peatland black spruce.
 - Standardized ecozone inputs across biomass and volume models while preserving model-specific fit choices.
-- Fixed `vol_klos2007()` so supported ecozones use the regional coefficients instead of the provincial fallback.
 - Added `agb_flade2020()` for aboveground biomass of boreal shrubs and short-stature trees in the Northwest Territories.
 - Added `agb_xing2019()` for individual-tree aboveground and belowground biomass in northwestern Alberta.
 - Added `agb_xu2021()` for climate-adjusted estimates of total aboveground biomass.
@@ -22,6 +21,7 @@
 - Added `si()` for conventional non-climate site-index/height-age dispatch with explicit input age bases, native SI-definition provenance, reproducible model IDs, conservative applicability checks and candidate diagnostics. No generic age/SI conversion or specialized-family selection is performed.
 - Added `find_si_models()` and `get_si_model_info()` for operation-aware SI discovery and scientific metadata inspection, including missing inputs, conditional requirements, incompatible near-misses and unresolved evidence. Discovery itself does not execute/select models or validate row-level eligibility.
 - Added `si_huang2026()`, the Huang et al. (2026) non-climate and climate-sensitive height-age and site-index models for eight Alberta tree species, with explicit species-specific climate averages and 1961-1990 normals for the climate variant.
+- Exposed the four Ontario plantation Sharma SI25 fits in `si()` and model discovery for either total or above-breast-height tree height. SI25 is above breast height in both cases; existing engine defaults and registry IDs are unchanged (#83).
 
 ## Site index metadata corrections
 
@@ -34,6 +34,60 @@
 - Added focused scientific definitions, applicability, claim-level evidence, GI discrete-age support, and fixed-argument roles to `si_model_registry()`. The registry distinguishes site-index reference age bases, species-specific Payandeh reference ages, height/SI datums, and inherent HI; disputed interpretations remain unresolved.
 - Preserved Prégent's SI50 plot overrides and labelled them as plot-only, separate from native SI25 defaults. Updated article age/height labels and scientific caveats without changing equations, model IDs, rankings or parameter data.
 
+## Documentation and validation
+
+- Documented Honer's fixed merchantability limits: a 0.3048 m stump, a 10 cm inside-bark top, and a 9 cm minimum DBH. Removed unused internal stump and tip calculations without changing the returned columns.
+- Clarified that the 25 Sharma (2021) outside-bark fits remain available through `get_volume_params()`; `vol_sharma2021()` continues to predict inside-bark volumes. Verified all 75 fits against the published coefficient tables.
+- Corrected the Fortin (2007) merchantable-volume citation and linked the Rijal (2012) climate site-index rasters from the model documentation.
+- Expanded volume regression coverage using published coefficients and reference values, and checked a reference tree across 550 species and stratum combinations spanning all 12 registry entries.
+- Clarified that Sharma (2022) uses metres above breast height and that Brisco (2002) only approximately returns the supplied SI at age 50 (#78, #79). Added independent published site-index benchmarks and repaired the Nigh (2009) comparison generator (#81).
+- Repaired the Auger (2025) benchmark generator, removed test helpers that shadowed `hd()`, and added tests for plausible heights and dispatcher warnings (#96).
+- Corrected the Eslamdoust (2026) tamarack figure reference and the Auger (2016) vignette's minimum plotted DBH. Clarified how HD engines select variants, report coefficient groups, and use species-specific stand predictors (#97).
+- Corrected the merchantable-volume units in `agb_component_proportions()`, documented `Ung2009()`'s inverse-age log-linear equation, and noted the current `variant` argument name in historical release notes (#106).
+
+## Bug fixes
+
+- Corrected Boudewyn biomass proportions to use Table 7 values only outside the input range (#102) and prevented negative non-merchantable and sapling stemwood biomass (#100). `v2b()` and `agb_component_proportions()` now recycle scalar inputs, reject incompatible lengths, and return typed empty results for compatible zero-length inputs (#101).
+- Resolved Boudewyn CANFI aliases that mapped to the same NFI key, using the primary code when both fits are available (#99). The Boudewyn functions validate numeric predictors, and `vol_total_to_merchantable()` rejects incompatible lengths and preserves empty inputs (#101).
+- `find_agb_models()` now accepts registered pool names such as `"Hardwood"` (#104). Lambert–Ung validates predictor vectors, accepts missing height and empty inputs, and caches coefficient lookups. Penner height increments now accept missing species and reject matrix selectors (#105).
+- `Ung2009()` now matches coefficients per stand, accepts compact species codes, and validates and recycles input vectors. The unchanged legacy maple fit warns because the species identity could not be verified from the published tables (#103).
+- Preserved BC Coast/Interior eligibility across all rows in `si()` and kept Nigh (2004) outside automatic selection above the juvenile age ranges. Direct Nigh calls warn when extrapolating (#58, #61).
+- Corrected mature-stand Huang (1994) inversion to select the increasing site-index branch and stabilized Alemdag (1991) inversion for tall trees (#59, #60).
+- Restored 142 pooled Lafleche (2013) curves and 25 ecological keys, repaired the `PINU.BAN` 6f/RE21 coefficients, and reconciled five equation labels with the published IQS values. Observed curves with unpublished asymptotes are reported as unavailable (#62).
+- Corrected Payandeh's ponderosa pine height coefficient, added the Carmean (1989) northern white-cedar curve and age offsets, and kept the Atlantic white-cedar curve available only through the direct engines (#63, #64).
+- Prevented automatic use of six interior BC site-index models on the Coast or where `bec_zone` does not establish an interior site (#65).
+- Required an explicit model ID for the Parresol–Vissage New Hampshire proxy and the two mixedwood Sharma models. Restricted Canadian Scott–Voorhis coverage without changing its direct engine (#66).
+- Preferred eligible species-specific Ontario and interior BC curves over MIST and interim Thrower fits. Alberta total-age selection now requires a native definition or explicit model ID when both site index and height index are eligible (#67).
+- Routed Nigh (2009) paper birch to the recommended zonal or general curve and enabled base-model fallback for valid unsampled zones in Nigh (2002/2004) (#68, #69).
+- Accepted verified Alberta subregion aliases in Huang (1994) and used the provincial fit for species with no regional coefficients (#70).
+- Preserved valid `si()` predictions in batches containing `NaN` or recognized model-domain failures, and rejected Sharma heights and site indices at or above the native McDill–Amateis asymptote (#71, #72).
+- Enforced model-specific site-index and age domains in Carmean, Alemdag, and breast-height growth models (#73, #74, #75). Constrained Nigh (2004) inversion to the increasing branch where the juvenile curve turns (#76) and enabled its documented juvenile Engelmann spruce coverage (#80).
+- Separated Scott–Voorhis mathematical limits from the published total-age and site-index recommendations, with a warning for extrapolation (#77).
+- Allowed factors, bare categorical `NA`, and typed empty inventory results in `si()` without relaxing the direct model engines' validation (#82).
+- Reported zero predictions and Huang (2009) inversion non-convergence as model-domain errors (#84). The site-index vignette now uses registry plot settings, including the Prégent age-50 plotting overrides and the Nigh–Courtin SI50 variant (#85).
+- Corrected site-index calibration and citation notes for the Sharma fits, Buckman, Hu–García, and Chen–Klinka. Direct Lundgren–Dolid calls now note the published age-20 recommendation for the exponential-monomolecular balsam fir curve (#86).
+- Restored all 50 missing Nigh (2016) coefficient rows from Tables 9 and 11: total and merchantable fits for 25 species × BEC zone combinations. Zone and region names now ignore case and surrounding whitespace.
+- Corrected the fitted taper inflection points for Gal & Bella (1994) in Saskatchewan and Klos (2007) in Manitoba. Supported Manitoba ecozones now use their regional coefficients instead of the provincial fallback. The shared Kozak (1988) solver checks the full iteration step and warns on non-convergence.
+- Corrected the BC Kozak (1994) coefficient transcriptions and restored the balsam fir fit for the IDF zone. Log-bias correction is applied only where recommended by the source, and stumps taller than 0.3 m no longer double-count volume above the cylindrical base.
+- Corrected the Ontario Zakrzewski (2013) poplar fits, conifer shape equations, and reference height (1.37 m). Trees at or below that reference height are rejected before taper calculations.
+- Capped Sharma and Nigh merchantable volume at total volume when the fitted equations cross. Sharma returns zero merchantable volume at or below 7 cm DBH. Corrected Honer's black spruce merchantable coefficient `r1` from `0.9560` to `0.9526` (Table 6).
+- `vol()` validates dimensions and subregions before selecting models and only falls back when a fit is unavailable. It prefers models that estimate both volumes, while retaining the merchantable-only Fortin tariff as a Québec candidate. Yellow birch (`BETU.ALL`) is no longer treated as a birch wildcard. Newfoundland district IDs must be whole numbers rather than being silently truncated.
+- Tree-volume functions now recycle scalars consistently, reject incompatible lengths and invalid dimensions, preserve missing rows, and return zero rows for compatible empty inputs. Ung uses its DBH-only variant for rows with missing height and returns `vol_total` before `vol_merchantable`, like the other engines.
+- Ung (2013) total volume includes a fixed cylindrical base and the fractional tip and no longer varies by jurisdiction. Merchantable bolts must meet the top-diameter limit at the upper end.
+- Boudewyn total-to-merchantable conversion clamps only the predictor when requested and never returns more than the input total volume.
+- Restored Ung (2013) taper lookups for American basswood and BC merchantability rules for yellow-cedar. Volume requests for Nunavut now report that no default merchantability criteria are available.
+- Merchantability lookups validate scalar inputs and recognize BWBS (interior-wet), SBPS (interior-dry), and BAFA (high-elevation). BAFA still falls back to conservative BC criteria when no high-elevation rule is available.
+- Volume and merchantability lookups now try parent species before genus groups for variety codes. Volume parameter lookups apply jurisdiction and subregion filters before species fallback; `subregion = NULL` searches all strata and `"ALL"` or `"Province"` selects province-wide rows where available.
+- Species-code validation rejects internal spaces and punctuation instead of turning free text into NFI codes. Translation handles empty inputs and ignores missing codes during inference, preserves unrelated jurisdiction matches, and recognizes six additional species used by published models.
+- Flade shrub-volume fits now recycle compatible inputs and report unsupported ecozones. Voicu labels stem wood and bark separately. Xing and Xu handle compatible empty height and climate inputs, respectively, and accept logical missing values for those predictors.
+- Renamed `hd_huang2016b()`'s species-specific stand predictors from `HDOM` and `BA` to `HDOM_species` and `BA_species` in both the engine and `hd_model_registry()`, preventing `hd()` from feeding all-species stand metrics into single-species equations (#92).
+- `find_hd_models()` now reports species-specific predictor requirements and filters by stand origin and BC region; `hd()` reports extrapolation against original input rows and suppresses warnings from discarded predictions (#94, #95).
+- Updated `hd()` selection to respect the Lower Foothills fit, prefer better-supported Ontario tamarack and hemlock fits, warn for Temesgen extrapolation outside IDF and natural-stand plantation fallbacks, and require a direct call for uncalibrated Rijal NLME (#93).
+- `hd()` now validates predictor types, bounds, and region/ecological classification codes upfront and only falls back to lower-ranked models on typed model-domain errors or missing species-conditional optional predictors (#89).
+- All `hd_*()` engines and `hd()` now guard complete rows against `NaN`, non-finite values, non-positive asymptotes, and predicted heights below breast height (1.3 m, or 1.37 m in `hd_rijal2012()`) (#88).
+- Harmonized `DBH >= 0` across `hd()` and `hd_auger2025()`, missing-input propagation in `hd()`, and zero-length vector recycling across `hd()` and all `hd_*()` engines (#90).
+- Ranked `sharmaparton2007` above `sharma2016_natural` in `hd_model_registry()` and documented the negative `HDOM` exponent (`delta = -0.0451`) and NLIN Figure 4 provenance for natural-stand black spruce in `hd_sharma2016()` (#91).
+
 # CanadaForestAllometry 0.8.7
 
 ## New features
@@ -44,8 +98,8 @@
 ## DBH–height models
 
 - Added `hd_eslamdoust2026b()`, the Eslamdoust (2026; TR-79) population DBH-height model for Ontario white pine plantations.
-- Added `hd_model_registry()`, `get_hd_model_info()` and `find_hd_models()` as the discovery interface for the new DBH–height (`hd_*()`) model family (no models registered yet).
-- Added `hd_huang2016()`, the Huang, Yang & Aitkin (2016; T/609) population DBH–height models for major Alberta tree species, provincial or by natural-subregion group.
+- Added `hd_model_registry()`, `get_hd_model_info()` and `find_hd_models()` as the discovery interface for the new DBH–height (`hd_*()`) model family.
+- Added `hd_huang2016()`, the Huang, Yang & Aitkin (2016; T/609) population DBH–height models for major Alberta tree species, provincial or by natural-subregion group, replacing the superseded T/600 implementation (`hd_huang2013()`).
 - Added `hd_sharmaparton2007()`, the Sharma & Parton (2007) population DBH–height models for eight northern Ontario boreal species using dominant height, basal area and stems/ha (no source benchmark; validated against Fig. 2).
 - Added `hd_sharma2016()`, the Sharma (2016) population DBH–height models for jack pine, red pine, black spruce and white spruce in Ontario plantations and natural stands (per-tree `variant`), using dominant height, basal area and stems/ha (no source benchmark; validated against Fig. 4).
 - Added `hd_sharmazhang2004()`, the Sharma & Zhang (2004) DBH–height models for Ontario jack pine and black spruce, from DBH only or with basal area and stems/ha (no source benchmark).
@@ -78,7 +132,7 @@
 - Added `si_goelz1992()` for jack pine (`PINU.BAN`) in north central Ontario, implementing the Goelz & Burk (1992) base-age invariant Chapman--Richards height-age / site-index model.
 - Added `si_carmean2006()` for black spruce (`PICE.MAR`) and trembling aspen (`POPU.TRE`) in northwest Ontario, implementing the Carmean, Hazenberg & Deschamps (2006) constrained polymorphic height-age / site-index model.
 - Added `si_nigh2004()` for lodgepole pine (`PINU.CON`) and interior spruce (`PICE.GLA`) in British Columbia, implementing the Nigh (2004) juvenile height-age / site-index model, with province-wide and biogeoclimatic-zone parameter sets selectable via `bec_zone`.
-- Added `si_nigh2009()` for paper birch (`BETU.PAP`) in British Columbia, implementing the Nigh, Thomas, Yearsley & Wang (2009) log-logistic height-age / site-index model, with base, operational, and zonal variants selectable via `model`.
+- Added `si_nigh2009()` for paper birch (`BETU.PAP`) in British Columbia, implementing the Nigh, Thomas, Yearsley & Wang (2009) log-logistic height-age / site-index model, with base, operational, and zonal variants selectable via `model` (now `variant`).
 - Added `si_goudie1984()` for lodgepole pine (`PINU.CON`) and white spruce (`PICE.GLA`) in British Columbia, implementing the Goudie (1984) logistic height-age / site-index curves.
 - Added `si_cieszewski1993()` for eleven Saskatchewan timber species, implementing the preliminary variable-age height-growth / site-index model of Cieszewski, Bella and Yeung (1993).
 - Added `si_hugarcia2009()` for interior spruce (`PICE.GLA`, `PICE.ENG`) in the Sub-Boreal Spruce zone of British Columbia, implementing the polymorphic Bertalanffy--Richards model of Hu and García (2009).
@@ -262,7 +316,7 @@ These differences arise because earlier code paths applied the Table 6 proportio
 ## Changes
 
 - Refactored the Lambert & Ung aboveground biomass implementation into a single unified function, `agb_lambert_ung()`, replacing the previous DBH-only and DBH+height variants.
-- The refactored function exposes the two Lambert & Ung equation sets (DBH-only and DBH + height) via the new `equation_set` argument
+- The refactored function exposes the two Lambert & Ung equation sets (DBH-only and DBH + height) via the new `equation_set` argument (now `variant`)
   (`"dbh"`, `"dbh_height"`, or `"auto"`).
 - When `equation_set = "auto"` (default), the function automatically selects the DBH + height equations when valid height is provided, and falls back to the DBH-only equations otherwise.
 - The implementation is now fully vectorized across trees and species and uses cached coefficient lookup for substantially improved performance.

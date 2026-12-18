@@ -277,7 +277,6 @@ si_huang2009 <- function(
   pw <- pars$lnS_power[[1]]
 
   si0 <- 10
-  si1 <- Inf
   for (iter in seq_len(1000L)) {
     x10 <- 1 +
       exp(
@@ -295,15 +294,17 @@ si_huang2009 <- function(
       )
     si1 <- topht * x10 / x20
     if (!is.finite(si1)) {
-      return(NaN) # nocov
+      cli::cli_abort("Huang (2009) total-age site index became non-finite during inversion.",
+                     class = "cfa_si_domain")
     }
     if (abs(si0 - si1) < 1e-8) {
-      break
+      return(si1)
     }
     si0 <- (si0 + si1) / 2
   }
 
-  si1
+  cli::cli_abort("Huang (2009) total-age site index did not converge after 1,000 iterations.",
+                 class = "cfa_si_domain")
 }
 
 
@@ -324,6 +325,10 @@ si_huang2009 <- function(
   )
   k2 <- if (pw == 1) si_t^b3 else si_t^(b3 * log(si_t))
   k3 <- (si_t * (1 + k1) / 1.3 - 1) / (exp(b1) * exp(b4 * sqrt(50)) * k2)
+  if (!is.finite(k3) || k3 <= 0) {
+    cli::cli_abort("The Huang (2009) breast-height age conversion has no positive logarithm argument.",
+                   class = "cfa_si_domain")
+  }
 
   inner <- exp((log(k3) / b2)^2) - 1
   if (isTRUE(pars$age_squared[[1]])) sqrt(inner) else inner
@@ -366,7 +371,12 @@ si_huang2009 <- function(
 # internal
 # Invert SIbh -> SIt numerically (SIbh is monotone in SIt over the model domain).
 .huang2009_sibh_to_sit_one <- function(sibh, pars) {
-  f <- function(si_t) .huang2009_sibh_one(si_t = si_t, pars = pars) - sibh
+  f <- function(si_t) {
+    tryCatch(
+      .huang2009_sibh_one(si_t = si_t, pars = pars) - sibh,
+      cfa_si_domain = function(e) NaN
+    )
+  }
 
   lower <- 1.5
   upper <- max(60, sibh * 3)
@@ -402,7 +412,7 @@ si_huang2009 <- function(
     cli::cli_abort(c(
       "Failed to recover total-age site index in {.fn si_huang2009}.",
       "i" = "Check that age, site index, and species are within model domain."
-    ))
+    ), class = "cfa_si_domain")
   }
 
   stats::uniroot(

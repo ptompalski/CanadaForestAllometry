@@ -10,13 +10,13 @@
 #'
 #' \strong{Age definition note:} `age` is breast-height age (years).
 #'
-#' \strong{Height definition note:} the implementation assumes the published
-#' equation uses height above 1.3 m. By default, supply and predict height
+#' \strong{Height definition note:} the paper defines modeled height from
+#' breast height (1.3 m). By default, supply and predict height
 #' measured from the ground (`total_height = TRUE`). Set `total_height = FALSE`
 #' to use height above 1.3 m instead. Site index is always height above 1.3 m.
 #'
 #' \strong{Base-age note:} the default reference age is 50 years breast-height
-#' age. Other positive reference ages can be supplied through `base_age`.
+#' age. Use `base_age = 25` for the published reference age.
 #'
 #' Provide exactly one of `height` or `si`:
 #' \itemize{
@@ -171,7 +171,8 @@ si_sharmaparton2018b <- function(age, height = NULL, si = NULL, base_age = 50, t
     if (isTRUE(total_height)) {
       if (any(out$x <= 1.3)) {
         cli::cli_abort(
-          "{.arg height} must contain values > 1.3 when {.arg total_height = TRUE}."
+          "{.arg height} must contain values > 1.3 when {.arg total_height = TRUE}.",
+          class = "cfa_si_domain"
         )
       }
       out$height <- out$x - 1.3

@@ -160,7 +160,7 @@ test_that("invalid species codes error early with informative message", {
   )
 })
 
-test_that("vol() validates vector lengths and non-empty DBH", {
+test_that("vol() rejects an incompatible jurisdiction vector", {
   expect_error(
     vol(
       DBH = c(20, 21),
@@ -168,19 +168,7 @@ test_that("vol() validates vector lengths and non-empty DBH", {
       species = "PICE.MAR",
       jurisdiction = c("AB", "AB", "AB")
     ),
-    "`jurisdiction` must have length 1 or 2",
-    fixed = FALSE
-  )
-
-  expect_error(
-    vol(
-      DBH = numeric(0),
-      height = numeric(0),
-      species = character(0),
-      jurisdiction = character(0)
-    ),
-    "`DBH` must have length > 0",
-    fixed = FALSE
+    "Incompatible input lengths"
   )
 })
 
@@ -238,7 +226,7 @@ test_that("vol() errors when no eligible model exists", {
   )
 })
 
-test_that("vol() handles engine failures differently for pick_best TRUE vs FALSE", {
+test_that("vol() only skips explicit missing fits, not engine failures", {
   reg_bad <- tibble::tibble(
     model_id = "m1",
     engine = "vol_huang94",
@@ -250,39 +238,22 @@ test_that("vol() handles engine failures differently for pick_best TRUE vs FALSE
     subregion_arg = NA_character_
   )
 
-  expect_error(
-    testthat::with_mocked_bindings(
-      vol(
-        DBH = 20,
-        height = 20,
-        species = "PICE.MAR",
-        jurisdiction = "AB",
-        pick_best = TRUE
+  local_mocked_bindings(volume_model_registry_species = function() reg_bad)
+  for (pick_best in c(TRUE, FALSE)) {
+    expect_error(
+      with_mocked_bindings(
+        vol(20, 20, "PICE.MAR", "AB", pick_best = pick_best),
+        vol_huang94 = function(...) tibble::tibble(not_expected = 1)
       ),
-      volume_model_registry_species = function() reg_bad,
-      vol_huang94 = function(DBH, height, species, jurisdiction, subregion = NULL) {
-        tibble::tibble(not_expected = 1)
-      },
-      .package = "CanadaForestAllometry"
-    ),
-    "No volume model succeeded for at least one input row",
-    fixed = FALSE
-  )
+      "vol_huang94 returned unexpected columns"
+    )
+  }
 
-  out_list <- testthat::with_mocked_bindings(
-    vol(
-      DBH = 20,
-      height = 20,
-      species = "PICE.MAR",
-      jurisdiction = "AB",
-      pick_best = FALSE
-    ),
-    volume_model_registry_species = function() reg_bad,
-    vol_huang94 = function(DBH, height, species, jurisdiction, subregion = NULL) {
-      tibble::tibble(not_expected = 1)
-    },
-    .package = "CanadaForestAllometry"
-  )
+  local_mocked_bindings(vol_huang94 = function(...) {
+    purrr::map(1, ~ rlang::abort("No fit", class = "ctae_missing_volume_params"))
+  })
+  expect_error(vol(20, 20, "PICE.MAR", "AB"), "No volume model succeeded")
+  out_list <- vol(20, 20, "PICE.MAR", "AB", pick_best = FALSE)
 
   expect_true(is.list(out_list))
   expect_equal(length(out_list), 1)
@@ -297,4 +268,52 @@ testthat::test_that("vol() forwards subregion to vol_nl() as district", {
   testthat::expect_equal(out$vol_total, ref$vol_total)
   testthat::expect_equal(out$vol_merchantable, ref$vol_merchantable)
   testthat::expect_identical(out$model_id, "regional_NL")
+})
+test_that("vol rejects invalid dimensions before selecting models", {
+  expect_error(vol(-5, 20, "PICE.MAR", "AB"), "DBH.*> 0")
+  expect_error(vol(25, Inf, "PICE.MAR", "AB"), "height.*finite")
+  expect_error(vol(25, NaN, "PICE.MAR", "AB"), "height.*finite")
+  expect_error(vol(25, 0.5, "PICE.MAR", "ON"), "height.*1\\.3")
+  expect_error(vol(25, 1.37, "PICE.MAR", "ON"), "height.*> 1\\.37")
+})
+
+test_that("vol distinguishes invalid subregions from valid strata with no fit", {
+  expect_error(vol(25, 20, "PICE.GLA", "BC", "NOT_A_BEC_ZONE"), "Invalid.*subregion")
+  expect_error(vol(25, 20, "PICE.MAR", "AB", "NOT_A_SUBREGION"), "Invalid.*subregion")
+  expect_error(vol(25, 20, "PICE.MAR", "MB", "NOT_AN_ECOZONE"), "Invalid.*subregion")
+  expect_error(vol(25, 20, "PICE.MAR", "NL", 2.5), "Invalid NL district")
+
+  expect_identical(vol(25, 20, "PICE.SIT", "BC", " cwh ")$model_id, "regional_kozak94")
+  # BG is a valid BEC zone without a fit in either provincial volume model.
+  expect_warning(out <- vol(25, 20, "PICE.GLA", "BC", "BG"), "bec_zone missing")
+  expect_identical(out$model_id, "national_ung_dbh_ht")
+})
+
+test_that("Quebec dispatch prefers a complete model but retains the Fortin tariff as a candidate", {
+  candidates <- vol(25, 20, "PICE.MAR", "QC", pick_best = FALSE)[[1]]
+  fortin <- candidates[candidates$model_id == "regional_fortin2007", ]
+  expect_equal(nrow(fortin), 1)
+  expect_true(is.na(fortin$vol_total))
+  expect_gt(fortin$vol_merchantable, 0)
+
+  best <- vol(25, 20, "PICE.MAR", "QC")
+  expect_identical(best$model_id, "regional_sharma2021")
+  expect_equal(best[c("vol_total", "vol_merchantable")], vol_sharma2021(25, 20, "PICE.MAR"))
+
+  reg <- volume_model_registry_species()
+  local_mocked_bindings(
+    volume_model_registry_species = function() reg[reg$model_id == "regional_fortin2007", ]
+  )
+  expect_identical(vol(25, 20, "PICE.MAR", "QC"), fortin)
+})
+
+test_that("yellow birch is not a wildcard for unsupported birches", {
+  expect_gt(vol(25, 20, "BETU.ALL", "QC")$vol_total, 0)
+  for (species in c("BETU.OCC", "BETU.PEN")) {
+    expect_error(vol(25, 20, species, "QC"), "No eligible volume model")
+  }
+  expect_error(
+    vol(25, 20, c("BETU.ALL", "BETU.PEN"), "QC", pick_best = FALSE),
+    "row\\(s\\) 2 .*BETU.PEN"
+  )
 })

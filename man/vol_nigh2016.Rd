@@ -21,7 +21,7 @@ vol_nigh2016(DBH, height, species, bec_zone)
 \item{bec_zone}{Character scalar or vector defining the spatial stratum for
 the coefficients. Can be \code{"Coast"} / \code{"Interior"} or a BEC zone code
 (e.g., \code{"CWH"}, \code{"ICH"}, \code{"BWBS"}). Must have length 1 or the
-same length as \code{DBH}.}
+same length as \code{DBH}. Case and surrounding whitespace are ignored.}
 }
 \value{
 A tibble with volumes (m\eqn{^3}):
@@ -46,10 +46,13 @@ where \eqn{V} is volume (m\eqn{^3}), \eqn{DBH} is in cm, and \eqn{H} is in m.
 
 Merchantable volume in Nigh (2016) is defined as total volume minus stump
 (0.3 m) and top volume above a 4 cm inside-bark diameter threshold (fixed
-definition in the original report).
+definition in the original report). If the two fitted equations cross,
+the merchantable estimate is capped at total volume.
 
 Nigh (2016) function parameters are available for the following species and
-\code{bec_zone} combinations:
+\code{bec_zone} combinations. When no BEC fit exists, supply \code{"Coast"}
+or \code{"Interior"} explicitly if the appropriate regional fit is available;
+the function does not choose a region automatically.
 
 \tabular{ll}{
 Species \tab Supported \code{bec_zone} values\cr
@@ -58,14 +61,14 @@ Species \tab Supported \code{bec_zone} values\cr
 \code{ACER.MAC} \tab Coast, CWH\cr
 \code{ALNU.RUB} \tab Coast, CWH\cr
 \code{BETU.PAP} \tab BWBS, ICH, IDF, Interior, SBS\cr
-\code{CHAM.NOO} \tab Coast\cr
+\code{CHAM.NOO} \tab Coast, CWH\cr
 \code{LARI.SPP} \tab BWBS, ESSF, ICH, IDF, Interior, MS\cr
-\code{PICE.SIT} \tab Coast\cr
-\code{PICE.SPP} \tab Interior\cr
+\code{PICE.SIT} \tab Coast, CWH\cr
+\code{PICE.SPP} \tab BWBS, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB\cr
 \code{PINU.ALB} \tab ESSF, Interior\cr
-\code{PINU.CON} \tab Coast, Interior\cr
-\code{PINU.MON} \tab Coast, Interior\cr
-\code{PINU.PON} \tab Interior\cr
+\code{PINU.CON} \tab BWBS, Coast, CWH, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB\cr
+\code{PINU.MON} \tab Coast, CWH, ICH, IDF, Interior\cr
+\code{PINU.PON} \tab ICH, IDF, Interior, PP\cr
 \code{POPU.TRE} \tab BWBS, ICH, IDF, Interior, SBS\cr
 \code{POPU.TRI} \tab BWBS, Coast, CWH, ICH, IDF, Interior, SBS\cr
 \code{PSEU.MEN} \tab CDF, Coast, CWH, ESSF, ICH, IDF, Interior, MS, PP, SBS\cr
@@ -73,6 +76,15 @@ Species \tab Supported \code{bec_zone} values\cr
 \code{TSUG.HET} \tab Coast, CWH, ESSF, ICH, IDF, Interior, MH, SBS\cr
 }
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree, region coefficients
 vol_nigh2016(

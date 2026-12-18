@@ -122,6 +122,9 @@ test_that("native scales and conditional height datums are used, not plot overri
   expect_identical(parton$native_scientific_definitions[[1]]$height_datum, "total_height")
   expect_identical(parton$native_scientific_definitions[[1]]$si_datum,
                    "above_breast_height")
+  si25 <- found[found$model_id == "sharmaparton2018a_si25_above_bh", ]
+  expect_identical(si25$scientific_compatibility, "compatible")
+  expect_identical(si25$native_scientific_definitions[[1]]$reference_age, 25)
 })
 
 test_that("species definitions do not leak across multi-species discovery", {

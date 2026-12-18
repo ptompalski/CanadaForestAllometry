@@ -80,6 +80,7 @@
 #' Total and net volume equations for Newfoundland’s forest management units.
 #' Canadian Forest Service Information Report N-X-242.
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 
 vol_nl <- function(
@@ -89,18 +90,22 @@ vol_nl <- function(
   district = "Province",
   keep_net = FALSE
 ) {
+  empty <- .volume_output()
+  if (isTRUE(keep_net)) {
+    empty$vol_merchantable_gross <- numeric()
+    empty$vol_merchantable_net <- numeric()
+  }
+  engine <- function(DBH, height, species, district, .rows) {
+    .vol_nl(DBH, height, species, district, keep_net, .rows)
+  }
+  .volume_predict(
+    engine, DBH = DBH, height = height, species = species,
+    district = district, .empty = empty
+  )
+}
+
+.vol_nl <- function(DBH, height, species, district, keep_net, .rows) {
   n <- length(DBH)
-
-  # ---- recycle district if length 1 ----
-  if (length(district) == 1L) {
-    district <- rep(district, n)
-  }
-
-  if (length(height) != n || length(species) != n || length(district) != n) {
-    rlang::abort(
-      "DBH, height, species, and district must have the same length (or district length 1)."
-    )
-  }
 
   # Internal policy (from OSM NL implementation):
   # If net merchantable volume is available, constrain it to be no less than 95%
@@ -110,51 +115,7 @@ vol_nl <- function(
 
   species_std <- standardize_species_code(species)
 
-  # Map default "Province" -> parameter key "ALL"
-  sub_key <- as.character(district)
-  sub_key <- dplyr::if_else(
-    is.na(sub_key),
-    NA_character_,
-    stringr::str_squish(sub_key)
-  )
-
-  sub_key <- dplyr::case_when(
-    is.na(sub_key) ~ NA_character_,
-    stringr::str_to_upper(sub_key) %in%
-      c("PROVINCE", "PROV", "NL", "ALL") ~ "ALL",
-    TRUE ~ sub_key
-  )
-
-  # For non-ALL keys, normalize numeric districts like "19.0" -> "19"
-  is_numeric_like <- !is.na(sub_key) &
-    sub_key != "ALL" &
-    stringr::str_detect(sub_key, "^[0-9]+(\\.[0-9]+)?$")
-
-  sub_key[is_numeric_like] <-
-    as.character(as.integer(as.numeric(sub_key[is_numeric_like])))
-
-  # Validate user-supplied district:
-  # Users can provide "Province" (-> "ALL") or district IDs 1–24.
-  is_all <- !is.na(sub_key) & sub_key == "ALL"
-  is_numeric <- !is.na(sub_key) &
-    sub_key != "ALL" &
-    stringr::str_detect(sub_key, "^[0-9]+$")
-
-  district_num <- rep(NA_integer_, length(sub_key))
-  district_num[is_numeric] <- as.integer(sub_key[is_numeric])
-
-  is_district_1_24 <- is_numeric &
-    district_num >= 1L &
-    district_num <= 24L
-
-  if (any(!is_all & !is_district_1_24, na.rm = TRUE)) {
-    bad <- unique(sub_key[!is_all & !is_district_1_24])
-    rlang::abort(paste0(
-      "Invalid NL district value(s): ",
-      paste(bad, collapse = ", "),
-      ". Use 'Province' (or 'ALL') or district IDs 1-24."
-    ))
-  }
+  sub_key <- .nl_volume_district_key(district)
 
   # Mimic original C# behavior:
   # The district-level NX-242 equations are only used for District 2 and 4–18.
@@ -165,12 +126,12 @@ vol_nl <- function(
   #   we fall back to province-wide parameters (Subregion = "ALL").
   use_nx242_districts <- !is.na(sub_key) &
     sub_key %in% c("2", as.character(4:18))
-  sub_key_model <- dplyr::if_else(is_all | use_nx242_districts, sub_key, "ALL")
+  sub_key_model <- dplyr::if_else(use_nx242_districts, sub_key, "ALL")
 
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_nl() failed for row ",
-      i,
+      .rows[i],
       " (species=",
       species_std[i],
       ", district=",
@@ -181,7 +142,7 @@ vol_nl <- function(
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- merch criteria (NL-wide, species = ALL) ----
@@ -271,16 +232,6 @@ vol_nl <- function(
     dbh <- DBH[i]
     ht <- height[i]
 
-    if (is.na(dbh) || is.na(ht) || !is.finite(dbh) || !is.finite(ht)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (ht <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-
     allow_merch <- (dbh >= minDBH)
 
     stumpHt <- stumpHt_default
@@ -294,7 +245,10 @@ vol_nl <- function(
       dplyr::slice(1)
 
     if (nrow(p) == 0) {
-      abort_i(i, "No NL parameters returned for this species x district.")
+      abort_i(
+        i, "No NL parameters returned for this species x district.",
+        class = "ctae_missing_volume_params"
+      )
     }
 
     use_district_formula <- p$param_set[[1]] %in%
@@ -400,4 +354,21 @@ vol_nl <- function(
   }
 
   out
+}
+
+.nl_volume_district_key <- function(district) {
+  key <- toupper(trimws(as.character(district)))
+  is_all <- key %in% c("PROVINCE", "PROV", "NL", "ALL")
+  is_number <- !is.na(key) & grepl("^[0-9]+(\\.0+)?$", key)
+  number <- rep(NA_real_, length(key))
+  number[is_number] <- as.numeric(key[is_number])
+  invalid <- !is_all & !number %in% seq_len(24)
+  if (any(invalid)) {
+    bad <- unique(key[invalid])
+    cli::cli_abort(
+      "Invalid NL district value(s): {.val {bad}}. Use 'Province' (or 'ALL') or district IDs 1-24.",
+      class = "ctae_invalid_volume_subregion"
+    )
+  }
+  ifelse(is_all, "ALL", as.character(number))
 }

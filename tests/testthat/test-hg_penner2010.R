@@ -48,7 +48,7 @@ test_that("height floor, exponent clipping and source growth caps are retained",
 
 test_that("inputs recycle, normalize, and work in mutate", {
   trees <- tibble::tibble(
-    height = c(3, 5, 8), si = 10, species = "pinu str",
+    height = c(3, 5, 8), si = 10, species = "pinu.str",
     BAL = c(0, 10, 20), variant = c("natural", "plantation", "natural")
   )
   out <- dplyr::mutate(
@@ -81,6 +81,7 @@ test_that("missing values propagate even through zero-coefficient predictors", {
   )
   expect_identical(is.na(out$height_increment), c(rep(TRUE, 5), FALSE))
   expect_true(is.na(hg_penner2010(5, 10, "PINU.STR", 0, NA)$height_increment))
+  expect_true(is.na(hg_penner2010(5, 10, NA, 0, "natural")$height_increment))
 })
 
 test_that("empty inputs obey compatible zero-length recycling", {
@@ -103,6 +104,8 @@ test_that("invalid inputs and missing origin fail explicitly", {
   expect_error(hg_penner2010(5, 10, "PINU.STR", 0, "planted"), "variant")
   expect_error(hg_penner2010(5, 10, "PINU.STR", 0, 1), "variant")
   expect_error(hg_penner2010(5, 10, 1, 0, "natural"), "character")
+  expect_error(hg_penner2010(5, 10, matrix("PINU.STR"), 0, "natural"), "species.*vector")
+  expect_error(hg_penner2010(5, 10, "PINU.STR", 0, matrix("natural")), "variant.*vector")
   expect_error(hg_penner2010(5, 10, "UNKN.SPP", 0, "natural"), "not covered")
   expect_error(hg_penner2010("5", 10, "PINU.STR", 0, "natural"), "numeric")
   expect_error(hg_penner2010(-1, 10, "PINU.STR", 0, "natural"), "height")

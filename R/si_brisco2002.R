@@ -18,7 +18,8 @@
 #' with \eqn{b_1 = 3.875}, \eqn{b_2 = 0.7850}, \eqn{b_3 = -0.01497},
 #' \eqn{b_4 = 2.193}, \eqn{b_5 = -0.2318}, where \eqn{H} is site height (m),
 #' \eqn{A} is breast-height age (years), and \eqn{S} is site index (m). At
-#' \eqn{A = 50} the equation returns \eqn{H = S}.
+#' \eqn{A = 50}, height approximates the supplied site index. Equation (6)
+#' was not constrained to return it exactly.
 #'
 #' Provide exactly one of `height` or `si`:
 #' \itemize{
@@ -119,8 +120,8 @@ si_brisco2002 <- function(age, height = NULL, si = NULL) {
   age <- recycled$age
   x <- recycled$x
 
-  assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(age, "age", gt = 0.5, bounds_class = "cfa_si_domain")
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   out <- dplyr::tibble(age = as.numeric(age))
   if (identical(x_name, "height")) {

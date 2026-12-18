@@ -72,3 +72,11 @@ test_that("standardize_species_code supports NFI, compact, SPP, and variety form
     class = "ctae_invalid_species_code"
   )
 })
+
+test_that("species normalization does not turn free text into NFI codes", {
+  for (code in c("Pinus sp", "Abies sp", "Red pine", "PICE-GLA", "PICE. GLA", "PICE.G\u00df")) {
+    expect_error(standardize_species_code(code), class = "ctae_invalid_species_code")
+  }
+  expect_identical(standardize_species_code(c(NA_character_, " picegla ")),
+                   c(NA_character_, "PICE.GLA"))
+})

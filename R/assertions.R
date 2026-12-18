@@ -47,6 +47,15 @@ assert_len_compat <- function(..., .n = NULL, .recycle = TRUE) {
   vals
 }
 
+# internal
+recycle_model_inputs <- function(...) {
+  inputs <- list(...)
+  if (any(lengths(inputs) == 0L)) {
+    do.call(assert_len_compat, c(inputs, list(.n = 0L, .recycle = FALSE)))
+    return(lapply(inputs, `[`, integer()))
+  }
+  do.call(assert_len_compat, inputs)
+}
 
 # internal
 assert_numeric_vec <- function(
@@ -56,7 +65,9 @@ assert_numeric_vec <- function(
     gt = NULL,
     gte = NULL,
     allow_na = FALSE,
-    allow_null = FALSE
+    allow_null = FALSE,
+    bounds_class = NULL,
+    allow_nan = allow_na
 ) {
   if (is.null(x)) {
     if (isTRUE(allow_null)) {
@@ -77,7 +88,10 @@ assert_numeric_vec <- function(
     cli::cli_abort("{.arg {arg}} cannot contain NA values.")
   }
 
-  if (isTRUE(finite) && any(!is.na(x) & !is.finite(x))) {
+  if (
+    isTRUE(finite) &&
+      (any(!is.na(x) & !is.finite(x)) || (!isTRUE(allow_nan) && any(is.nan(x))))
+  ) {
     cli::cli_abort("{.arg {arg}} must contain only finite values.")
   }
 
@@ -90,7 +104,7 @@ assert_numeric_vec <- function(
       cli::cli_abort("{.arg gt} must be a single numeric value.")
     }
     if (any(!is.na(x) & x <= gt)) {
-      cli::cli_abort("{.arg {arg}} must contain values > {gt}.")
+      cli::cli_abort("{.arg {arg}} must contain values > {gt}.", class = bounds_class)
     }
   }
 
@@ -99,7 +113,7 @@ assert_numeric_vec <- function(
       cli::cli_abort("{.arg gte} must be a single numeric value.")
     }
     if (any(!is.na(x) & x < gte)) {
-      cli::cli_abort("{.arg {arg}} must contain values >= {gte}.")
+      cli::cli_abort("{.arg {arg}} must contain values >= {gte}.", class = bounds_class)
     }
   }
 

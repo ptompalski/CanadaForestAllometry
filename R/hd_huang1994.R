@@ -92,7 +92,12 @@ hd_huang1994 <- function(DBH, species, natural_subregion = NULL,
   use_nsr <- !is.null(natural_subregion)
   nsr <- if (use_nsr) .huang2016_std_subregion(natural_subregion) else NA_integer_
 
-  if (length(DBH) == 0L) {
+  v <- .hd_recycle(
+    DBH = DBH,
+    species = as.character(species),
+    natural_subregion = nsr
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) {
       out$model_id <- character()
@@ -100,11 +105,6 @@ hd_huang1994 <- function(DBH, species, natural_subregion = NULL,
     }
     return(out)
   }
-  v <- assert_len_compat(
-    DBH = DBH,
-    species = as.character(species),
-    natural_subregion = nsr
-  )
 
   key <- .huang1994hd_species_key(v$species)
   p <- .huang1994hd_prepare(key, v$natural_subregion)
@@ -118,14 +118,8 @@ hd_huang1994 <- function(DBH, species, natural_subregion = NULL,
   )
 
   height <- 1.3 + p$a * (1 - exp(-p$b * v$DBH))^p$c
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: published coefficients give finite heights >= 1.3 m for DBH >= 0.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
-  }
+  complete <- !is.na(p$a) & !is.na(v$DBH)
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {

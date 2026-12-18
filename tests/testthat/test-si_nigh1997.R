@@ -43,14 +43,14 @@ test_that("si_nigh1997 validates numeric inputs", {
 test_that("si_nigh1997 aborts on non-finite predictions from degenerate inputs", {
   # si in (0, 1.3] makes log(si - 1.3) non-finite -> height prediction aborts.
   expect_error(
-    suppressWarnings(si_nigh1997(age = 30, si = 0.5)),
-    "Non-finite height"
+    si_nigh1997(age = 30, si = 0.5),
+    class = "cfa_si_domain"
   )
   # height at/below breast height (1.3 m) has no invertible site index ->
   # site-index prediction aborts.
   expect_error(
     si_nigh1997(age = 30, height = 1.0),
-    "Non-finite site index"
+    class = "cfa_si_domain"
   )
 })
 

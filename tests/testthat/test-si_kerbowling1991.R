@@ -171,8 +171,7 @@ testthat::test_that("si_kerbowling1991 validates positive finite predictors in b
       si = 0,
       species = "ABIE.BAL"
     ),
-    "si.*values > 0",
-    ignore.case = TRUE
+    class = "cfa_si_domain"
   )
 
   testthat::expect_error(
@@ -191,8 +190,7 @@ testthat::test_that("si_kerbowling1991 validates positive finite predictors in b
       height = 0,
       species = "ABIE.BAL"
     ),
-    "height.*values > 0",
-    ignore.case = TRUE
+    class = "cfa_si_domain"
   )
 
   testthat::expect_error(
@@ -205,30 +203,6 @@ testthat::test_that("si_kerbowling1991 validates positive finite predictors in b
     ignore.case = TRUE
   )
 })
-testthat::test_that("si_kerbowling1991 catches non-finite height predictions", {
-  testthat::expect_error(
-    CanadaForestAllometry::si_kerbowling1991(
-      age = 0.1,
-      si = 1e-12,
-      species = "ABIE.BAL"
-    ),
-    "Non-finite height prediction",
-    ignore.case = TRUE
-  )
-})
-
-testthat::test_that("si_kerbowling1991 catches negative height predictions", {
-  testthat::expect_error(
-    CanadaForestAllometry::si_kerbowling1991(
-      age = 50.1,
-      si = 0.01,
-      species = "ABIE.BAL"
-    ),
-    "Negative height prediction",
-    ignore.case = TRUE
-  )
-})
-
 testthat::test_that(".kerbowling1991_solve_si_one returns exact-grid root at lower bound", {
   ns <- asNamespace("CanadaForestAllometry")
   pars <- get("parameters_KerBowling1991", envir = ns, inherits = FALSE) |>

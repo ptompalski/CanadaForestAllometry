@@ -2,7 +2,7 @@
 % Please edit documentation in R/si_hugarcia2009.R
 \name{si_hugarcia2009}
 \alias{si_hugarcia2009}
-\title{Hu and García (2009) height-growth and site-index model for interior spruce}
+\title{Hu and García (2010) height-growth and site-index model for interior spruce}
 \usage{
 si_hugarcia2009(age, height = NULL, si = NULL, species)
 }
@@ -27,7 +27,7 @@ A tibble with columns:
 }
 \description{
 Unified, vectorized implementation of the Bertalanffy--Richards height-growth
-and site-index model in Hu and García (2009) for interior spruce in the
+and site-index model in Hu and García (2010) for interior spruce in the
 Sub-Boreal Spruce (SBS) biogeoclimatic zone of British Columbia.
 }
 \details{

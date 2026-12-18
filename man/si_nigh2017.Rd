@@ -7,13 +7,14 @@
 si_nigh2017(age, height = NULL, si = NULL)
 }
 \arguments{
-\item{age}{Numeric vector. Breast-height age (years).}
+\item{age}{Numeric vector. Breast-height age (years), greater than 0.5.}
 
-\item{height}{Optional numeric vector. Site height (m). If provided, \code{si} is
+\item{height}{Optional numeric vector. Site height (m), greater than 1.3.
+If provided, \code{si} is
 predicted.}
 
 \item{si}{Optional numeric vector. Site index (m, base age 50 years at breast
-height). If provided, \code{height} is predicted. The paper's SI-to-parameter
+height), greater than 1.3. If provided, \code{height} is predicted. The paper's SI-to-parameter
 conversion is intended for site index in the range 5--30 m.}
 }
 \value{
@@ -46,7 +47,7 @@ The function first calculates \eqn{\beta_0}, then uses it to predict height
 or site index:
 \itemize{
 \item When \code{si} is supplied, the function uses the published approximation
-to calculate \eqn{\beta_0}. It is intended for site indices of 5--30 m.
+to calculate \eqn{\beta_0}. It warns for site indices outside 5--30 m.
 Because this step is approximate, height at breast-height age 50 may not
 exactly equal the supplied site index.
 \item When \code{height} is supplied, the function finds the \eqn{\beta_0}

@@ -22,20 +22,20 @@ t_eq5 <- tibble::tribble(
   "PICE.MAR", 28.9282, 0.0431, 1.2191
 )
 
-hd <- function(...) suppressWarnings(hd_sharmazhang2004(...))
+hd_sharmazhang2004_quiet <- function(...) suppressWarnings(hd_sharmazhang2004(...))
 
 test_that("hd_sharmazhang2004 reproduces eqs. (2) and (5) with Tables 3-4", {
   grid <- expand.grid(DBH = c(2.5, 10, 25, 40), BA = c(5, 25, 50), TPH = c(300, 2500, 15000))
   for (i in seq_len(nrow(t_eq2))) {
     cf <- t_eq2[i, ]
     expect_equal(
-      hd(grid$DBH, cf$species, BA = grid$BA, TPH = grid$TPH)$height,
+      hd_sharmazhang2004_quiet(grid$DBH, cf$species, BA = grid$BA, TPH = grid$TPH)$height,
       eq2(grid$DBH, grid$BA, grid$TPH, cf$alpha, cf$beta, cf$delta, cf$phi),
       tolerance = 1e-12
     )
     cf5 <- t_eq5[i, ]
     expect_equal(
-      hd(grid$DBH, cf5$species, variant = "eq5")$height,
+      hd_sharmazhang2004_quiet(grid$DBH, cf5$species, variant = "eq5")$height,
       eq5(grid$DBH, cf5$alpha, cf5$beta, cf5$gamma),
       tolerance = 1e-12
     )
@@ -46,7 +46,7 @@ test_that("hd_sharmazhang2004 curves are plausible (Tier 2 sanity checks)", {
   d <- c(0, seq(1, 45, by = 1))
   for (sp in c("PINU.BAN", "PICE.MAR")) {
     for (v in c("eq2", "eq5")) {
-      h <- hd(d, sp, variant = v, BA = if (v == "eq2") 25, TPH = if (v == "eq2") 1500)$height
+      h <- hd_sharmazhang2004_quiet(d, sp, variant = v, BA = if (v == "eq2") 25, TPH = if (v == "eq2") 1500)$height
       expect_equal(h[1], 1.3)
       expect_true(all(diff(h) > 0))
       expect_true(max(h) < 35)
@@ -54,10 +54,10 @@ test_that("hd_sharmazhang2004 curves are plausible (Tier 2 sanity checks)", {
   }
   # Height increases with BA (delta > 0); Fig. 3: jack pine flattens beyond
   # ~14 cm while black spruce keeps rising to 40 cm.
-  ba <- hd(20, "PICE.MAR", BA = c(12.5, 25, 37.5, 50), TPH = 1500)$height
+  ba <- hd_sharmazhang2004_quiet(20, "PICE.MAR", BA = c(12.5, 25, 37.5, 50), TPH = 1500)$height
   expect_true(all(diff(ba) > 0))
-  jp <- hd(c(14, 40), "PINU.BAN", BA = 25, TPH = 1500)$height
-  bs <- hd(c(14, 40), "PICE.MAR", BA = 25, TPH = 1500)$height
+  jp <- hd_sharmazhang2004_quiet(c(14, 40), "PINU.BAN", BA = 25, TPH = 1500)$height
+  bs <- hd_sharmazhang2004_quiet(c(14, 40), "PICE.MAR", BA = 25, TPH = 1500)$height
   expect_lt(diff(jp), 2)
   expect_gt(diff(bs), 5)
 })
@@ -66,14 +66,14 @@ test_that("hd_sharmazhang2004 is broadly consistent with other Ontario models", 
   # Cross-model sanity check only (different models, data and predictors).
   d <- c(10, 20, 30)
   for (sp in c("PINU.BAN", "PICE.MAR")) {
-    new <- hd(d, sp, BA = 25, TPH = 2000)$height
+    new <- hd_sharmazhang2004_quiet(d, sp, BA = 25, TPH = 2000)$height
     ref <- hd_sharmaparton2007(d, sp, HDOM = 18, BA = 25, TPH = 2000)$height
     expect_true(all(abs(new / ref - 1) < 0.3))
   }
 })
 
 test_that("hd_sharmazhang2004 returns a well-formed tibble", {
-  out <- hd(c(10, 20), "PICE.MAR", BA = 25, TPH = 2000)
+  out <- hd_sharmazhang2004_quiet(c(10, 20), "PICE.MAR", BA = 25, TPH = 2000)
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_identical(
@@ -84,11 +84,11 @@ test_that("hd_sharmazhang2004 returns a well-formed tibble", {
     hd_sharmazhang2004(numeric(), "PICE.MAR", "eq5", keep_model_id = TRUE),
     tibble::tibble(height = numeric(), model_id = character())
   )
-  ids <- hd(c(10, 20), c("PINU.BAN", NA), "eq5", keep_model_id = TRUE)
+  ids <- hd_sharmazhang2004_quiet(c(10, 20), c("PINU.BAN", NA), "eq5", keep_model_id = TRUE)
   expect_identical(ids$model_id, c("sharmazhang2004_eq5", NA))
   expect_true(is.na(ids$height[2]))
   expect_identical(
-    hd(10, "PINUBAN", BA = 25, TPH = 2000, keep_model_id = TRUE)$model_id,
+    hd_sharmazhang2004_quiet(10, "PINUBAN", BA = 25, TPH = 2000, keep_model_id = TRUE)$model_id,
     "sharmazhang2004_eq2"
   )
 })
@@ -104,9 +104,9 @@ test_that("hd_sharmazhang2004 recycles inputs and works inside mutate()", {
     res$height,
     hd_sharmazhang2004(trees$DBH, trees$species, BA = trees$BA, TPH = trees$TPH)$height
   )
-  expect_true(is.na(hd(c(10, NA), "PICE.MAR", BA = c(NA, 25), TPH = 2000)$height[1]))
-  expect_error(hd(1:3, c("PICE.MAR", "PINU.BAN"), BA = 25, TPH = 2000), "Incompatible")
-  expect_error(hd(1:3, "PICE.MAR", BA = c(20, 25), TPH = 2000), "Incompatible")
+  expect_true(is.na(hd_sharmazhang2004_quiet(c(10, NA), "PICE.MAR", BA = c(NA, 25), TPH = 2000)$height[1]))
+  expect_error(hd_sharmazhang2004_quiet(1:3, c("PICE.MAR", "PINU.BAN"), BA = 25, TPH = 2000), "Incompatible")
+  expect_error(hd_sharmazhang2004_quiet(1:3, "PICE.MAR", BA = c(20, 25), TPH = 2000), "Incompatible")
 })
 
 test_that("hd_sharmazhang2004 validates inputs and variant predictors", {

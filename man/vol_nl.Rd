@@ -69,6 +69,15 @@ and top diameter limits obtained from \code{get_merch_criteria("NL")}.
 Trees below the minimum DBH threshold return zero merchantable volume,
 but total volume is still computed.
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Province-wide model (default)
 vol_nl(20, 20, "PICE.MAR")

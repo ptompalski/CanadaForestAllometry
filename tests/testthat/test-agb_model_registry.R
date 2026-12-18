@@ -46,3 +46,16 @@ test_that("AGB discovery describes callable regional and pooled fits", {
     by_height$components[[1L]]
   )
 })
+
+test_that("AGB discovery accepts registered named pools without treating them as NFI codes", {
+  pools <- c(" dasiphora FRUTICOSA ", "Shepherdia canadensis", "hardwood")
+  for (pool in pools) {
+    matches <- find_agb_models(species = pool)
+    expect_identical(unique(matches$engine), "agb_flade2020")
+    expect_true(all(vapply(matches$species, function(keys) {
+      tolower(trimws(pool)) %in% tolower(keys)
+    }, logical(1))))
+  }
+  expect_equal(nrow(find_agb_models("BC", species = "Hardwood")), 0L)
+  expect_error(find_agb_models(species = "unknown pool"), class = "ctae_invalid_species_code")
+})

@@ -25,8 +25,10 @@ A tibble with columns:
 }
 }
 \description{
-Implementation of the northwest Ontario site-index equations documented in
-Carmean (1996) and the appendix equations transcribed from that report.
+Implementation of northwest Ontario site-index equations. The jack pine,
+black spruce and trembling aspen curves are documented in the later Ontario
+MIST project summary appended to the available copy of Carmean (1996)
+(PDF pp. 139-145), not in the original 1996 appendices.
 }
 \details{
 \strong{Species coverage:} \code{PINU.BAN}, \code{PICE.MAR},

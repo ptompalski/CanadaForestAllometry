@@ -18,15 +18,15 @@ tab2 <- tibble::tribble(
   "overall", NA, NA, 24.0677, 0.0808, 1.7062, 1.30, 51.30
 )
 
-hd <- function(...) suppressMessages(suppressWarnings(hd_zhang2002(...)))
+hd_zhang2002_quiet <- function(...) suppressMessages(suppressWarnings(hd_zhang2002(...)))
 
 test_that("hd_zhang2002 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "PINU.BAN")
+  out <- hd_zhang2002_quiet(DBH = c(10, 20), species = "PINU.BAN")
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
 
-  ids <- hd(
+  ids <- hd_zhang2002_quiet(
     DBH = c(10, 10, 10, NA, 10),
     species = c("PINU.BAN", "PINU.BAN", "PINU.BAN", "PINU.BAN", NA),
     ecoregion = c("4W", NA, NA, "3E", "3E"),
@@ -62,14 +62,14 @@ test_that("predictions use the Table 2 coefficients for every parameter set", {
   for (i in seq_len(nrow(tab2))) {
     r <- tab2[i, ]
     expect_equal(
-      hd(DBH, "PINU.BAN", ecoregion = r$ecoregion, forest_region = r$forest_region)$height,
+      hd_zhang2002_quiet(DBH, "PINU.BAN", ecoregion = r$ecoregion, forest_region = r$forest_region)$height,
       eq1(DBH, r$a, r$b, r$c),
       info = r$set
     )
   }
-  expect_equal(hd(20, "PINUBAN"), hd(20, "PINU.BAN"))
-  expect_equal(hd(20, "PINU.BAN", ecoregion = " 3 e "), hd(20, "PINU.BAN", ecoregion = "3E"))
-  expect_equal(hd(20, "PINU.BAN", ecoregion = factor("3W")), hd(20, "PINU.BAN", ecoregion = "3W"))
+  expect_equal(hd_zhang2002_quiet(20, "PINUBAN"), hd_zhang2002_quiet(20, "PINU.BAN"))
+  expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = " 3 e "), hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = "3E"))
+  expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = factor("3W")), hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = "3W"))
 })
 
 test_that("parameter-set selection follows ecoregion > forest_region > overall", {
@@ -80,19 +80,19 @@ test_that("parameter-set selection follows ecoregion > forest_region > overall",
 
   # forest_region aliases, case-insensitive
   for (fr in c("central", "Central", "GLSL", "glsl", "Great Lakes-St. Lawrence", "great  lakes-st. lawrence")) {
-    expect_equal(hd(20, "PINU.BAN", forest_region = fr)$height, cn, info = fr)
+    expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", forest_region = fr)$height, cn, info = fr)
   }
-  expect_equal(hd(20, "PINU.BAN", forest_region = "BOREAL")$height, b)
-  expect_equal(hd(20, "PINU.BAN", forest_region = factor("boreal"))$height, b)
+  expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", forest_region = "BOREAL")$height, b)
+  expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", forest_region = factor("boreal"))$height, b)
   # NA ecoregion falls back per row
   expect_equal(
-    hd(20, "PINU.BAN", ecoregion = c("3E", NA, NA), forest_region = c("boreal", "boreal", NA))$height,
+    hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = c("3E", NA, NA), forest_region = c("boreal", "boreal", NA))$height,
     c(e3, b, ov)
   )
   # all-NA (logical) region inputs are treated as not supplied
-  expect_equal(hd(20, "PINU.BAN", ecoregion = NA, forest_region = NA)$height, ov)
+  expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = NA, forest_region = NA)$height, ov)
   # consistent ecoregion + forest_region uses the ecoregion fit
-  expect_equal(hd(20, "PINU.BAN", ecoregion = "5E", forest_region = "glsl"), hd(20, "PINU.BAN", ecoregion = "5E"))
+  expect_equal(hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = "5E", forest_region = "glsl"), hd_zhang2002_quiet(20, "PINU.BAN", ecoregion = "5E"))
 })
 
 test_that("parameter sets in use are reported once per session", {
@@ -114,27 +114,27 @@ test_that("hd_zhang2002 recycles inputs and works inside mutate()", {
   res <- suppressMessages(
     dplyr::mutate(trees, hd_zhang2002(DBH, "PINU.BAN", ecoregion = ecoregion))
   )
-  expect_equal(res$height, hd(trees$DBH, "PINU.BAN", ecoregion = trees$ecoregion)$height)
-  expect_equal(nrow(hd(c(10, 20, 30), "PINU.BAN", ecoregion = "4E")), 3L)
-  expect_error(hd(1:3, c("PINU.BAN", "PINU.BAN")), "Incompatible")
-  expect_error(hd(1:3, "PINU.BAN", ecoregion = c("3E", "3S")), "Incompatible")
-  expect_error(hd(1:3, "PINU.BAN", forest_region = c("boreal", "central")), "Incompatible")
+  expect_equal(res$height, hd_zhang2002_quiet(trees$DBH, "PINU.BAN", ecoregion = trees$ecoregion)$height)
+  expect_equal(nrow(hd_zhang2002_quiet(c(10, 20, 30), "PINU.BAN", ecoregion = "4E")), 3L)
+  expect_error(hd_zhang2002_quiet(1:3, c("PINU.BAN", "PINU.BAN")), "Incompatible")
+  expect_error(hd_zhang2002_quiet(1:3, "PINU.BAN", ecoregion = c("3E", "3S")), "Incompatible")
+  expect_error(hd_zhang2002_quiet(1:3, "PINU.BAN", forest_region = c("boreal", "central")), "Incompatible")
 })
 
 test_that("hd_zhang2002 validates inputs", {
-  expect_error(hd(-1, "PINU.BAN"), ">= 0")
-  expect_error(hd("10", "PINU.BAN"), "numeric")
-  expect_error(hd(Inf, "PINU.BAN"), "finite")
-  expect_error(hd(10, 1), "character")
-  expect_error(hd(10, "PINU.BAN", keep_model_id = NA), "keep_model_id")
-  expect_error(hd(10, "PICE.MAR"), "not covered")
-  expect_error(hd(10, "PINU.SPP"), "not covered")
-  expect_error(hd(10, "PINU.BAN", ecoregion = "6E"), "Invalid `ecoregion`")
-  expect_error(hd(10, "PINU.BAN", ecoregion = 3), "character")
-  expect_error(hd(10, "PINU.BAN", forest_region = "taiga"), "Invalid `forest_region`")
-  expect_error(hd(10, "PINU.BAN", forest_region = 1), "character")
-  expect_error(hd(10, "PINU.BAN", ecoregion = "3E", forest_region = "central"), "disagree")
-  expect_error(hd(10, "PINU.BAN", ecoregion = "4E", forest_region = "boreal"), "disagree")
+  expect_error(hd_zhang2002_quiet(-1, "PINU.BAN"), ">= 0")
+  expect_error(hd_zhang2002_quiet("10", "PINU.BAN"), "numeric")
+  expect_error(hd_zhang2002_quiet(Inf, "PINU.BAN"), "finite")
+  expect_error(hd_zhang2002_quiet(10, 1), "character")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", keep_model_id = NA), "keep_model_id")
+  expect_error(hd_zhang2002_quiet(10, "PICE.MAR"), "not covered")
+  expect_error(hd_zhang2002_quiet(10, "PINU.SPP"), "not covered")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", ecoregion = "6E"), "Invalid `ecoregion`")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", ecoregion = 3), "character")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", forest_region = "taiga"), "Invalid `forest_region`")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", forest_region = 1), "character")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", ecoregion = "3E", forest_region = "central"), "disagree")
+  expect_error(hd_zhang2002_quiet(10, "PINU.BAN", ecoregion = "4E", forest_region = "boreal"), "disagree")
 })
 
 test_that("DBH outside the Table 1 range of the selected set warns once", {
@@ -159,14 +159,14 @@ test_that("curves start at 1.3 m and increase monotonically with DBH", {
   DBH <- seq(0, 50, by = 0.5)
   for (i in seq_len(nrow(tab2))) {
     r <- tab2[i, ]
-    h <- hd(DBH, "PINU.BAN", ecoregion = r$ecoregion, forest_region = r$forest_region)$height
+    h <- hd_zhang2002_quiet(DBH, "PINU.BAN", ecoregion = r$ecoregion, forest_region = r$forest_region)$height
     expect_equal(h[1], 1.3, info = r$set)
     expect_true(all(diff(h) > 0), info = r$set)
   }
 })
 
 test_that("relative ordering matches the source's findings (plausibility)", {
-  at <- function(DBH, ...) hd(DBH, "PINU.BAN", ...)$height
+  at <- function(DBH, ...) hd_zhang2002_quiet(DBH, "PINU.BAN", ...)$height
   # Central fits above Boreal at mid DBH (Overall/Boreal under-predict in 4E/5E,
   # Tables 4-5); Overall over-predicts large trees in 4S and 4W (Fig. 2).
   expect_gt(at(20, forest_region = "central"), at(20, forest_region = "boreal"))
@@ -183,7 +183,7 @@ test_that("relative ordering matches the source's findings (plausibility)", {
 
 test_that("Overall curve is close to other jack pine models (plausibility)", {
   DBH <- c(10, 20, 30)
-  z <- hd(DBH, "PINU.BAN")$height
+  z <- hd_zhang2002_quiet(DBH, "PINU.BAN")$height
   # Alberta provincial jack pine (Huang et al. 2016): same form, other province.
   h16 <- suppressMessages(suppressWarnings(hd_huang2016(DBH, "PINU.BAN")$height))
   expect_true(all(abs(z / h16 - 1) < 0.15))

@@ -6,7 +6,7 @@ testthat::test_that("vol_ung2013 dispatches to the correct model", {
   # height omitted -> DBH-only
   out1 <- vol_ung2013(DBH = DBH, species = sp, jurisdiction = ju)
   testthat::expect_s3_class(out1, "tbl_df")
-  testthat::expect_named(out1, c("vol_merchantable", "vol_total"))
+  testthat::expect_named(out1, c("vol_total", "vol_merchantable"))
   testthat::expect_equal(nrow(out1), 2L)
   testthat::expect_true(all(out1$vol_total >= 0))
   testthat::expect_true(all(out1$vol_merchantable >= 0))
@@ -20,7 +20,7 @@ testthat::test_that("vol_ung2013 dispatches to the correct model", {
     jurisdiction = ju
   )
   testthat::expect_s3_class(out2, "tbl_df")
-  testthat::expect_named(out2, c("vol_merchantable", "vol_total"))
+  testthat::expect_named(out2, c("vol_total", "vol_merchantable"))
   testthat::expect_equal(nrow(out2), 2L)
   testthat::expect_true(all(out2$vol_total >= 0))
   testthat::expect_true(all(out2$vol_merchantable >= 0))
@@ -185,7 +185,7 @@ testthat::test_that("Ung2013 volumes are reasonable across all species (from par
   testthat::expect_true(all(mono_ht$ok))
 })
 
-testthat::test_that("vol_ung2013 returns NA rows for non-finite DBH/height and zero rows for degenerate height model cases", {
+testthat::test_that("Ung uses the DBH-only variant per missing height and handles breast height", {
   out_dbh_na <- vol_ung2013(
     DBH = c(20, NA_real_),
     species = c("PICE.GLA", "PICE.GLA"),
@@ -195,14 +195,6 @@ testthat::test_that("vol_ung2013 returns NA rows for non-finite DBH/height and z
   testthat::expect_true(is.na(out_dbh_na$vol_total[[2]]))
   testthat::expect_true(is.na(out_dbh_na$vol_merchantable[[2]]))
 
-  out_dbh_zero <- vol_ung2013(
-    DBH = 0,
-    species = "PICE.GLA",
-    jurisdiction = "ON"
-  )
-  testthat::expect_identical(out_dbh_zero$vol_total[[1]], 0)
-  testthat::expect_identical(out_dbh_zero$vol_merchantable[[1]], 0)
-
   out_ht_na <- vol_ung2013(
     DBH = c(20, 20),
     height = c(18, NA_real_),
@@ -210,12 +202,11 @@ testthat::test_that("vol_ung2013 returns NA rows for non-finite DBH/height and z
     jurisdiction = c("ON", "ON")
   )
   testthat::expect_true(is.finite(out_ht_na$vol_total[[1]]))
-  testthat::expect_true(is.na(out_ht_na$vol_total[[2]]))
-  testthat::expect_true(is.na(out_ht_na$vol_merchantable[[2]]))
+  testthat::expect_identical(out_ht_na[2, ], out_dbh_na[1, ])
 
   out_ht_zero <- vol_ung2013(
     DBH = 20,
-    height = 0.5,
+    height = 1.3,
     species = "PICE.GLA",
     jurisdiction = "ON"
   )
@@ -223,11 +214,18 @@ testthat::test_that("vol_ung2013 returns NA rows for non-finite DBH/height and z
   testthat::expect_identical(out_ht_zero$vol_merchantable[[1]], 0)
 })
 
-testthat::test_that(".ctae_vol_from_segments covers low-information and no-topdbh branches", {
+test_that("Ung rejects invalid dimensions in both variants", {
+  expect_error(vol_ung2013(0, species = "PICE.GLA", jurisdiction = "ON"), "DBH.*> 0")
+  expect_error(vol_ung2013(-5, 20, "PICE.GLA", "ON"), "DBH.*> 0")
+  expect_error(vol_ung2013(20, 0, "PICE.GLA", "ON"), "height.*>= 1\\.3")
+  expect_error(vol_ung2013(20, Inf, "PICE.GLA", "ON"), "height.*finite")
+})
+
+testthat::test_that("Ung segments use the upper-end cutoff and clip the stump section", {
   v0 <- CanadaForestAllometry:::.ctae_vol_from_segments(
     H = c(0.3, 0.4),
     D2C = c(0, 0),
-    stp = 0.1,
+    stump = 0.3,
     topdbh = 10,
     mindbh = 5,
     dbh_i = 20
@@ -238,7 +236,7 @@ testthat::test_that(".ctae_vol_from_segments covers low-information and no-topdb
   v_all <- CanadaForestAllometry:::.ctae_vol_from_segments(
     H = c(0.3, 0.4, 0.5),
     D2C = c(100, 90, 80),
-    stp = 0.1,
+    stump = 0.3,
     topdbh = 0,
     mindbh = 0,
     dbh_i = 20
@@ -249,11 +247,65 @@ testthat::test_that(".ctae_vol_from_segments covers low-information and no-topdb
   v_mindbh <- CanadaForestAllometry:::.ctae_vol_from_segments(
     H = c(0.3, 0.4, 0.5),
     D2C = c(100, 90, 80),
-    stp = 0.1,
+    stump = 0.3,
     topdbh = 10,
     mindbh = 30,
     dbh_i = 20
   )
   testthat::expect_true(is.finite(v_mindbh[["vol_total"]]))
   testthat::expect_identical(as.numeric(v_mindbh[["vol_merch"]]), 0)
+
+  v_cutoff <- CanadaForestAllometry:::.ctae_vol_from_segments(
+    H = c(0, 0.3, 0.4, 0.5, 0.57),
+    D2C = c(144, 144, 100, 64, 0),
+    stump = 0.35, topdbh = 10, mindbh = 20, dbh_i = 20
+  )
+  expect_equal(v_cutoff[["vol_merch"]], pi / 80000 * (122 + 100) * 0.05)
+})
+
+test_that("Ung basswood coefficients are reachable through both volume interfaces", {
+  for (height in c(NA_real_, 20)) {
+    direct <- vol_ung2013(30, height, "TILI.AME", "QC")
+    expect_gt(direct$vol_total, 0)
+    model <- if (is.na(height)) "national_ung_dbh" else "national_ung_dbh_ht"
+    dispatched <- vol(30, height, "TILI.AME", "QC", pick_best = FALSE)[[1]]
+    expect_equal(dispatched$vol_total[dispatched$model_id == model], direct$vol_total)
+  }
+})
+
+test_that("national volume retains row alignment when a variety shares its parent's coefficients", {
+  out <- vol_ung2013(30, 20, c("PICE.GLA", "PICE.GLA.ZZZ"), "QC")
+  expect_gt(out$vol_total[[2]], 0)
+  expect_equal(out$vol_total[[2]], out$vol_total[[1]])
+  dispatched <- vol(30, 20, "PICE.GLA.ZZZ", "QC", pick_best = FALSE)[[1]]
+  expect_equal(dispatched$vol_total[dispatched$model_id == "national_ung_dbh_ht"],
+               out$vol_total[[2]])
+})
+
+test_that("Honer and Sharma retain row alignment with fallback coefficients", {
+  for (predict in list(vol_honer83, vol_sharma2021)) {
+    out <- predict(c(30, 30), c(20, 20), c("PICE.GLA", "PICE.GLA.ZZZ"))
+    expect_gt(out$vol_total[[2]], 0)
+    expect_equal(out[2, ], out[1, ])
+  }
+})
+
+test_that("Ung total volume is independent of provincial utilization standards", {
+  for (ht in c(NA_real_, 20.07)) {
+    out <- vol_ung2013(25, ht, "PICE.MAR", c("ON", "QC"))
+    expect_identical(out$vol_total[1], out$vol_total[2])
+    expect_gt(out$vol_merchantable[2], out$vol_merchantable[1])
+  }
+})
+
+test_that("Ung includes the cylindrical base and fractional tip in total volume", {
+  ht <- 20.07
+  p <- get_volume_params("national_ung_dbh_ht", "PICE.MAR")
+  heights <- c(seq(0.3, 20, by = 0.1), ht)
+  # Ung et al. (2013), eq. 4b and the bias adjustment for known height.
+  z <- heights / 1.3
+  area <- pi / 40000 * 25^2 * (ht - heights) / (ht - 1.3) *
+    z^(2 - p$b2) * (1 + (p$Di2^2 + p$Dij2^2 + p$Dijk^2) / 2 * log(z)^2)
+  total <- 0.3 * area[1] + sum(diff(heights) * (head(area, -1) + tail(area, -1)) / 2)
+  expect_equal(vol_ung2013(25, ht, "PICE.MAR", "ON")$vol_total, total)
 })

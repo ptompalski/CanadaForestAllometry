@@ -12,21 +12,26 @@
 #'   - If `species` is missing, the function falls back to `Species == "ALL"` and warns.
 #'   - If `bec_zone` is provided and can be mapped, criteria are looked up using
 #'     (Province + Species + BEC_group).
+#'   - BWBS uses the interior-wet utilization group, SBPS uses interior-dry,
+#'     and BAFA uses the high-elevation group. If the group has no matching
+#'     rule, the lookup falls back to the conservative BC layer.
 #'   - If `bec_zone` is missing/unknown, criteria fall back to a conservative BC
 #'     BEC-independent layer using `BEC_group == "UNKNOWN"` (species-specific if present,
 #'     otherwise `Species == "ALL"`).
-#'   - If no exact species match is found, the function falls back to genus-level rules
-#'     (e.g., `PICE.GLA` -> `PICE.SPP`) and then to `Species == "ALL"`.
-#' * For other jurisdictions, criteria are jurisdiction-level (Province) only and
-#'   species/BEC are ignored.
+#' * For Ontario, species rules take precedence over the jurisdiction default.
+#' * Within a lookup group, an exact variety can fall back to its parent species,
+#'   then to a genus rule (e.g., `PICE.SPP`), then to `Species == "ALL"`.
+#' * Other jurisdictions with criteria use jurisdiction-wide rules. No default
+#'   merchantability criteria are available for Nunavut (`"NU"`).
 #'
 #' Stump height is returned in metres (converted from centimetres).
 #'
-#' @param jurisdiction Province/Territory code (e.g., `"BC"`, `"AB"`).
-#' @param species Species code. Optional for `"BC"`; if missing, falls back to `"ALL"` with a warning.
-#' @param bec_zone Optional BEC zone code (e.g., `"CWH"`, `"ICH"`). If missing for `"BC"`,
+#' @param jurisdiction Single Province/Territory code (e.g., `"BC"`, `"AB"`).
+#' @param species Single species code or `NA`. If missing in `"BC"`, falls back to `"ALL"` with a warning.
+#' @param bec_zone Single optional BEC zone code (e.g., `"CWH"`, `"ICH"`). If missing for `"BC"`,
 #'   conservative criteria are taken from `BEC_group == "UNKNOWN"`.
-#' @param verbose If TRUE, warns when BC falls back to genus-level, UNKNOWN BEC, or ALL.
+#' @param verbose If TRUE, warns about fallback to conservative BC BEC criteria
+#'   or fallback to `"ALL"` where species-specific rules are available.
 #'
 #' @return A one-row tibble with columns:
 #'   `jurisdiction`, `species`, `stumpht_m`, `topdbh_cm`, `mindbh_cm`.
@@ -45,11 +50,13 @@ get_merch_criteria <- function(
   bec_zone = NA_character_,
   verbose = TRUE
 ) {
-  stopifnot(
-    is.character(jurisdiction),
-    length(jurisdiction) == 1,
-    nzchar(jurisdiction)
-  )
+  assert_chr_scalar(jurisdiction, "jurisdiction")
+  if (identical(species, NA)) species <- NA_character_
+  if (identical(bec_zone, NA)) bec_zone <- NA_character_
+  assert_chr_scalar(species, "species", allow_na = TRUE, non_empty = FALSE)
+  assert_chr_scalar(bec_zone, "bec_zone", allow_na = TRUE, non_empty = FALSE)
+  species <- trimws(species)
+  bec_zone <- trimws(bec_zone)
 
   jurisdiction_std <- standardize_jurisdiction_code(jurisdiction)
 
@@ -71,31 +78,12 @@ get_merch_criteria <- function(
   )
   missing_cols <- setdiff(required, names(merchcrit))
   if (length(missing_cols) > 0) {
-    stop(
-      "Internal dataset `merchcrit` is missing required columns: ",
-      paste(missing_cols, collapse = ", "),
-      call. = FALSE
+    cli::cli_abort(
+      "Internal dataset `merchcrit` is missing required columns: {paste(missing_cols, collapse = ', ')}"
     )
   }
 
   is_bc <- identical(jurisdiction_std, "BC")
-
-  # ---- Helpers ----
-  species_to_spp <- function(sp) {
-    if (
-      is.na(sp) || !nzchar(sp) || identical(sp, "ALL") || grepl("\\.SPP$", sp)
-    ) {
-      return(NA_character_)
-    }
-    # Defensive guard: species is standardized before this helper is used, so
-    # non-empty/non-ALL values are expected to already match NFI dotted format.
-    # nocov start
-    if (!grepl("^[A-Z]{4}\\.[A-Z]{3}$", sp)) {
-      return(NA_character_)
-    }
-    # nocov end
-    paste0(substr(sp, 1, 4), ".SPP")
-  }
 
   bec_to_group <- function(z) {
     if (is.na(z) || !nzchar(z)) {
@@ -109,13 +97,13 @@ get_merch_criteria <- function(
     if (z %in% c("CDF")) {
       return("Coast_dry")
     }
-    if (z %in% c("ICH", "SBS")) {
+    if (z %in% c("ICH", "SBS", "BWBS")) {
       return("Interior_wet")
     }
-    if (z %in% c("IDF", "PP", "BG", "MS")) {
+    if (z %in% c("IDF", "PP", "BG", "MS", "SBPS")) {
       return("Interior_dry")
     }
-    if (z %in% c("ESSF", "AT", "SWB", "IMA", "CMA")) {
+    if (z %in% c("ESSF", "AT", "SWB", "IMA", "CMA", "BAFA")) {
       return("High_elevation")
     }
 
@@ -132,17 +120,9 @@ get_merch_criteria <- function(
       na.rm = TRUE
     )
 
-    spp <- species_to_spp(species_std)
-
-    candidates <- if (!is.na(species_std) && nzchar(species_std)) {
-      unique(stats::na.omit(c(species_std, spp, "ALL")))
-    } else {
-      "ALL"
-    }
-
-    if (!has_species_rows) {
-      candidates <- "ALL"
-    }
+    candidates <- if (has_species_rows) {
+      unique(c(.species_lookup_candidates(species_std), "ALL"))
+    } else "ALL"
 
     hits <- merchcrit[0, , drop = FALSE]
     hit_cand <- NA_character_
@@ -167,23 +147,13 @@ get_merch_criteria <- function(
     }
 
     if (nrow(hits) == 0) {
-      stop(
-        sprintf(
-          "No merchantability criteria found for jurisdiction '%s'.",
-          jurisdiction_std
-        ),
-        call. = FALSE
-      )
+      .abort_missing_merch_criteria(jurisdiction_std)
     }
 
     if (nrow(hits) > 1) {
-      stop(
-        sprintf(
-          "Multiple merchantability rows found for '%s' (match='%s'). Make `merchcrit` unique.",
-          jurisdiction_std,
-          ifelse(is.na(hit_cand), "<province-only>", hit_cand)
-        ),
-        call. = FALSE
+      match_label <- ifelse(is.na(hit_cand), "<province-only>", hit_cand)
+      cli::cli_abort(
+        "Multiple merchantability rows found for '{jurisdiction_std}' (match='{match_label}'). Make `merchcrit` unique."
       )
     }
 
@@ -193,15 +163,11 @@ get_merch_criteria <- function(
         has_species_rows &&
         !is.na(species_std) &&
         nzchar(species_std) &&
-        identical(hit_cand, "ALL")
+        identical(hit_cand, "ALL") && species_std != "ALL"
     ) {
-      warning(
-        sprintf(
-          "No species/genus match for '%s' in %s; using fallback Species='ALL'.",
-          species_std,
-          jurisdiction_std
-        ),
-        call. = FALSE
+      cli::cli_warn(
+        "No species/genus match for '{species_std}' in {jurisdiction_std}; using fallback Species='ALL'.",
+        class = "ctae_merch_criteria_fallback"
       )
     }
 
@@ -231,16 +197,15 @@ get_merch_criteria <- function(
   # If species missing in BC, fall back to ALL (warn)
   if (is.na(species_std) || !nzchar(species_std)) {
     if (isTRUE(verbose)) {
-      warning(
+      cli::cli_warn(
         "For jurisdiction 'BC', `species` was not provided; using BC fallback Species='ALL'.",
-        call. = FALSE
+        class = "ctae_merch_criteria_fallback"
       )
     }
     species_std <- "ALL"
   }
 
-  spp <- species_to_spp(species_std)
-  candidates <- unique(stats::na.omit(c(species_std, spp, "ALL")))
+  candidates <- unique(c(.species_lookup_candidates(species_std), "ALL"))
 
   lookup_once <- function(bg) {
     for (cand in candidates) {
@@ -265,28 +230,18 @@ get_merch_criteria <- function(
   }
 
   if (nrow(res$hit) == 0) {
-    stop(
-      sprintf(
-        paste0(
-          "No merchantability criteria found for BC with species='%s' and BEC_group='%s'. ",
-          "Tried candidates: %s. Ensure `merchcrit` includes at least ('BC','ALL','UNKNOWN')."
-        ),
-        species_std,
-        bec_group_eff,
-        paste(candidates, collapse = ", ")
+    cli::cli_abort(
+      c(
+        "No merchantability criteria found for BC with species='{species_std}' and BEC_group='{bec_group_eff}'.",
+        "i" = "Tried candidates: {paste(candidates, collapse = ', ')}. Ensure `merchcrit` includes at least ('BC','ALL','UNKNOWN')."
       ),
-      call. = FALSE
+      class = "ctae_missing_merch_criteria"
     )
   }
 
   if (nrow(res$hit) > 1) {
-    stop(
-      sprintf(
-        "Multiple merchantability rows found for BC (BEC_group='%s', match='%s'). Make `merchcrit` unique.",
-        res$bg,
-        res$cand
-      ),
-      call. = FALSE
+    cli::cli_abort(
+      "Multiple merchantability rows found for BC (BEC_group='{res$bg}', match='{res$cand}'). Make `merchcrit` unique."
     )
   }
 
@@ -303,11 +258,19 @@ get_merch_criteria <- function(
           msgs,
           "bec_zone missing; using conservative BC 'UNKNOWN' utilization."
         )
-      } else {
+      } else if (is.na(bec_group)) {
         msgs <- c(
           msgs,
           sprintf(
             "bec_zone '%s' could not be mapped; using conservative BC 'UNKNOWN' utilization.",
+            bec_zone
+          )
+        )
+      } else {
+        msgs <- c(
+          msgs,
+          sprintf(
+            "bec_zone '%s' has no matching utilization rule; using conservative BC 'UNKNOWN' utilization.",
             bec_zone
           )
         )
@@ -325,7 +288,9 @@ get_merch_criteria <- function(
       )
     }
 
-    if (length(msgs) > 0) warning(paste(msgs, collapse = " "), call. = FALSE)
+    if (length(msgs) > 0) {
+      cli::cli_warn("{paste(msgs, collapse = ' ')}", class = "ctae_merch_criteria_fallback")
+    }
   }
 
   tibble::tibble(
@@ -334,6 +299,13 @@ get_merch_criteria <- function(
     stumpht_m = as.numeric(hit$StumpHT) / 100,
     topdbh_cm = as.numeric(hit$TopDBH),
     mindbh_cm = as.numeric(hit$MinDBH)
+  )
+}
+
+.abort_missing_merch_criteria <- function(jurisdiction) {
+  cli::cli_abort(
+    "No merchantability criteria found for jurisdiction '{jurisdiction}'.",
+    class = "ctae_missing_merch_criteria"
   )
 }
 

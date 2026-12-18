@@ -1,52 +1,21 @@
 # Operation contracts describe engine inputs, not automatic scientific eligibility.
 .si_engine_contracts <- function() {
-  tibble::tribble(
-    ~engine, ~source_locator,
-    "si_buckman2006", "R/si_buckman2006.R:19-130",
-    "si_carmean1989", "R/si_carmean1989.R:7-129",
-    "si_carmean1996", "R/si_carmean1996.R:12-138",
-    "si_carmeanhahn1981", "R/si_carmeanhahn1981.R:12-128",
-    "si_cieszewskibella1991", "R/si_cieszewskibella1991.R:10-130",
-    "si_kerbowling1991", "R/si_kerbowling1991.R:23-165",
-    "si_lundgrendolid1970", "R/si_lundgrendolid1970.R:21-167",
-    "si_nigh2000", "R/si_nigh2000.R:10-134",
-    "si_nigh2000_gi", "R/si_nigh2000_gi.R:6-102",
-    "si_nighcourtin1998", "R/si_nighcourtin1998.R:9-132",
-    "si_huang1994", "R/si_huang1994.R:11-153",
-    "si_augerward2021", "R/si_augerward2021.R:11-147",
-    "si_pregent2010", "R/si_pregent2010.R:11-130",
-    "si_pregent2016", "R/si_pregent2016.R:11-130",
-    "si_sharma2021", "R/si_sharma2021.R:10-165",
-    "si_sharmaparton2018a", "R/si_sharmaparton2018a.R:9-148",
-    "si_sharmaparton2018b", "R/si_sharmaparton2018b.R:9-147",
-    "si_sharmaparton2019", "R/si_sharmaparton2019.R:9-155",
-    "si_sharma2015", "R/si_sharma2015.R:9-153",
-    "si_parresolvissage1998", "R/si_parresolvissage1998.R:9-138",
-    "si_payandeh1974", "R/si_payandeh1974.R:6-155",
-    "si_sharmareid2018", "R/si_sharmareid2018.R:10-136",
-    "si_sharma2022", "R/si_sharma2022.R:10-148",
-    "si_lafleche2013", "R/si_lafleche2013.R:14-199",
-    "si_scottvoorhis1986", "R/si_scottvoorhis1986.R:17-176",
-    "si_thrower1994", "R/si_thrower1994.R:11-126",
-    "si_hugarcia2009", "R/si_hugarcia2009.R:12-150",
-    "si_nigh1997", "R/si_nigh1997.R:12-100",
-    "si_nigh2002", "R/si_nigh2002.R:10-112",
-    "si_cieszewski1993", "R/si_cieszewski1993.R:17-119",
-    "si_goudie1984", "R/si_goudie1984.R:10-124",
-    "si_nigh2004", "R/si_nigh2004.R:12-133",
-    "si_nigh2009", "R/si_nigh2009.R:10-160",
-    "si_carmean2006", "R/si_carmean2006.R:11-145",
-    "si_carmean2001", "R/si_carmean2001.R:10-131",
-    "si_goelz1992", "R/si_goelz1992.R:9-128",
-    "si_nigh2017", "R/si_nigh2017.R:11-116",
-    "si_batho2014", "R/si_batho2014.R:11-140",
-    "si_nigh1998", "R/si_nigh1998.R:10-113",
-    "si_nigh1998_gi", "R/si_nigh1998_gi.R:8-90",
-    "si_alemdag1991", "R/si_alemdag1991.R:3-105",
-    "si_brisco2002", "R/si_brisco2002.R:10-107",
-    "si_chenklinka2000", "R/si_chenklinka2000.R:11-144",
-    "si_huang2009", "R/si_huang2009.R:10-166",
-    "si_huang2026", "R/si_huang2026.R:10-214"
+  engines <- c(
+    "si_buckman2006", "si_carmean1989", "si_carmean1996", "si_carmeanhahn1981",
+    "si_cieszewskibella1991", "si_kerbowling1991", "si_lundgrendolid1970",
+    "si_nigh2000", "si_nigh2000_gi", "si_nighcourtin1998", "si_huang1994",
+    "si_augerward2021", "si_pregent2010", "si_pregent2016", "si_sharma2021",
+    "si_sharmaparton2018a", "si_sharmaparton2018b", "si_sharmaparton2019", "si_sharma2015",
+    "si_parresolvissage1998", "si_payandeh1974", "si_sharmareid2018", "si_sharma2022",
+    "si_lafleche2013", "si_scottvoorhis1986", "si_thrower1994", "si_hugarcia2009",
+    "si_nigh1997", "si_nigh2002", "si_cieszewski1993", "si_goudie1984", "si_nigh2004",
+    "si_nigh2009", "si_carmean2006", "si_carmean2001", "si_goelz1992", "si_nigh2017",
+    "si_batho2014", "si_nigh1998", "si_nigh1998_gi", "si_alemdag1991", "si_brisco2002",
+    "si_chenklinka2000", "si_huang2009", "si_huang2026"
+  )
+  tibble::tibble(
+    engine = engines,
+    source_locator = paste0("R/", engines, ".R (", engines, " signature and input validation)")
   )
 }
 
@@ -74,8 +43,7 @@
 .si_variant_args <- function(row) {
   args <- row$fixed_args[[1]][row$fixed_arg_roles[[1]] == "variant"]
   if (length(args) == 0L) args <- list()
-  # These legacy IDs denote the native fit, not every mode of their engines.
-  if (row$model_id == "nigh2009") args$variant <- 1
+  # This legacy ID denotes the non-climate fit, not every mode of its engine.
   if (row$model_id == "huang2026") args$variant <- "non_climate"
   args
 }
@@ -103,7 +71,7 @@
     "index_age", "selector", "Site-index reference age basis; the input age is always total age.",
     "convert_to_total_age", "logical", "FALSE accepts total age directly; TRUE accepts BHA and adds source-estimated YTBH internally. SI50 always uses total age; legacy IDs do not identify the input age basis.",
     "natural_subregion", "code", "Alberta natural-region group; All selects provincial parameters, not unrestricted applicability.",
-    "bec_zone", "code", "Optional BEC coefficient mode for Nigh2002/2004; ignored with a warning by the fixed Nigh2009 base fit.",
+    "bec_zone", "code", "Sampled BC zone selects local coefficients. Nigh (2002/2004) use the base fit for other valid or missing zones.",
     "ecological_region", "code", "Quebec ecological region; part of an exact joint species-region-subregion-type key.",
     "ecological_type", "code", "Quebec ecological type; part of the exact joint ecological key.",
     "ecological_subregion", "code", "Quebec ecological subregion; required only for keys without a missing-subregion parameter row.",
@@ -179,7 +147,14 @@
         if (arg %in% c("MAP", "MWMT", "MAP_normal", "MWMT_normal")) {
           role <- if (row$model_id == "huang2026_climate") "required" else "forbidden"
         }
-        add(arg, role, opts$units[[j]], opts$definition[[j]])
+        definition <- opts$definition[[j]]
+        if (row$model_id == "nigh2009" && arg %in% c("variant", "bec_zone")) {
+          definition <- paste(
+            "si() selects variant 3 for ICH, IDF and SBS, or variant 2 otherwise",
+            "where the model is eligible. Direct calls retain variant 1 as the default."
+          )
+        }
+        add(arg, role, opts$units[[j]], definition)
       })
       conditional <- constraints[
         constraints$model_id == row$model_id & constraints$operation == operation &
@@ -253,9 +228,23 @@
       }
       if (row$model_id %in% c("nigh2002", "nigh2004")) {
         out[[length(out) + 1L]] <- add(
-          "zone-coefficients", "bec_zone", "discrete_support", row$subregion_scope[[1]],
-          "When supplied, use one of these BEC coefficient sets; NULL retains the native base/province-wide fit."
+          "zone-coefficients", "bec_zone", "discrete_support",
+          c(names(.bc_bec_regions), if (row$model_id == "nigh2004") "PROV"),
+          "Sampled zones use their own coefficients; other valid or missing zones use the native base/province-wide fit."
         )
+      }
+      if (row$model_id == "nigh2004") {
+        limits <- .nigh2004_juvenile_ages()
+        for (species in names(limits)) {
+          upper <- limits[[species]]
+          out[[length(out) + 1L]] <- add(
+            paste0("juvenile-age-", species), "age", "published_recommendation",
+            list(upper = upper),
+            paste0("Total age for Nigh (2004) ", species, " exceeds the package's juvenile limit of ", upper, " years."),
+            "warning", selectors = list(species = species),
+            source_locator = "R/si_nigh2004.R; Nigh 2004 RR25 p. 2 (juvenile age ranges by species)"
+          )
+        }
       }
       if (row$engine == "si_lafleche2013") {
         pars <- .get_internal_data("parameters_QC_IQS2013")
@@ -265,15 +254,21 @@
           dplyr::transmute(
             species = .data$Species, ecological_region = .data$region_ecologique,
             ecological_subregion = dplyr::na_if(.data$subregion_ecologique, ""),
-            ecological_type = .data$type_ecologique, equation_used = .data$equation_used
+            ecological_type = .data$type_ecologique,
+            unsupported_form = dplyr::case_when(
+              .data$equation_used == "LOGIST3" ~ "LOGIST3",
+              is.na(.data$b1) ~ "unpublished asymptote"
+            )
           )
+        key_cols <- setdiff(names(keys), "unsupported_form")
+        supported <- keys[is.na(keys$unsupported_form), key_cols]
         out[[length(out) + 1L]] <- add(
           "ecological-key-support", "ecological_region", "discrete_support",
-          keys[keys$equation_used != "LOGIST3", setdiff(names(keys), "equation_used")],
+          supported,
           "Exact joint keys, including explicit missing subregions; not a Cartesian product of allowed codes.",
-          source_locator = "R/si_lafleche2013.R:264-325; parameters_QC_IQS2013"
+          source_locator = "R/si_lafleche2013.R (.lafleche2013_prepare); parameters_QC_IQS2013"
         )
-        groups <- keys |>
+        groups <- supported |>
           dplyr::summarise(
             required = all(!is.na(.data$ecological_subregion)),
             subregions = list(unique(.data$ecological_subregion)),
@@ -286,16 +281,22 @@
             paste("subregion", paste(unlist(key), collapse = ":"), sep = ":"),
             "ecological_subregion", "conditional_key_requirement", groups$subregions[[j]],
             "This species-region-type key requires an exact ecological_subregion match.",
-            selectors = key, source_locator = "R/si_lafleche2013.R:264-325; parameters_QC_IQS2013"
+            selectors = key, source_locator = "R/si_lafleche2013.R (.lafleche2013_prepare); parameters_QC_IQS2013"
           )
         }
-        unsupported <- keys[keys$equation_used == "LOGIST3", ]
+        unsupported <- keys[!is.na(keys$unsupported_form), ]
         for (j in seq_len(nrow(unsupported))) {
+          form <- unsupported$unsupported_form[[j]]
+          definition <- if (form == "LOGIST3") {
+            "The retained LOGIST3 parameter row raises an error; no reconciled equation is implemented."
+          } else {
+            "The retained observed parameter row raises an error because its asymptote was not published."
+          }
           out[[length(out) + 1L]] <- add(
-            paste0("unsupported-logist3-", j), "ecological_type", "unsupported_key_form",
-            "LOGIST3", "The retained LOGIST3 parameter row raises an error; no reconciled equation is implemented.",
-            selectors = as.list(unsupported[j, setdiff(names(unsupported), "equation_used")]),
-            source_locator = "R/si_lafleche2013.R:397-405; parameters_QC_IQS2013"
+            paste0("unsupported-", if (form == "LOGIST3") "logist3-" else "asymptote-", j),
+            "ecological_type", "unsupported_key_form", form, definition,
+            selectors = as.list(unsupported[j, key_cols]),
+            source_locator = "R/si_lafleche2013.R; parameters_QC_IQS2013"
           )
         }
       }
@@ -303,7 +304,7 @@
         out[[length(out) + 1L]] <- add(
           "age-study-range", "age", "calibration_range", c(NA_real_, 180),
           "Upper studied age 180; lower calibration bound is not encoded. Older ages warn without clipping.",
-          "warning", source_locator = "R/si_huang2026.R:207-213"
+          "warning", source_locator = "R/si_huang2026.R (.huang2026_prepare age-range warning)"
         )
         if (row$model_id == "huang2026_climate") {
           climate_args <- c("MAP", "MWMT", "MAP_normal", "MWMT_normal")
@@ -312,7 +313,7 @@
               paste0("positive-", arg), arg, "mathematical_domain",
               list(lower = 0, lower_inclusive = FALSE, finite = TRUE),
               "Required positive finite numeric aggregate.",
-              source_locator = "R/si_huang2026.R:149-169"
+              source_locator = "R/si_huang2026.R (.huang2026_prepare)"
             )
           }
           pars <- .get_internal_data("parameters_Huang2026_climate")
@@ -324,7 +325,7 @@
                 c(pars[[paste0(arg, "_min")]][[j]], pars[[paste0(arg, "_max")]][[j]]),
                 "Observed species-specific climate range (Table 3.3); warns without clipping.",
                 "warning", selectors = list(species = pars$Species[[j]]),
-                source_locator = "R/si_huang2026.R:185-196; parameters_Huang2026_climate"
+                source_locator = "R/si_huang2026.R (.huang2026_prepare); parameters_Huang2026_climate"
               )
             }
             for (arg in c("MAP", "MWMT")) {
@@ -342,7 +343,7 @@
                   "Aggregate numeric values cannot verify the history; missing years must not be silently omitted."
                 ),
                 "not_enforced", selectors = list(species = pars$Species[[j]]),
-                source_locator = "R/si_huang2026.R:39-48; parameters_Huang2026_climate"
+                source_locator = "R/si_huang2026.R (climate parameter documentation); parameters_Huang2026_climate"
               )
             }
           }

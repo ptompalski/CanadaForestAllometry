@@ -25,6 +25,9 @@ of merchantability; merchantable volume is set to 0 when DBH is below the
 jurisdictional minimum DBH criterion.
 }
 \details{
+The logarithmic bias correction is applied only to the fits marked in
+Table 1 of the BEC-zone report.
+
 Kozak (1994) function parameters are available for the following species and
 BEC-zone combinations:
 
@@ -48,6 +51,15 @@ Species \tab BEC zones\cr
 \code{TSUG.SPP} \tab CWH, ESSF, ICH, IDF, MH, SBS\cr
 }
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_kozak94(

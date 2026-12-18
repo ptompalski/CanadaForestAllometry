@@ -17,16 +17,18 @@ hd(
 )
 }
 \arguments{
-\item{DBH}{Numeric vector. Diameter at breast height (cm).}
+\item{DBH}{Numeric vector. Diameter at breast height (cm); must be \verb{>= 0}.
+\code{NA} values return \code{NA} height.}
 
 \item{species}{Character vector. NFI species codes (e.g. \code{"PICE.MAR"}).}
 
 \item{jurisdiction}{Character vector. Province/territory code (e.g. \code{"ON"}).}
 
 \item{...}{Named predictors, using the \verb{hd_*()} argument names (e.g.
-\code{BA}, \code{HDOM}, \code{TPH}, \code{natural_subregion}, \code{ecoregion}). Each must have
-length 1 or \code{length(DBH)}; \code{NA} marks the predictor as unavailable for
-that tree. See \code{\link[=hd_model_registry]{hd_model_registry()}} for the predictors each model uses.}
+\code{BA}, \code{HDOM}, \code{TPH}, \code{natural_subregion}, \code{ecoregion}). Vectors are
+recycled to a common length with \code{DBH}, \code{species} and \code{jurisdiction}; \code{NA}
+marks the predictor as unavailable for that tree. See
+\code{\link[=hd_model_registry]{hd_model_registry()}} for the predictors each model uses.}
 
 \item{bec_zone}{Optional character vector. BC biogeoclimatic zone code
 (e.g. \code{"CWH"}, \code{"IDF"}), used to infer \code{bc_region}: \code{CWH}, \code{CDF}, \code{MH}
@@ -49,10 +51,15 @@ column with the registry model ID used.}
 }
 \value{
 If \code{pick_best = TRUE}, a tibble with one row per tree and column \code{height}
-(m), plus \code{model_id} if requested. Trees for which no model is eligible or
-succeeds get \code{NA} (with a warning). Warnings are also issued when a
-plantation tree uses a natural-stand model, or when a coastal- or
-interior-only BC model is used without \code{bec_zone}/\code{bc_region}.
+(m), plus \code{model_id} if requested. Rows with \code{NA} in \code{DBH}, \code{species} or
+\code{jurisdiction} return \code{NA} height silently; non-missing trees for which no
+model is eligible or succeeds get \code{NA} with a warning. Zero-length inputs
+return a zero-row tibble (or \code{list()} when \code{pick_best = FALSE}). Warnings
+are also issued when a plantation tree uses a natural-stand model, or when a
+coastal- or interior-only BC model is used without \code{bec_zone}/\code{bc_region}.
+Temesgen (2004) also warns when used in a supplied BEC zone outside \code{IDF}.
+Extrapolation warnings refer to original input rows and only to predictions
+that are returned.
 
 If \code{pick_best = FALSE}, a list with one tibble per tree containing the
 outputs of every successful candidate model (\code{height}, and optionally
@@ -83,13 +90,21 @@ interior BC only (see \code{bc_region} in \code{\link[=hd_model_registry]{hd_mod
 restricted to trees in that region when \code{bec_zone} or \code{bc_region} is
 given. When neither is given, they remain eligible and a warning is
 issued if one is used.
-\item Required predictors: every required predictor of the model (see
-\code{\link[=get_hd_model_info]{get_hd_model_info()}}) must be supplied in \code{...} and non-missing for the
-tree. Optional predictors (e.g. a region code) are passed on when
-non-missing.
-\item Ranking: among eligible models the highest \code{rank} is used. If the
-model fails for a tree (e.g. a species-specific predictor is missing, or
-a region code is not recognised), the next-ranked model is tried.
+\item Required predictors: the tree must have all the model's required
+predictors, including those specific to its species (see
+\code{\link[=find_hd_models]{find_hd_models()}}). Optional predictors (e.g. a region code) are passed
+on when non-missing.
+\item Ranking: among eligible models the highest adjusted \code{rank} is used.
+Alberta black spruce prefers Huang (2016) to Huang (2009) unless the
+Lower Foothills subregion is supplied. Ontario tamarack and eastern
+hemlock prefer Eslamdoust M4 to M5, because M5 uses an inferred
+coefficient for tamarack and had higher validation bias for hemlock.
+The uncalibrated Rijal NLME fit is available only through \code{\link[=hd_rijal2012]{hd_rijal2012()}}.
+If the model cannot predict a valid height for a tree (e.g. a class
+code is not covered for that species, or extrapolation yields a height
+below breast height), the next-ranked model is tried. Invalid
+predictor types, out-of-domain bounds or unrecognised region/class codes
+raise an error upfront.
 }
 }
 
@@ -97,17 +112,18 @@ a region code is not recognised), the next-ranked model is tried.
 
 \itemize{
 \item Predictor definitions differ between sources. For example, basal
-area (\code{BA}) may be all-species or species-specific and computed with
-different minimum DBH thresholds; dominant height (\code{HDOM}) is defined
-differently by each source. \code{hd()} passes the same value to every
-model, so check the definitions with \code{\link[=get_hd_model_info]{get_hd_model_info()}} before
-supplying stand-level predictors.
+area (\code{BA}) is all-species stand basal area (computed with different
+minimum DBH thresholds across sources), whereas species-specific stand
+predictors use dedicated names (\code{BA_species}, \code{HDOM_species}); dominant
+height (\code{HDOM}) is defined differently by each source. \code{hd()} passes
+each argument to every model that uses it, so check the definitions with
+\code{\link[=get_hd_model_info]{get_hd_model_info()}} before supplying stand-level predictors.
 \item The ranking is a pragmatic default (more stand information, newer
 and more local models are preferred). If you require a specific model,
 call the \verb{hd_*()} function directly.
 \item Run with \code{pick_best = FALSE} during exploratory analyses to inspect
 which models are eligible and how sensitive results are to model choice.
-\item Models' out-of-range warnings are passed through unchanged; their
+\item Out-of-range warnings are reported for returned predictions; models'
 informational messages (e.g. which internal variant was used) are
 suppressed, since \code{model_id} reports the model used.
 }

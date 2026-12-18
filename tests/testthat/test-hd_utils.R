@@ -95,3 +95,11 @@ test_that(".hd_cr_stand evaluates the stand-level Chapman-Richards form", {
   expect_equal(h[2], 1.3 + 2 * 20^0.5 * (1 - exp(-0.05 * 100^0.1 * 10))^1.2)
   expect_true(is.na(h[3]))
 })
+
+test_that(".hd_cr_stand rejects NaN from overflow with complete inputs", {
+  expect_error(
+    .hd_cr_stand(DBH = 0, HDOM = 20, BA = 1e-300, TPH = 1e300,
+                 a0 = 2, a1 = 0.5, a2 = 0.05, a3 = 0.1, a4 = 1.2),
+    class = "ctae_hd_domain_error"
+  )
+})

@@ -14,7 +14,8 @@
 #'
 #' Merchantable volume in Nigh (2016) is defined as total volume minus stump
 #' (0.3 m) and top volume above a 4 cm inside-bark diameter threshold (fixed
-#' definition in the original report).
+#' definition in the original report). If the two fitted equations cross,
+#' the merchantable estimate is capped at total volume.
 #'
 #' @param DBH Numeric vector of diameter at breast height (cm).
 #' @param height Numeric vector of total tree height (m).
@@ -22,11 +23,13 @@
 #' @param bec_zone Character scalar or vector defining the spatial stratum for
 #'   the coefficients. Can be \code{"Coast"} / \code{"Interior"} or a BEC zone code
 #'   (e.g., \code{"CWH"}, \code{"ICH"}, \code{"BWBS"}). Must have length 1 or the
-#'   same length as \code{DBH}.
+#'   same length as \code{DBH}. Case and surrounding whitespace are ignored.
 #'
 #' @details
 #' Nigh (2016) function parameters are available for the following species and
-#' \code{bec_zone} combinations:
+#' \code{bec_zone} combinations. When no BEC fit exists, supply \code{"Coast"}
+#' or \code{"Interior"} explicitly if the appropriate regional fit is available;
+#' the function does not choose a region automatically.
 #'
 #' \tabular{ll}{
 #' Species \tab Supported \code{bec_zone} values\cr
@@ -35,14 +38,14 @@
 #' \code{ACER.MAC} \tab Coast, CWH\cr
 #' \code{ALNU.RUB} \tab Coast, CWH\cr
 #' \code{BETU.PAP} \tab BWBS, ICH, IDF, Interior, SBS\cr
-#' \code{CHAM.NOO} \tab Coast\cr
+#' \code{CHAM.NOO} \tab Coast, CWH\cr
 #' \code{LARI.SPP} \tab BWBS, ESSF, ICH, IDF, Interior, MS\cr
-#' \code{PICE.SIT} \tab Coast\cr
-#' \code{PICE.SPP} \tab Interior\cr
+#' \code{PICE.SIT} \tab Coast, CWH\cr
+#' \code{PICE.SPP} \tab BWBS, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB\cr
 #' \code{PINU.ALB} \tab ESSF, Interior\cr
-#' \code{PINU.CON} \tab Coast, Interior\cr
-#' \code{PINU.MON} \tab Coast, Interior\cr
-#' \code{PINU.PON} \tab Interior\cr
+#' \code{PINU.CON} \tab BWBS, Coast, CWH, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB\cr
+#' \code{PINU.MON} \tab Coast, CWH, ICH, IDF, Interior\cr
+#' \code{PINU.PON} \tab ICH, IDF, Interior, PP\cr
 #' \code{POPU.TRE} \tab BWBS, ICH, IDF, Interior, SBS\cr
 #' \code{POPU.TRI} \tab BWBS, Coast, CWH, ICH, IDF, Interior, SBS\cr
 #' \code{PSEU.MEN} \tab CDF, Coast, CWH, ESSF, ICH, IDF, Interior, MS, PP, SBS\cr
@@ -79,34 +82,33 @@
 #'   bec_zone = c("Coast", "ICH", "Interior")
 #' )
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_nigh2016 <- function(DBH, height, species, bec_zone) {
-  n <- length(DBH)
-
-  if (length(height) != n || length(species) != n) {
-    rlang::abort("DBH, height, and species must have the same length.")
-  }
   if (missing(bec_zone)) {
     rlang::abort(
       "bec_zone is required for vol_nigh2016() (e.g., 'Coast', 'Interior', or a BEC zone)."
     )
   }
-  if (!(length(bec_zone) %in% c(1, n))) {
-    rlang::abort("bec_zone must have length 1 or the same length as DBH.")
-  }
+  .volume_predict(
+    .vol_nigh2016, DBH = DBH, height = height, species = species, bec_zone = bec_zone
+  )
+}
 
-  # recycle scalar bec_zone
-  if (length(bec_zone) == 1) {
-    bec_zone <- rep(bec_zone, n)
-  }
+.vol_nigh2016 <- function(DBH, height, species, bec_zone, .rows) {
+  n <- length(DBH)
+
+  bec_zone <- toupper(trimws(bec_zone))
+  bec_zone[bec_zone %in% "COAST"] <- "Coast"
+  bec_zone[bec_zone %in% "INTERIOR"] <- "Interior"
 
   species_std <- standardize_species_code(species)
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_nigh2016() failed for row ",
-      i,
+      .rows[i],
       " (species=",
       species_std[i],
       ", bec_zone=",
@@ -117,7 +119,7 @@ vol_nigh2016 <- function(DBH, height, species, bec_zone) {
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- outputs ----
@@ -145,7 +147,8 @@ vol_nigh2016 <- function(DBH, height, species, bec_zone) {
 
   if (nrow(params_tbl) == 0) {
     rlang::abort(
-      "No parameters returned by get_volume_params(model_id='regional_nigh2016')."
+      "No parameters returned by get_volume_params(model_id='regional_nigh2016').",
+      class = "ctae_missing_volume_params"
     )
   }
 
@@ -162,19 +165,6 @@ vol_nigh2016 <- function(DBH, height, species, bec_zone) {
     dbh <- DBH[i]
     ht <- height[i]
 
-    if (is.na(dbh) || is.na(ht) || !is.finite(dbh) || !is.finite(ht)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (ht <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-    if (ht < 1.3) {
-      abort_i(i, "height must be >= 1.3 m (model requirement).")
-    }
-
     p <- params_tbl |>
       dplyr::filter(
         .data$.species_key == species_std[i],
@@ -184,7 +174,8 @@ vol_nigh2016 <- function(DBH, height, species, bec_zone) {
     if (nrow(p) == 0) {
       abort_i(
         i,
-        "No Nigh2016 parameters found for this species + bec_zone (regional_nigh2016)."
+        "No Nigh2016 parameters found for this species + bec_zone (regional_nigh2016).",
+        class = "ctae_missing_volume_params"
       )
     }
 
@@ -248,7 +239,7 @@ vol_nigh2016 <- function(DBH, height, species, bec_zone) {
     # nocov end
 
     vol_total[i] <- vt
-    vol_merch[i] <- vm
+    vol_merch[i] <- min(vm, vt)
   }
 
   dplyr::tibble(

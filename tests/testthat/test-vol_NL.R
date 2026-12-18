@@ -71,10 +71,10 @@ testthat::test_that("vol_nl validates lengths and subregion inputs", {
   testthat::expect_error(
     CanadaForestAllometry::vol_nl(
       DBH = c(10, 20),
-      height = 20,
+      height = c(20, 21, 22),
       species = "PICE.MAR"
     ),
-    "must have the same length",
+    "Incompatible input lengths",
     ignore.case = TRUE
   )
 
@@ -89,12 +89,12 @@ testthat::test_that("vol_nl validates lengths and subregion inputs", {
     "Invalid NL district",
     ignore.case = TRUE
   )
+  for (district in list(2.7, "2.7")) {
+    expect_error(vol_nl(20, 20, "PICE.MAR", district), class = "ctae_invalid_volume_subregion")
+  }
 
-  testthat::expect_error(
-    CanadaForestAllometry::vol_nl(20, 20, "PICE.MAR", district = NA),
-    "Invalid NL district",
-    ignore.case = TRUE
-  )
+  out <- CanadaForestAllometry::vol_nl(20, 20, "PICE.MAR", district = NA)
+  testthat::expect_true(all(is.na(out[1, ])))
 })
 
 testthat::test_that("vol_nl returns tibble with expected columns and vectorizes", {
@@ -299,8 +299,6 @@ testthat::test_that("vol_nl works across many Species/Subregion combinations (sm
 
 
 testthat::test_that("NL model matches NX-242 Appendix I for total + gross merchantable", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
       jurisdiction = "NL",
@@ -313,7 +311,7 @@ testthat::test_that("NL model matches NX-242 Appendix I for total + gross mercha
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   r3 <- function(x) round(x, 3)
@@ -333,8 +331,6 @@ testthat::test_that("NL model matches NX-242 Appendix I for total + gross mercha
 })
 
 testthat::test_that("NL model constrains net volume to >= 95% of gross (internal policy)", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
       jurisdiction = "NL",
@@ -347,7 +343,7 @@ testthat::test_that("NL model constrains net volume to >= 95% of gross (internal
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   x_abba <- vol_nl(20, 15, "ABIE.BAL", district = 12, keep_net = TRUE)
@@ -376,8 +372,6 @@ testthat::test_that("NL model constrains net volume to >= 95% of gross (internal
 
 
 testthat::test_that("NL Honer-based model matches reference total volume (confirmed independent calculation)", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
       jurisdiction = "NL",
@@ -390,7 +384,7 @@ testthat::test_that("NL Honer-based model matches reference total volume (confir
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   # C# reference (district 2):
@@ -428,7 +422,7 @@ testthat::test_that("NL Honer-based model random stress test: invariants hold (s
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   # ---- get params via internal helper (sysdata.rda aware) ----
@@ -483,8 +477,6 @@ testthat::test_that("NL Honer-based model random stress test: invariants hold (s
 
 
 testthat::test_that("District 19 is accepted but falls back to province model (C# behavior)", {
-  ns <- getNamespace("CanadaForestAllometry")
-
   # Make merch criteria deterministic and remove min DBH effect
   mock_get_merch_criteria <- function(jurisdiction, verbose = FALSE, ...) {
     tibble::tibble(
@@ -498,7 +490,7 @@ testthat::test_that("District 19 is accepted but falls back to province model (C
 
   testthat::local_mocked_bindings(
     get_merch_criteria = mock_get_merch_criteria,
-    .env = ns
+    .package = "CanadaForestAllometry"
   )
 
   # If the function mimics C#, District 19 uses province-wide parameters (ALL).
@@ -521,15 +513,15 @@ testthat::test_that("District 19 is accepted but falls back to province model (C
   testthat::expect_equal(b$vol_merchantable_gross, a$vol_merchantable_gross)
   testthat::expect_equal(b$vol_merchantable_net, a$vol_merchantable_net)
 })
-testthat::test_that("vol_nl row-level validation includes context for bad numeric inputs", {
+testthat::test_that("vol_nl rejects invalid numeric inputs", {
   testthat::expect_error(
     CanadaForestAllometry::vol_nl(
-      DBH = NA_real_,
+      DBH = Inf,
       height = 20,
       species = "PICE.MAR",
       district = "Province"
     ),
-    "failed for row 1.*finite numeric",
+    "DBH.*finite",
     ignore.case = TRUE
   )
 
@@ -540,7 +532,7 @@ testthat::test_that("vol_nl row-level validation includes context for bad numeri
       species = "PICE.MAR",
       district = "Province"
     ),
-    "failed for row 1.*DBH must be > 0",
+    "DBH.*> 0",
     ignore.case = TRUE
   )
 
@@ -551,7 +543,7 @@ testthat::test_that("vol_nl row-level validation includes context for bad numeri
       species = "PICE.MAR",
       district = "Province"
     ),
-    "failed for row 1.*height must be > 0",
+    "height.*>= 1\\.3",
     ignore.case = TRUE
   )
 })

@@ -122,7 +122,7 @@ si_alemdag1991 <- function(age, height = NULL, si = NULL) {
   assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
   # Height and site index must exceed breast height (1.30 m) for the model to be
   # defined; the reciprocal / power forms are otherwise non-finite.
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 1.3, allow_na = FALSE)
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   pars <- .alemdag1991_parameters()
 
@@ -159,10 +159,23 @@ si_alemdag1991 <- function(age, height = NULL, si = NULL) {
   b4 <- pars$b4
   b5 <- pars$b5
   a1 <- pars$base_age
+  upper <- 1.3 + b1^(1 / (1 - b2))
+  if (any(si >= upper)) {
+    cli::cli_abort("{.arg si} must be below the Alemdag model's upper site-index limit ({format(upper[[1]], digits = 8)} m).",
+                   class = "cfa_si_domain")
+  }
   sd <- si - 1.3
   b4s <- b4 * sd^b5
-  k <- 1 - (sd / (b1 * sd^b2))^(1 / b4s)
-  1.3 + b1 * sd^b2 * (1 - k^(age / a1))^b4s
+  log_s_ratio <- log(sd / (upper - 1.3))
+  near_upper <- si - upper > -(upper - 1.3) / 2
+  log_s_ratio[near_upper] <- log1p(
+    (si[near_upper] - upper[near_upper]) / (upper[near_upper] - 1.3)
+  )
+  log_u <- (1 - b2) * log_s_ratio / b4s
+  log_k <- .si_log1mexp(log_u)
+  out <- 1.3 + b1 * sd^b2 * (-expm1(log_k * (age / a1)))^b4s
+  out[age == a1] <- si[age == a1]
+  out
 }
 
 
@@ -176,10 +189,34 @@ si_alemdag1991 <- function(age, height = NULL, si = NULL) {
   c4 <- pars$c4
   c5 <- pars$c5
   a1 <- pars$base_age
+  lower <- 1.3 + c1^(-1 / (1 + c2))
+  if (any(height <= lower)) {
+    cli::cli_abort("{.arg height} must exceed the Alemdag inverse model's lower height limit ({format(lower[[1]], digits = 8)} m).",
+                   class = "cfa_si_domain")
+  }
   hd <- height - 1.3
   c4h <- c4 * hd^c5
-  m <- 1 - (1 / (c1 * hd^(1 + c2)))^(1 / c4h)
-  1.3 + 1 / (c1 * hd^c2 * (1 - m^(age / a1))^c4h)
+  log_u <- -(1 + c2) * log1p((height - lower) / (lower - 1.3)) / c4h
+  log_r <- log(age) - log(a1)
+  log_ratio <- numeric(length(hd))
+
+  # With m = 1 - u, Eq. [9] reduces to hd * (u / (1 - m^r))^c4h.
+  # When u and r*u are both tiny, the denominator is r*u to working precision.
+  tiny <- pmax(log_u, log_u + log_r) < log(.Machine$double.eps)
+  log_ratio[tiny] <- -log_r[tiny]
+  stable <- !tiny
+  r <- age / a1
+  log_m <- .si_log1mexp(log_u)
+  log_ratio[stable] <- log_u[stable] -
+    log(-expm1(r[stable] * log_m[stable]))
+  out <- 1.3 + exp(log(hd) + c4h * log_ratio)
+  out[age == a1] <- height[age == a1]
+  upper <- 1.3 + pars$b1^(1 / (1 - pars$b2))
+  if (any(is.finite(out) & (out <= 1.3 | out >= upper))) {
+    cli::cli_abort("Estimated site index is outside the Alemdag forward model's domain.",
+                   class = "cfa_si_domain")
+  }
+  out
 }
 
 

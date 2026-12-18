@@ -2,7 +2,7 @@
 #'
 #'
 #' @param DBH Numeric vector of diameter at breast height (cm).
-#' @param height Numeric vector of total tree height (m).
+#' @param height Numeric vector of total tree height (m), greater than 1.37 m.
 #' @param species Character vector of species codes
 #'
 #' @return A tibble with volumes (m^3): total and merchantable.
@@ -12,6 +12,8 @@
 #' Margaret Penner, refactored for CanadaForestAllometry
 #' (vectorized inputs, standardized species codes, and merchantability
 #' criteria via \code{\link{get_merch_criteria}}).
+#' The reference height for the fitted coefficients is 1.37 m (Report 176,
+#' Table 2). Balsam poplar uses the pooled \emph{Populus} fit from that table.
 #'
 #' @source
 #' Zakrzewski, W. T., Penner, M. (2013). \emph{A Comparison of Tree Stem Taper Models
@@ -33,25 +35,29 @@
 #'   species = c("PICE.MAR", "PINU.STR", "THUJ.OCC")
 #' )
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_zakrzewski2013 <- function(DBH, height, species) {
+  .volume_predict(
+    .vol_zakrzewski2013, DBH = DBH, height = height, species = species, .height_gt = 1.37
+  )
+}
+
+.vol_zakrzewski2013 <- function(DBH, height, species, .rows) {
   n <- length(DBH)
-  if (length(height) != n || length(species) != n) {
-    rlang::abort("DBH, height, and species must have the same length.")
-  }
 
   # Standardize to CanadaForestAllometry/NFI species codes (e.g., "PICE.MAR")
   species_std <- standardize_species_code(species)
 
   # ---- constants ----
-  BH <- 1.3
+  BH <- 1.37
   cons <- 0.00007854
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_zakrzewski2013() failed for row ",
-      i,
+      .rows[i],
       " (species=",
       species_std[i],
       ", DBH_cm=",
@@ -60,7 +66,7 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- internal: identify deciduous vs conifer from parameter availability ----
@@ -68,43 +74,17 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
     is.finite(chi) && chi > 0
   }
 
-  # ---- internal: compute s(H/DBH) using Table 1 mapping (conifers) ----
-  zak_compute_s_conifer_1 <- function(HDR, rho, species_nfi) {
-    # nocov start
-    # Defensive-only: callers validate positive, finite HDR and finite rho.
-    if (!is.finite(HDR) || HDR <= 0) {
-      return(NA_real_)
-    }
-    if (!is.finite(rho)) {
-      return(NA_real_)
-    }
-    # nocov end
-
-    s_form <- dplyr::case_when(
-      species_nfi %in%
-        c("ABIE.BAL", "PINU.BAN", "PINU.RES", "PICE.MAR") ~ "2 + rho*log(HDR)",
-      species_nfi %in% c("THUJ.OCC") ~ "1 + rho*HDR",
-      species_nfi %in% c("PINU.STR") ~ "1 + rho*exp(HDR)",
-      species_nfi %in% c("PICE.GLA") ~ "1 + HDR^rho",
-      TRUE ~ NA_character_
+  # Shape equation associated with the fitted parameter row (Table 2).
+  zak_compute_s_1 <- function(HDR, rho, s_form) {
+    s <- switch(
+      s_form,
+      constant = 2,
+      log = 2 + rho * log(HDR),
+      linear = 1 + rho * HDR,
+      exp = 1 + rho * exp(HDR),
+      power = 1 + HDR^rho,
+      NA_real_
     )
-
-    # nocov start
-    # Defensive fallback for species outside the explicit Table-1 mapping.
-    if (is.na(s_form)) {
-      s <- 1 + HDR^1.31
-    } else if (s_form == "2 + rho*log(HDR)") {
-      s <- 2 + rho * log(HDR)
-    } else if (s_form == "1 + rho*HDR") {
-      s <- 1 + rho * HDR
-    } else if (s_form == "1 + rho*exp(HDR)") {
-      s <- 1 + rho * exp(HDR)
-    } else if (s_form == "1 + HDR^rho") {
-      s <- 1 + HDR^rho
-    } else {
-      s <- NA_real_
-    }
-    # nocov end
 
     if (is.finite(s) && s > 3) {
       s <- 2
@@ -358,7 +338,7 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
       dplyr::mutate(.species_key = .x)
   )
 
-  need_p <- c(".species_key", "delta", "nu", "rho", "beta", "gamma", "chi")
+  need_p <- c(".species_key", "Species", "delta", "nu", "rho", "beta", "gamma", "chi", "s_form")
   miss_p <- setdiff(need_p, names(param_cache))
   if (length(miss_p) > 0) {
     rlang::abort(paste0(
@@ -370,7 +350,10 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
   p_idx <- match(species_std, param_cache$.species_key)
   if (anyNA(p_idx)) {
     i_bad <- which(is.na(p_idx))[1]
-    abort_i(i_bad, "No Zakrzewski2013 parameters found for this species.")
+    abort_i(
+      i_bad, "No Zakrzewski2013 parameters found for this species.",
+      class = "ctae_missing_volume_params"
+    )
   }
 
   delta_vec <- param_cache$delta[p_idx]
@@ -388,20 +371,6 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
   for (i in seq_len(n)) {
     dbh <- DBH[i]
     H <- height[i]
-
-    # ---- basic input validation ----
-    if (is.na(dbh) || is.na(H) || !is.finite(dbh) || !is.finite(H)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (H <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-    if (H < BH) {
-      H <- BH
-    }
 
     # ---- merchantability criteria ----
     stumpht <- stumpht_vec[i]
@@ -455,21 +424,13 @@ vol_zakrzewski2013 <- function(DBH, height, species) {
     # ---- compute HDR and s ----
     HDR <- H / dbh
     # nocov start
-    # Unreachable with validated DBH > 0 and H clamped to >= BH.
+    # Defensive guard for overflow or underflow in the ratio.
     if (!is.finite(HDR) || HDR <= 0) {
       abort_i(i, "Invalid HDR (H/DBH).")
     }
     # nocov end
 
-    if (zak_is_deciduous_chi(chi)) {
-      s <- 2
-    } else {
-      s <- zak_compute_s_conifer_1(
-        HDR = HDR,
-        rho = rho,
-        species_nfi = species_std[i]
-      )
-    }
+    s <- zak_compute_s_1(HDR, rho, param_cache$s_form[p_idx[i]])
     # nocov start
     # Defensive-only: helper clamps/constructs positive finite `s` in valid domain.
     if (!is.finite(s) || s <= 0) {

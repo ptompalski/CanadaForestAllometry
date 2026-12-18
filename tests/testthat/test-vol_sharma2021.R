@@ -36,28 +36,6 @@ testthat::test_that("vol_sharma2021: recycling works like base rep(length.out = 
   testthat::expect_true(all(is.finite(out$vol_merchantable)))
 })
 
-testthat::test_that("vol_sharma2021: invalid geometry returns NA (non-positive or non-finite inputs)", {
-  out <- CanadaForestAllometry::vol_sharma2021(
-    DBH = c(30, 0, -5, NA, 25),
-    height = c(22, 22, 22, 22, Inf),
-    species = rep("PICE.MAR", 5)
-  )
-
-  # Row 1 valid
-  testthat::expect_true(is.finite(out$vol_total[1]))
-  testthat::expect_true(is.finite(out$vol_merchantable[1]))
-
-  # Others invalid -> NA
-  testthat::expect_true(is.na(out$vol_total[2]))
-  testthat::expect_true(is.na(out$vol_merchantable[2]))
-  testthat::expect_true(is.na(out$vol_total[3]))
-  testthat::expect_true(is.na(out$vol_merchantable[3]))
-  testthat::expect_true(is.na(out$vol_total[4]))
-  testthat::expect_true(is.na(out$vol_merchantable[4]))
-  testthat::expect_true(is.na(out$vol_total[5]))
-  testthat::expect_true(is.na(out$vol_merchantable[5]))
-})
-
 testthat::test_that("vol_sharma2021: merchantable and total are non-negative", {
   out <- CanadaForestAllometry::vol_sharma2021(
     DBH = c(5, 10, 20, 40),
@@ -137,4 +115,13 @@ testthat::test_that("vol_sharma2021: total volume is calculated for small trees 
 
   # Total volume should still be computed (positive) for valid DBH/height
   testthat::expect_true(all(out$vol_total > 0, na.rm = TRUE))
+})
+test_that("Sharma bounds merchantable volume without changing total volume", {
+  out <- vol_sharma2021(
+    c(10, 80, 4, 7), c(35, 15, 4, 5),
+    c("BETU.ALL", "ACER.SAH", "LARI.DEC", "THUJ.OCC")
+  )
+  expect_equal(out$vol_merchantable[1:2], out$vol_total[1:2])
+  expect_equal(out$vol_merchantable[3:4], c(0, 0))
+  expect_true(all(out$vol_total > 0))
 })

@@ -31,19 +31,19 @@ m5 <- tibble::tribble(
   "TSUG.CAN", 7.1026, 0.3904, 0.0602, -0.0686, 1.1816
 )
 
-hd <- function(...) suppressMessages(suppressWarnings(hd_eslamdoust2026(...)))
+hd_eslamdoust2026_quiet <- function(...) suppressMessages(suppressWarnings(hd_eslamdoust2026(...)))
 
 test_that("hd_eslamdoust2026 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "ACER.SAH")
+  out <- hd_eslamdoust2026_quiet(DBH = c(10, 20), species = "ACER.SAH")
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
   expect_identical(
-    hd(DBH = 10, species = "ACER.SAH", HDOM = 20, BA = 25, TPH = 1500, keep_model_id = TRUE)$model_id,
+    hd_eslamdoust2026_quiet(DBH = 10, species = "ACER.SAH", HDOM = 20, BA = 25, TPH = 1500, keep_model_id = TRUE)$model_id,
     "eslamdoust2026_m5"
   )
   expect_identical(
-    hd(c(10, NA), c("ACER.SAH", NA), keep_model_id = TRUE)$model_id,
+    hd_eslamdoust2026_quiet(c(10, NA), c("ACER.SAH", NA), keep_model_id = TRUE)$model_id,
     c("eslamdoust2026_m4", NA)
   )
   expect_identical(
@@ -63,9 +63,9 @@ test_that("variant is inferred from the stand predictors and reported once", {
   expect_no_message(hd_eslamdoust2026(20, "ACER.SAH"))
   expect_message(hd_eslamdoust2026(20, "ACER.SAH", 20, 25, 1500), "M5")
 
-  expect_error(hd(20, "ACER.SAH", HDOM = 20), "together")
-  expect_error(hd(20, "ACER.SAH", HDOM = 20, BA = 25), "TPH")
-  expect_error(hd(20, "ACER.SAH", BA = 25, TPH = 1500), "HDOM")
+  expect_error(hd_eslamdoust2026_quiet(20, "ACER.SAH", HDOM = 20), "together")
+  expect_error(hd_eslamdoust2026_quiet(20, "ACER.SAH", HDOM = 20, BA = 25), "TPH")
+  expect_error(hd_eslamdoust2026_quiet(20, "ACER.SAH", BA = 25, TPH = 1500), "HDOM")
 })
 
 test_that("hd_eslamdoust2026 recycles inputs and works inside mutate()", {
@@ -79,30 +79,30 @@ test_that("hd_eslamdoust2026 recycles inputs and works inside mutate()", {
   )
   expect_equal(
     res$height,
-    hd(trees$DBH, trees$species, trees$HDOM, trees$BA, trees$TPH)$height
+    hd_eslamdoust2026_quiet(trees$DBH, trees$species, trees$HDOM, trees$BA, trees$TPH)$height
   )
-  expect_equal(nrow(hd(c(10, 20, 30), "ACER.SAH", 20, 25, 1500)), 3L)
-  expect_error(hd(1:3, c("ACER.SAH", "PINU.STR")), "Incompatible")
-  expect_error(hd(1:3, "ACER.SAH", c(20, 22), 25, 1500), "Incompatible")
+  expect_equal(nrow(hd_eslamdoust2026_quiet(c(10, 20, 30), "ACER.SAH", 20, 25, 1500)), 3L)
+  expect_error(hd_eslamdoust2026_quiet(1:3, c("ACER.SAH", "PINU.STR")), "Incompatible")
+  expect_error(hd_eslamdoust2026_quiet(1:3, "ACER.SAH", c(20, 22), 25, 1500), "Incompatible")
 })
 
 test_that("hd_eslamdoust2026 validates inputs", {
-  expect_error(hd(-1, "ACER.SAH"), ">= 0")
-  expect_error(hd("10", "ACER.SAH"), "numeric")
-  expect_error(hd(Inf, "ACER.SAH"), "finite")
-  expect_error(hd(10, 1), "character")
-  expect_error(hd(10, "ACER.SAH", 0, 25, 1500), "HDOM")
-  expect_error(hd(10, "ACER.SAH", 20, 0, 1500), "BA")
-  expect_error(hd(10, "ACER.SAH", 20, 25, -5), "TPH")
-  expect_error(hd(10, "PICE.MAR"), "not covered")
-  expect_error(hd(10, "ACER.SAH", keep_model_id = NA), "keep_model_id")
+  expect_error(hd_eslamdoust2026_quiet(-1, "ACER.SAH"), ">= 0")
+  expect_error(hd_eslamdoust2026_quiet("10", "ACER.SAH"), "numeric")
+  expect_error(hd_eslamdoust2026_quiet(Inf, "ACER.SAH"), "finite")
+  expect_error(hd_eslamdoust2026_quiet(10, 1), "character")
+  expect_error(hd_eslamdoust2026_quiet(10, "ACER.SAH", 0, 25, 1500), "HDOM")
+  expect_error(hd_eslamdoust2026_quiet(10, "ACER.SAH", 20, 0, 1500), "BA")
+  expect_error(hd_eslamdoust2026_quiet(10, "ACER.SAH", 20, 25, -5), "TPH")
+  expect_error(hd_eslamdoust2026_quiet(10, "PICE.MAR"), "not covered")
+  expect_error(hd_eslamdoust2026_quiet(10, "ACER.SAH", keep_model_id = NA), "keep_model_id")
 })
 
 test_that("NA in any input returns NA height (incl. a3 = 0 species)", {
-  out <- hd(c(NA, 20), c("ACER.SAH", NA))
+  out <- hd_eslamdoust2026_quiet(c(NA, 20), c("ACER.SAH", NA))
   expect_true(all(is.na(out$height)))
   for (sp in c("ACER.SAH", "LARI.LAR", "TILI.AME")) {
-    out <- hd(
+    out <- hd_eslamdoust2026_quiet(
       DBH = c(NA, 20, 20, 20, 20),
       species = sp,
       HDOM = c(18, NA, 18, 18, 18),
@@ -119,17 +119,17 @@ test_that("predictions use the Table 4 (M4) and Table 5 (M5) coefficients", {
   DBH <- c(2.5, 10, 25, 50)
   for (i in seq_len(nrow(m4))) {
     r <- m4[i, ]
-    expect_equal(hd(DBH, r$species)$height, eq4(DBH, r$a0, r$a1, r$a2), info = r$species)
+    expect_equal(hd_eslamdoust2026_quiet(DBH, r$species)$height, eq4(DBH, r$a0, r$a1, r$a2), info = r$species)
   }
   for (i in seq_len(nrow(m5))) {
     r <- m5[i, ]
     expect_equal(
-      hd(DBH, r$species, 18, 30, 1800)$height,
+      hd_eslamdoust2026_quiet(DBH, r$species, 18, 30, 1800)$height,
       eq5(DBH, 18, 30, 1800, r$a0, r$a1, r$a2, r$a3, r$a4),
       info = r$species
     )
   }
-  expect_equal(hd(20, "ACERSAH"), hd(20, "ACER.SAH"))
+  expect_equal(hd_eslamdoust2026_quiet(20, "ACERSAH"), hd_eslamdoust2026_quiet(20, "ACER.SAH"))
 })
 
 # --- TIER: figure-read (no exact source benchmark) -----------------------------
@@ -148,22 +148,22 @@ test_that("M4 reproduces Fig. 3a curves (p. 226) within reading precision", {
     "TILI.AME", 10, 12.04, "TILI.AME", 23.25, 19.88, "TILI.AME", 43.80, 23.35,
     "TSUG.CAN", 20, 14.00, "TSUG.CAN", 31.55, 18.08, "TSUG.CAN", 60.79, 22.44
   )
-  h <- hd(fig3a$DBH, fig3a$species)$height
+  h <- hd_eslamdoust2026_quiet(fig3a$DBH, fig3a$species)$height
   expect_true(all(abs(h - fig3a$expected) <= 0.75))
 })
 
-test_that("corrected tamarack M5 curve is consistent with Fig. 3b", {
-  # Fig. 3b La line (stand inputs not stated); best-fitting HDOM within the
+test_that("corrected tamarack M5 curve is consistent with Fig. 3f", {
+  # Fig. 3f La line (stand inputs not stated); best-fitting HDOM within the
   # Table 1 range. a3 = 0, so BA and TPH are irrelevant.
   la <- tibble::tribble(
     ~DBH, ~expected,
     8, 9.18, 10, 10.65, 12, 11.86, 16.81, 14.17, 22, 15.87,
     26, 16.72, 31.03, 17.39, 35, 17.94, 37, 18.03
   )
-  h <- hd(la$DBH, "LARI.LAR", 15.2, 20, 3000)$height
+  h <- hd_eslamdoust2026_quiet(la$DBH, "LARI.LAR", 15.2, 20, 3000)$height
   expect_lt(sqrt(mean((h - la$expected)^2)), 1)
   # Near-flat curve of the printed value (0.9793) is not reproduced
-  expect_lt(hd(2.5, "LARI.LAR", 14.02, 21.85, 3175)$height, 5)
+  expect_lt(hd_eslamdoust2026_quiet(2.5, "LARI.LAR", 14.02, 21.85, 3175)$height, 5)
 })
 
 # --- behaviour / plausibility -------------------------------------------------
@@ -171,24 +171,24 @@ test_that("corrected tamarack M5 curve is consistent with Fig. 3b", {
 test_that("height starts at 1.3 m, increases with DBH and responds to HDOM", {
   d <- c(0, 0.5, seq(1, 80, by = 1))
   for (sp in m4$species) {
-    h4 <- hd(d, sp)$height
-    h5 <- hd(d, sp, 20, 25, 1500)$height
+    h4 <- hd_eslamdoust2026_quiet(d, sp)$height
+    h5 <- hd_eslamdoust2026_quiet(d, sp, 20, 25, 1500)$height
     expect_equal(h4[1], 1.3, info = sp)
     expect_equal(h5[1], 1.3, info = sp)
     expect_true(all(diff(h4) > 0) && all(diff(h5) > 0), info = sp)
     expect_true(all(h4 < 35) && all(h5 < 35), info = sp)
     # a1 > 0: taller with dominant height
-    expect_true(all(diff(hd(20, sp, c(6, 12, 20, 26), 25, 1500)$height) > 0), info = sp)
+    expect_true(all(diff(hd_eslamdoust2026_quiet(20, sp, c(6, 12, 20, 26), 25, 1500)$height) > 0), info = sp)
   }
 })
 
 test_that("BA/TPH response follows the sign of a3; none for tamarack and basswood", {
-  dens <- function(sp) hd(20, sp, 20, c(30, 30), c(500, 5000))$height
+  dens <- function(sp) hd_eslamdoust2026_quiet(20, sp, 20, c(30, 30), c(500, 5000))$height
   for (sp in c("ACER.SAH", "BETU.ALL", "FAGU.GRA")) expect_gt(diff(dens(sp)), 0)
   for (sp in c("PINU.STR", "THUJ.OCC", "TSUG.CAN")) expect_lt(diff(dens(sp)), 0)
   for (sp in c("LARI.LAR", "TILI.AME")) {
     expect_identical(diff(dens(sp)), 0)
-    expect_identical(diff(hd(20, sp, 20, c(10, 40), 1500)$height), 0)
+    expect_identical(diff(hd_eslamdoust2026_quiet(20, sp, 20, c(10, 40), 1500)$height), 0)
   }
 })
 
@@ -208,8 +208,8 @@ test_that("M4 and M5 agree broadly at Table 1 mean stand conditions", {
   d <- seq(2.5, 50, by = 2.5)
   for (i in seq_len(nrow(means))) {
     r <- means[i, ]
-    h4 <- hd(d, r$species)$height
-    h5 <- hd(d, r$species, r$HDOM, r$BA, r$TPH)$height
+    h4 <- hd_eslamdoust2026_quiet(d, r$species)$height
+    h5 <- hd_eslamdoust2026_quiet(d, r$species, r$HDOM, r$BA, r$TPH)$height
     expect_lt(max(abs(h4 - h5)), 3, label = r$species)
   }
 })

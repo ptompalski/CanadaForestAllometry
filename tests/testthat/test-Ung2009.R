@@ -44,8 +44,7 @@ testthat::test_that("Ung2009 validates inputs", {
       GDD = 1500,
       MAP = 800
     ),
-    "Age must be greater than 0",
-    fixed = TRUE
+    "age.*> 0"
   )
 
   testthat::expect_error(
@@ -55,8 +54,7 @@ testthat::test_that("Ung2009 validates inputs", {
       GDD = "bad",
       MAP = 800
     ),
-    "GDD and MAP must be numeric",
-    fixed = TRUE
+    "GDD.*numeric"
   )
 
   testthat::expect_error(
@@ -66,18 +64,68 @@ testthat::test_that("Ung2009 validates inputs", {
       GDD = 1500,
       MAP = 800
     ),
-    "Species must be a character string",
-    fixed = TRUE
+    "species.*character vector"
   )
 
   testthat::expect_error(
     CanadaForestAllometry::Ung2009(
-      species = "NOT.A.SPP",
+      species = "XXXX.SPP",
       age = 1:5,
       GDD = 1500,
       MAP = 800
     ),
-    "Invalid species",
-    fixed = TRUE
+    "Species not covered"
+  )
+})
+
+test_that("Ung2009 preserves row alignment across species and predictor vectors", {
+  batch <- Ung2009(
+    c(30, 40, 50),
+    c("ABIEBAL", "PICE.MAR", "ABIE.BAL"),
+    1500,
+    c(750, 800, 900)
+  )
+  expected <- dplyr::bind_rows(
+    Ung2009(30, "ABIE.BAL", 1500, 750),
+    Ung2009(40, "PICE.MAR", 1500, 800),
+    Ung2009(50, "ABIE.BAL", 1500, 900)
+  )
+  expect_equal(batch, expected)
+  expect_equal(Ung2009(30, c("ABIE.BAL", "PICE.MAR"), 1500, 800)$age, c(30, 30))
+  expect_error(
+    Ung2009(30:32, "PICE.MAR", c(1200, 1500), 800),
+    "Incompatible input lengths"
+  )
+})
+
+test_that("Ung2009 handles missing and empty records without accepting nonfinite predictors", {
+  one <- Ung2009(30, "PICE.MAR", 1500, 800)
+  expect_identical(Ung2009(numeric(), "PICE.MAR", 1500, 800), one[0, ])
+  mixed <- Ung2009(
+    c(30, NA_real_, 30),
+    c("PICE.MAR", "PICE.MAR", NA),
+    1500,
+    800
+  )
+  expect_identical(mixed[1, ], one)
+  expect_true(all(is.na(mixed[2:3, -1])))
+  expect_error(Ung2009(Inf, "PICE.MAR", 1500, 800), "finite")
+  expect_error(Ung2009(30, "PICE.MAR", NaN, 800), "finite")
+})
+
+test_that("Ung2009 warns on the uncertified legacy maple selector", {
+  expect_warning(
+    out <- Ung2009(50, "ACER.SAC", 1500, 800),
+    class = "ctae_ung2009_unverified_species"
+  )
+  expect_true(is.finite(out$V2))
+})
+
+test_that("Ung2009 black spruce predictions agree with published Tables 4 and 5", {
+  out <- Ung2009(50, "PICE.MAR", 1500, 800)
+  expect_equal(
+    unlist(out[-1], use.names = FALSE),
+    c(11.11451398728, 11.39966886000, 44.15895423783, 51.28815135597),
+    tolerance = 5e-5
   )
 })

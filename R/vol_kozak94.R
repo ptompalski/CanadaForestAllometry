@@ -11,6 +11,9 @@
 #' @param bec_zone Character vector of BEC zone codes (e.g., "CWH", "ICH", "IDF").
 #'
 #' @details
+#' The logarithmic bias correction is applied only to the fits marked in
+#' Table 1 of the BEC-zone report.
+#'
 #' Kozak (1994) function parameters are available for the following species and
 #' BEC-zone combinations:
 #'
@@ -52,14 +55,16 @@
 #' )
 #'
 #' @return A tibble with volumes (m^3): total, merchantable.
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_kozak94 <- function(DBH, height, species, bec_zone) {
+  .volume_predict(
+    .vol_kozak94, DBH = DBH, height = height, species = species, bec_zone = bec_zone
+  )
+}
+
+.vol_kozak94 <- function(DBH, height, species, bec_zone, .rows) {
   n <- length(DBH)
-  if (length(height) != n || length(species) != n || length(bec_zone) != n) {
-    rlang::abort(
-      "DBH, height, species, and bec_zone must have the same length."
-    )
-  }
 
   species_std <- standardize_species_code(species)
   bec_std <- stringr::str_squish(stringr::str_to_upper(bec_zone))
@@ -71,10 +76,10 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
   per <- (1.0 - sqrt(0.01))
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_kozak94() failed for row ",
-      i,
+      .rows[i],
       " (species=",
       species_std[i],
       ", bec_zone=",
@@ -85,14 +90,14 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- internal: DIB at height h (m), inside bark (cm) ----
   kozak_dib <- function(h, HT, dbhht, ff, p, bias_factor) {
     xq <- h / HT
     # Internal-call guard: h is always > 0 in current call paths and HT is
-    # validated/clamped > 0, so this is defensive-only.
+    # validated as positive, so this is defensive-only.
     # nocov start
     if (!is.finite(xq) || xq <= 0) {
       return(NA_real_)
@@ -258,19 +263,6 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
     dbh <- DBH[i]
     HT <- height[i]
 
-    if (is.na(dbh) || is.na(HT) || !is.finite(dbh) || !is.finite(HT)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (HT <= 0) {
-      abort_i(i, "height must be > 0.")
-    }
-    if (HT < 1.3) {
-      HT <- 1.3
-    }
-
     # merch criteria
     mc <- mc_cache |>
       dplyr::filter(
@@ -307,7 +299,10 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
     )
 
     if (nrow(p) == 0) {
-      abort_i(i, "No Kozak94 parameters found for this species x bec_zone.")
+      abort_i(
+        i, "No Kozak94 parameters found for this species x bec_zone.",
+        class = "ctae_missing_volume_params"
+      )
     }
     if (nrow(p) > 1) {
       abort_i(
@@ -328,7 +323,8 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
       "b4",
       "b5",
       "b6",
-      "log_bias_factor"
+      "log_bias_factor",
+      "bias_signf"
     )
     miss_p <- setdiff(need_p, names(p))
     if (length(miss_p) > 0) {
@@ -349,9 +345,15 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
     if (bias_factor <= 0) {
       abort_i(i, "log_bias_factor must be > 0.")
     }
+    if (!p$bias_signf[[1]] %in% c(0, 1)) {
+      abort_i(i, "bias_signf must be 0 or 1.")
+    }
+    if (p$bias_signf[[1]] == 0) {
+      bias_factor <- 1
+    }
 
     dbhht <- dbh / HT
-    # Unreachable with validated inputs: DBH > 0 and HT is clamped >= 1.3.
+    # Unreachable with validated inputs: DBH > 0 and HT >= 1.3.
     # nocov start
     if (!is.finite(dbhht)) {
       abort_i(i, "dbh/height ratio is not finite.")
@@ -369,21 +371,16 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
       abort_i(i, "Failed computing DIB at 0.3 m (non-finite/negative).")
     }
 
-    if (stumpht <= 0.3) {
-      stmv <- cons * dib3^2 * stumpht
-      dsh <- dib3
-    } else {
-      # nocov start
-      # Defensive branch for jurisdictions where stump height exceeds 0.3 m;
-      # current BC merch tables use stumpht_m = 0.3.
-      stmv <- cons * dib3^2 * stumpht
+    stumpht <- min(stumpht, HT)
+    stmv <- cons * dib3^2 * min(stumpht, 0.3)
+    dsh <- dib3
+    if (stumpht > 0.3) {
       v <- kozak_smalian(0.3, stumpht, dib3, p, HT, dbhht, ff, bias_factor)
       if (!is.finite(v[["v"]]) || !is.finite(v[["di2"]])) {
         abort_i(i, "Smalian integration failed for stump section.")
       }
       dsh <- v[["di2"]]
       stmv <- stmv + v[["v"]]
-      # nocov end
     }
 
     # nocov start
@@ -399,8 +396,7 @@ vol_kozak94 <- function(DBH, height, species, bec_zone) {
 
     # merchantable + top
     # For extremely short trees, force the non-merchantable path. This avoids
-    # platform-dependent tiny positive merchantable volumes near the 1.3 m
-    # height clamp where branch decisions can differ by math-library rounding.
+    # platform-dependent tiny positive merchantable volumes near 1.3 m.
     min_merch_length_m <- 1.05
     if (HT <= (stumpht + min_merch_length_m)) {
       v <- kozak_smalian(stumpht, HT, dsh, p, HT, dbhht, ff, bias_factor)

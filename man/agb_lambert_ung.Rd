@@ -17,8 +17,9 @@ agb_lambert_ung(
 
 \item{height}{Tree height (m). Numeric vector. Optional for the dbh-only equation set.}
 
-\item{species}{Tree species code in the NFI standard (e.g. \code{"POPU.TRE"}). Can be a
-scalar (recycled) or a vector matching \code{DBH}.}
+\item{species}{Tree species code in the NFI standard (e.g. \code{"POPU.TRE"}).
+Model-specific pooled codes \code{"UNKN.HWD"} and \code{"UNKN.SWD"} select hardwood
+and softwood fits. Missing species use the combined pool \code{"UNKN.SPP"}.}
 
 \item{variant}{Which Lambert & Ung equation set to use. One of \code{"auto"}, \code{"dbh"},
 \code{"dbh_height"}. \code{"auto"} makes a per-tree choice based on whether \code{height} is valid.}
@@ -35,6 +36,10 @@ Unified interface for the Lambert et al. (2005) and Ung et al. (2008) Canadian
 national tree aboveground biomass equations. Two equation sets are available:
 dbh-only and dbh+height. By default (\code{variant = "auto"}), the dbh+height
 set is used when valid \code{height} is provided, otherwise the dbh-only set is used.
+
+The three vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.
 }
 \examples{
 

@@ -215,3 +215,18 @@ test_that("si_huang2009 aborts when SIbh is below the achievable domain", {
     "Failed to recover total-age site index"
   )
 })
+
+test_that("Huang 2009 rejects an undefined breast-height conversion without limiting total age", {
+  args <- list(age = 50, height = 0.1, species = "PICE.GLA")
+  expect_equal(do.call(si_huang2009, c(args, list(index_age = "total")))$si, 0.1)
+  expect_no_warning(expect_error(
+    do.call(si_huang2009, c(args, list(index_age = "breast_height"))),
+    class = "cfa_si_domain"
+  ))
+})
+test_that("Huang 2009 does not return the final iterate after non-convergence", {
+  expect_error(
+    si_huang2009(100, height = 1e10, species = "PICE.MAR", index_age = "total"),
+    "did not converge", class = "cfa_si_domain"
+  )
+})

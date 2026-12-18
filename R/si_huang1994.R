@@ -19,13 +19,17 @@
 #' }
 #'
 #' @param age Numeric vector. Breast-height age (years).
-#' @param height Optional numeric vector. Top height (m). If provided, `si` is
-#'   predicted.
+#' @param height Optional numeric vector. Top height (m), greater than 1.3.
+#'   If provided, `si` is predicted.
 #' @param si Optional numeric vector. Site index (m, base age 50 years at
 #'   breast height). If provided, `height` is predicted.
 #' @param species Character vector of NFI species codes.
 #' @param natural_subregion Character vector. Alberta natural-region grouping used by
-#'   Huang et al. (1994). Defaults to `"All"` (provincial parameter set).
+#'   Huang et al. (1994). Accepts legacy codes, current Alberta codes or
+#'   character subregion IDs (e.g. `"11"`), and exact grouped codes.
+#'   Lower and Upper Boreal Highlands both map to historical region 6.
+#'   `"All"` (the default) selects the provincial parameter set. Species
+#'   with only provincial coefficients use them for recognized subregions.
 #'
 #' @return A tibble with columns:
 #' \describe{
@@ -195,13 +199,13 @@ si_huang1994 <- function(
     si_term_group_a <- b2^(s / Tr)
     inner_num <- (-b0 * (s^b1)) * si_term_group_a * Tb
     inner_den <- (-b0 * (s^b1)) * si_term_group_a * Tr
-    num <- 1 - exp(inner_num)
-    den <- 1 - exp(inner_den)
+    num <- -expm1(inner_num)
+    den <- -expm1(inner_den)
   } else {
     inner_num <- (-b0 * (s^b1)) * ((si_term)) * Tb
     inner_den <- (-b0 * (s^b1)) * ((si_term)) * Tr
-    num <- 1 - exp(inner_num)
-    den <- 1 - exp(inner_den)
+    num <- -expm1(inner_num)
+    den <- -expm1(inner_den)
   }
 
   if (!is.finite(num) || !is.finite(den) || den == 0) {
@@ -240,7 +244,7 @@ si_huang1994 <- function(
   natural_subregion <- recycled$natural_subregion
 
   assert_numeric_vec(age, "age", finite = TRUE, gt = 0, allow_na = FALSE)
-  assert_numeric_vec(x, x_name, finite = TRUE, gt = 0, allow_na = FALSE)
+  assert_numeric_vec(x, x_name, gt = 1.3, bounds_class = "cfa_si_domain")
 
   species_std <- standardize_species_code(species)
 
@@ -253,6 +257,12 @@ si_huang1994 <- function(
 
   subregion_std <- .huang1994_std_subregion(natural_subregion)
   pars <- .huang1994_parameters()
+  provincial_only <- setdiff(
+    pars$Species[pars$subregion_lookup == "ALL"],
+    pars$Species[pars$subregion_lookup != "ALL"]
+  )
+  use_provincial <- species_std %in% provincial_only & subregion_std %in% pars$subregion_lookup
+  subregion_std[use_provincial] <- "ALL"
 
   req_tbl <- dplyr::tibble(
     .row_id = seq_len(n),
@@ -261,7 +271,7 @@ si_huang1994 <- function(
     Species = species_std,
     subregion_req = subregion_std
   ) |>
-    dplyr::rename(subregion_lookup = subregion_req)
+    dplyr::rename(subregion_lookup = "subregion_req")
 
   out <- req_tbl |>
     dplyr::left_join(
@@ -325,17 +335,24 @@ si_huang1994 <- function(
 
   if (identical(x_name, "height")) {
     out$height <- out$x
+    if (any(out$height <= 1.3)) {
+      cli::cli_abort(
+        "{.arg height} must contain values > 1.3 for {.fn si_huang1994}.",
+        class = "cfa_si_domain"
+      )
+    }
   } else {
     out$si <- out$x
     if (any(out$si <= 1.3)) {
       cli::cli_abort(
-        "{.arg si} must contain values > 1.3 for {.fn si_huang1994}."
+        "{.arg si} must contain values > 1.3 for {.fn si_huang1994}.",
+        class = "cfa_si_domain"
       )
     }
   }
 
   out |>
-    dplyr::select(-.row_id)
+    dplyr::select(-".row_id")
 }
 
 
@@ -348,7 +365,18 @@ si_huang1994 <- function(
     stringr::str_replace_all("\\s+", "")
 
   out[out %in% c("PROVINCIAL", "PROVINCE")] <- "ALL"
-  out
+  lookup <- .get_internal_data("hd_huang2016_natural_subregions")
+  lookup <- lookup[lookup$code_numeric %in% c(1:16, 21), ]
+  legacy <- lookup$code_character
+  legacy[legacy == "DM"] <- "DMW"
+  legacy[legacy == "MT"] <- "M"
+  legacy[legacy == "UBH"] <- "LBH"
+  keys <- c(lookup$code_character, as.character(lookup$code_numeric))
+  vapply(strsplit(out, ",", fixed = TRUE), function(parts) {
+    mapped <- rep(legacy, 2)[match(parts, keys)]
+    parts[!is.na(mapped)] <- mapped[!is.na(mapped)]
+    paste(parts, collapse = ",")
+  }, character(1), USE.NAMES = FALSE)
 }
 
 
@@ -372,7 +400,8 @@ si_huang1994 <- function(
 
   # Bracketing phase for Appendix-style SI inversion.
   for (iter in seq_len(8)) {
-    grid <- unique(c(lower, seq(lower + 0.01, upper, length.out = 400)))
+    near_lower <- 1.3 + exp(seq(log(lower - 1.3), log(1), length.out = 80))
+    grid <- sort(unique(c(lower, near_lower, seq(lower + 0.01, upper, length.out = 400))))
     vals <- vapply(grid, f, numeric(1))
 
     keep <- is.finite(vals)
@@ -380,16 +409,22 @@ si_huang1994 <- function(
     vals <- vals[keep]
 
     if (length(vals) >= 2L) {
-      exact <- which(vals == 0)
-      if (length(exact) > 0L) {
-        return(grid[exact[[1]]])
-      }
-
-      idx <- which(vals[-1] * vals[-length(vals)] < 0)
+      # At mature ages some curves initially descend from a near-boundary
+      # singularity. The biological solution crosses on the increasing branch.
+      idx <- which(vals[-length(vals)] <= 0 & vals[-1] >= 0)
       if (length(idx) > 0L) {
-        i <- idx[[1]]
+        i <- idx[[length(idx)]]
         bracket <- c(grid[[i]], grid[[i + 1L]])
         break
+      }
+
+      i <- which.min(vals)
+      if (i > 1L && i < length(vals) && vals[[i]] > 0) {
+        minimum <- stats::optimize(f, grid[c(i - 1L, i + 1L)], tol = 1e-10)
+        if (minimum$objective <= 0) {
+          bracket <- c(minimum$minimum, grid[[i + 1L]])
+          break
+        }
       }
     }
 
@@ -400,7 +435,7 @@ si_huang1994 <- function(
     cli::cli_abort(c(
       "Failed to bracket a site-index solution in {.fn si_huang1994}.",
       "i" = "Check that age, height, species, and natural_subregion are within model domain."
-    ))
+    ), class = "cfa_si_domain")
   }
 
   # Final 1D root solve for SI (numerical analogue of Appendix iterative procedure).
@@ -440,7 +475,7 @@ si_huang1994 <- function(
         }
       )
     ) |>
-    tidyr::unnest_longer(subregion_lookup) |>
+    tidyr::unnest_longer("subregion_lookup") |>
     dplyr::distinct(.data$Species, .data$subregion_lookup, .keep_all = TRUE)
 
   req <- c(

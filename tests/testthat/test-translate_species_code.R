@@ -279,3 +279,42 @@ test_that(".collapse_jurisdiction_species_matches returns early for trivial and 
   out_unrelated <- CanadaForestAllometry:::.collapse_jurisdiction_species_matches(unrelated)
   expect_identical(out_unrelated, unrelated)
 })
+test_that("empty and missing codes do not interfere with automatic inference", {
+  expect_identical(translate_species_code(character()), character())
+  expect_identical(translate_species_code(character(), multiple = "all"), list())
+  expect_identical(
+    translate_species_code(c("BF", NA_character_, "PJ", "SB"), unmatched = "NA", verbose = FALSE),
+    c("ABIE.BAL", NA_character_, "PINU.BAN", "PICE.MAR")
+  )
+  expect_identical(
+    translate_species_code(c(NA_character_, "PICE.GLA"), unmatched = "NA", verbose = FALSE),
+    c(NA_character_, "PICE.GLA")
+  )
+  expect_identical(
+    translate_species_code(NA_character_, unmatched = "NA", verbose = FALSE),
+    NA_character_
+  )
+  expect_error(
+    translate_species_code(c("BF", NA_character_, "PJ", "SB"), verbose = FALSE),
+    class = "ctae_unknown_species_code"
+  )
+})
+
+test_that("jurisdiction matches drop only varieties whose parent is present", {
+  matches <- tibble::tibble(NFI_code = c("POPU.BAL", "POPU.BAL.BAL", "POPU.TRE"))
+  expect_identical(
+    .collapse_jurisdiction_species_matches(matches)$NFI_code,
+    c("POPU.BAL", "POPU.TRE")
+  )
+})
+
+test_that("model-supported species names translate without inventing code mappings", {
+  expect_identical(
+    translate_species_code(c("Carya glabra", "Pinus echinata"), from = "scientificname"),
+    c("CARY.GLA", "PINU.ECH")
+  )
+  expect_identical(
+    translate_species_code("CARY.GLA", to = "canfi", unmatched = "NA", verbose = FALSE),
+    NA_character_
+  )
+})

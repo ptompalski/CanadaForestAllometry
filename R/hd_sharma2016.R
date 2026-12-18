@@ -22,21 +22,27 @@
 #'
 #' \strong{Population-level prediction:} coefficients are the fixed effects of
 #' the mixed-effects fit (Table 3, p. 74), evaluated with the plot-level random
-#' effect on \eqn{\theta} set to zero (\eqn{u = 0}), as in Fig. 4 of the
-#' source. Plot-specific calibration with measured heights is not implemented.
+#' effect on \eqn{\theta} set to zero (\eqn{u = 0}). Plot-specific calibration
+#' with measured heights is not implemented.
 #'
 #' \strong{Notes on the published coefficients:}
 #' \itemize{
-#'   \item As published, \eqn{\phi} is negative for red pine in natural stands,
-#'     and \eqn{\delta} and \eqn{\phi} are negative for black spruce in natural
-#'     stands (p. 75). For these, predicted height decreases slightly with
-#'     `TPH / BA` (and, for natural black spruce, with `HDOM`).
+#'   \item As published in Table 3, \eqn{\phi} is negative for red pine in
+#'     natural stands, and both \eqn{\delta = -0.0451} and \eqn{\phi = -0.0566}
+#'     are negative for black spruce (`PICE.MAR`) in natural stands (p. 75),
+#'     alongside a large plot-level random-effect variance on \eqn{\theta}
+#'     (\eqn{\sigma_u^2 = 16.5148}). Without plot-level random-effect
+#'     calibration (\eqn{u = 0}), predicted height for natural-stand black
+#'     spruce decreases slightly with `HDOM` and can substantially overpredict
+#'     height in short stands; [hd()] therefore ranks [hd_sharmaparton2007()]
+#'     ahead of `sharma2016_natural` for natural stands.
 #'   \item \eqn{\phi} for white spruce plantations is blank in Table 3 (the
 #'     only non-significant parameter, p. 75). It is set to 0 here, so the
 #'     `TPH / BA` term drops out and `BA` and `TPH` do not affect that model.
-#'   \item Table 3 does not exactly reproduce the curves in Fig. 4 at large
-#'     DBH (differences up to about 1.2 m at 40 cm); this function implements
-#'     Table 3 as published.
+#'   \item Fig. 4 of the source was drawn from a separate nonlinear
+#'     least-squares fit without random effects (p. 76) rather than Table 3
+#'     with \eqn{u = 0}, so Table 3 differs from Fig. 4 by up to about 1.2 m
+#'     at 40 cm DBH; this function implements Table 3 as published.
 #' }
 #'
 #' Rows with `NA` in any input return `NA` height. Inputs outside the range of
@@ -113,12 +119,7 @@ hd_sharma2016 <- function(DBH, species, variant, HDOM, BA, TPH,
   assert_numeric_vec(BA, "BA", gt = 0, allow_na = TRUE)
   assert_numeric_vec(TPH, "TPH", gt = 0, allow_na = TRUE)
 
-  if (length(DBH) == 0L) {
-    out <- tibble::tibble(height = numeric())
-    if (keep_model_id) out$model_id <- character()
-    return(out)
-  }
-  v <- assert_len_compat(
+  v <- .hd_recycle(
     DBH = DBH,
     species = as.character(species),
     variant = variant,
@@ -126,6 +127,11 @@ hd_sharma2016 <- function(DBH, species, variant, HDOM, BA, TPH,
     BA = BA,
     TPH = TPH
   )
+  if (length(v$DBH) == 0L) {
+    out <- tibble::tibble(height = numeric())
+    if (keep_model_id) out$model_id <- character()
+    return(out)
+  }
 
   p <- .sharma2016_prepare(v$species, v$variant)
 
@@ -138,17 +144,9 @@ hd_sharma2016 <- function(DBH, species, variant, HDOM, BA, TPH,
 
   height <- .hd_cr_stand(
     v$DBH, v$HDOM, v$BA, v$TPH,
-    p$theta, p$delta, p$beta, p$phi, p$gamma
+    p$theta, p$delta, p$beta, p$phi, p$gamma,
+    fn = fn
   )
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: theta, beta, gamma > 0 and positive predictors give finite
-    # heights >= 1.3 m.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
-  }
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {

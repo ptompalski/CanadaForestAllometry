@@ -167,40 +167,29 @@ hd_auger2016 <- function(DBH, species, BA, QMD = NULL,
     PERT = .auger2016_codes(disturbance, "disturbance")
   )
 
-  if (length(DBH) == 0L) {
-    out <- tibble::tibble(height = numeric())
-    if (isTRUE(keep_model_id)) out$model_id <- character()
-    return(out)
-  }
-
   inputs <- list(
     DBH = DBH, species = as.character(species), BA = BA, QMD = QMD,
     TMOY = MAT, PTOT = MAP, altitude = elevation,
     SDOM = codes$SDOM, MP = codes$MP, VP = codes$VP, PERT = codes$PERT
   )
   inputs <- inputs[!vapply(inputs, is.null, logical(1))]
-  v <- do.call(assert_len_compat, inputs)
+  v <- do.call(.hd_recycle, inputs)
   n <- length(v$DBH)
+  if (n == 0L) {
+    out <- tibble::tibble(height = numeric())
+    if (isTRUE(keep_model_id)) out$model_id <- character()
+    return(out)
+  }
 
   p <- .auger2016_prepare(v$species)
   has_sp <- !is.na(p$Species)
 
-  # Continuous terms: (argument, coefficient column)
-  cont <- list(
-    QMD = "b_rdhp", altitude = "b_alt", PTOT = "b_ptot", TMOY = "b_tmoy"
-  )
-  cont_arg <- c(QMD = "QMD", altitude = "elevation", PTOT = "MAP", TMOY = "MAT")
   cls_arg <- c(
     SDOM = "bioclim_subdomain", MP = "physical_env", VP = "potential_veg",
     PERT = "disturbance"
   )
-  uses <- c(
-    lapply(cont, function(col) has_sp & !is.na(p[[col]])),
-    lapply(stats::setNames(names(cls_arg), names(cls_arg)), function(var) {
-      has_sp & p[[paste0("uses_", var)]] %in% TRUE
-    })
-  )
-  arg_of <- c(cont_arg, cls_arg)
+  uses <- .auger2016_predictor_use(p)
+  arg_of <- .auger2016_predictor_args
   for (nm in names(uses)) {
     arg <- arg_of[[nm]]
     if (any(uses[[nm]]) && is.null(v[[nm]])) {
@@ -210,6 +199,7 @@ hd_auger2016 <- function(DBH, species, BA, QMD = NULL,
           "{.arg {arg}} is required for species {.val {need}}.",
           "i" = "Auger (2016) uses a species-specific set of predictors; see {.code get_hd_model_info(\"auger2016\")}."
         ),
+        class = "ctae_hd_missing_predictor",
         call = rlang::caller_env(0)
       )
     }
@@ -271,12 +261,11 @@ hd_auger2016 <- function(DBH, species, BA, QMD = NULL,
     fn = fn
   )
 
-  if (any(!is.na(height) & !is.finite(height))) {
-    # nocov start
-    # Defensive: inputs are finite, so eq. [1] is finite.
-    cli::cli_abort("{.fn {fn}} produced non-finite heights.")
-    # nocov end
-  }
+  complete <- has_sp & !is.na(v$DBH) & !is.na(A)
+  .hd_assert_heights(
+    height, complete, fn = fn, min_height = 1.3,
+    hint = "Check that stand and site predictors are within the calibration ranges of the source (Tableau 4)."
+  )
 
   out <- tibble::tibble(height = height)
   if (isTRUE(keep_model_id)) {
@@ -285,6 +274,22 @@ hd_auger2016 <- function(DBH, species, BA, QMD = NULL,
   out
 }
 
+# internal
+.auger2016_predictor_args <- c(
+  QMD = "QMD", altitude = "elevation", PTOT = "MAP", TMOY = "MAT",
+  SDOM = "bioclim_subdomain", MP = "physical_env", VP = "potential_veg",
+  PERT = "disturbance"
+)
+
+# internal
+.auger2016_predictor_use <- function(p) {
+  c(
+    lapply(c(QMD = "b_rdhp", altitude = "b_alt", PTOT = "b_ptot", TMOY = "b_tmoy"),
+           function(col) !is.na(p[[col]])),
+    lapply(c(SDOM = "uses_SDOM", MP = "uses_MP", VP = "uses_VP", PERT = "uses_PERT"),
+           function(col) p[[col]] %in% TRUE)
+  )
+}
 
 # internal
 # Normalizes a class-code argument to the codes used in the parameter table

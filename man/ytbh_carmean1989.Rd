@@ -22,15 +22,16 @@ Returns years to breast height (YTBH) for the species retained from
 Carmean et al. (1989).
 }
 \details{
-\strong{Model scope (species coverage):} this implementation includes only
-selected Carmean et al. (1989) species that occur in Canada:
+\strong{Model scope (species coverage):} the Canadian Carmean (1989) species are
 \code{ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER,
-QUER.RUB, TILI.AME, ULMU.AME, CHAM.THY, TSUG.CAN}.
+QUER.RUB, TILI.AME, ULMU.AME, THUJ.OCC, TSUG.CAN}. Atlantic white-cedar
+(\code{CHAM.THY}) remains available for legacy direct calls.
 
 For most species, the source provides a fixed years-to-breast-height value
-in the figure caption. For Atlantic white-cedar (\code{CHAM.THY}), the
-source provides a site-index table in feet, and this implementation uses
-linear interpolation between the tabulated values.
+in the figure caption. For Atlantic white-cedar (Figure 57) and northern
+white-cedar (Figure 126), the source instead provides SI in feet and
+corresponding age offsets. This function interpolates between the tabulated
+values and uses the nearest endpoint outside the range.
 }
 \examples{
 ytbh_carmean1989(

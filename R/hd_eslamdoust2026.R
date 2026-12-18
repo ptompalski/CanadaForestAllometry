@@ -43,9 +43,12 @@
 #'
 #' \strong{Corrected coefficient:} the tamarack M5 \eqn{\alpha_2} is printed
 #' as 0.9793 in Table 5, which gives a near-flat curve (about 16 m at DBH 2.5
-#' cm) inconsistent with Fig. 3b and the fitting data (Table 1). It is treated
+#' cm) inconsistent with Fig. 3f and the fitting data (Table 1). It is treated
 #' as a misprint and 0.09793 is used, which reproduces the tamarack curve in
-#' Fig. 3b. This value is inferred, not published.
+#' Fig. 3f. This value is inferred, not published.
+#' [hd()] prefers M4 for tamarack and eastern hemlock: M4 does not use the
+#' inferred tamarack coefficient and had lower validation bias than M5 for
+#' eastern hemlock (Table 3).
 #'
 #' The authors report increased bias for DBH > 50 cm, particularly for white
 #' pine, sugar maple, beech and hemlock (p. 225).
@@ -125,17 +128,17 @@ hd_eslamdoust2026 <- function(DBH, species, HDOM = NULL, BA = NULL, TPH = NULL,
   variant <- if (use_m5) "m5" else "m4"
   model_id <- paste0("eslamdoust2026_", variant)
 
-  if (length(DBH) == 0L) {
-    out <- tibble::tibble(height = numeric())
-    if (keep_model_id) out$model_id <- character()
-    return(out)
-  }
   v <- if (use_m5) {
-    assert_len_compat(
+    .hd_recycle(
       DBH = DBH, species = as.character(species), HDOM = HDOM, BA = BA, TPH = TPH
     )
   } else {
-    assert_len_compat(DBH = DBH, species = as.character(species))
+    .hd_recycle(DBH = DBH, species = as.character(species))
+  }
+  if (length(v$DBH) == 0L) {
+    out <- tibble::tibble(height = numeric())
+    if (keep_model_id) out$model_id <- character()
+    return(out)
   }
 
   p <- .eslamdoust2026_prepare(v$species, variant)
@@ -153,7 +156,8 @@ hd_eslamdoust2026 <- function(DBH, species, HDOM = NULL, BA = NULL, TPH = NULL,
     )
     height <- .hd_cr_stand(
       v$DBH, v$HDOM, v$BA, v$TPH,
-      p$a0, p$a1, p$a2, p$a3, p$a4
+      p$a0, p$a1, p$a2, p$a3, p$a4,
+      fn = fn
     )
     # (TPH / BA)^0 is 1 even for NA (tamarack, basswood); keep NA in -> NA out.
     height[is.na(v$BA) | is.na(v$TPH)] <- NA_real_
@@ -169,14 +173,8 @@ hd_eslamdoust2026 <- function(DBH, species, HDOM = NULL, BA = NULL, TPH = NULL,
       fn = fn
     )
     height <- 1.3 + p$a0 * (1 - exp(-p$a1 * v$DBH))^p$a2
-  }
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: published coefficients give finite heights >= 1.3 m.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
+    complete <- !is.na(p$Species) & !is.na(v$DBH)
+    .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
   }
 
   out <- tibble::tibble(height = height)

@@ -82,26 +82,20 @@ testthat::test_that("si_nigh1998 validates lengths, zero-length, type, and domai
   )
   testthat::expect_error(
     CanadaForestAllometry::si_nigh1998(age = 40, si = 0),
-    "si.*values > 0",
-    ignore.case = TRUE
+    class = "cfa_si_domain"
   )
 })
 
-testthat::test_that("si_nigh1998 flags non-finite height predictions", {
-  # SI just above breast height combined with a huge age can overflow the ratio;
-  # if not, this still exercises the finite-prediction guard path.
+testthat::test_that("si_nigh1998 rejects SI exactly at breast height", {
   testthat::expect_error(
-    CanadaForestAllometry::si_nigh1998(age = 1e300, si = 1.3 + 1e-300),
-    "Non-finite height prediction",
-    ignore.case = TRUE
+    CanadaForestAllometry::si_nigh1998(age = 50, si = 1.3),
+    class = "cfa_si_domain"
   )
 })
 
-testthat::test_that("si_nigh1998 returns NaN-driven error for out-of-domain height inversion", {
-  # height <= 1.3 (breast height) yields NaN internally, surfaced as an abort.
+testthat::test_that("si_nigh1998 rejects height exactly at breast height", {
   testthat::expect_error(
     CanadaForestAllometry::si_nigh1998(age = 30, height = 1.3),
-    "si.*values > 0|Non-finite site index",
-    ignore.case = TRUE
+    class = "cfa_si_domain"
   )
 })

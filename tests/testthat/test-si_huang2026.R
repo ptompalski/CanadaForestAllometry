@@ -236,6 +236,28 @@ test_that("Huang2026 distinguishes inherent and realized HI as in Table 4.4", {
   expect_lt(max(abs(realized - c(27.14, 25.36, 20, 20, 20, 14.35))), 0.01)
 })
 
+test_that("Huang2026 reproduces Table 4.3's sequential climate projections", {
+  start_height <- 8.30
+  for (period in list(
+    list(start = 25, ages = c(30, 50, 60), MAP = 200, MWMT = 21.5,
+         index = 22.80, heights = c(9.64, 13.75, 15.22)),
+    list(start = 60, ages = c(80, 100, 120), MAP = 800, MWMT = 12,
+         index = 9.45, heights = c(19.25, 22.59, 25.35)),
+    list(start = 120, ages = c(150, 180), MAP = 400, MWMT = 18.5,
+         index = 19.72, heights = c(27.11, 28.34))
+  )) {
+    hi <- suppressWarnings(huang2026_climate(
+      period$start, height = start_height, MAP = period$MAP, MWMT = period$MWMT
+    ))$si
+    h <- suppressWarnings(huang2026_climate(
+      period$ages, si = hi, MAP = period$MAP, MWMT = period$MWMT
+    ))$height
+    expect_lt(abs(hi - period$index), 0.015)
+    expect_lt(max(abs(h - period$heights)), 0.015)
+    start_height <- tail(h, 1)
+  }
+})
+
 test_that("Huang2026 climate multipliers match Tables A33-A40 for every species", {
   # First row (MWMT=10), MAP=400; printed pp.79-86. Normals: p.78.
   expect_warning(

@@ -57,8 +57,12 @@
 #'
 #' `native_defaults` contains each function's default argument values.
 #' `variant_args` contains settings selecting a model version; `plot_args`
-#' also includes plotting settings. The `nigh2009` model ID selects version 1,
-#' and `huang2026` selects the version without climate inputs.
+#' also includes plotting settings. In [si()], `nigh2009` selects the
+#' recommended zonal or general fit by BEC zone, while `huang2026` selects
+#' the version without climate inputs.
+#' `explicit_use_reason` explains when a model requires an explicit ID.
+#' `species_province_scope` records species-specific restrictions within the
+#' model's `province_scope`.
 #'
 #' @return A tibble with one row per site-index model variant and metadata
 #'   fields used for model selection.
@@ -66,6 +70,7 @@
 si_model_registry <- function() {
   dplyr::bind_rows(.si_model_definitions()) |>
     .si_add_scientific_metadata() |>
+    .si_add_plantation_si25() |>
     .si_add_operation_metadata()
 }
 
@@ -91,7 +96,9 @@ si_model_registry <- function() {
   subregion_scope = NA_character_,
   subregion_desc = "none",
   params_key = NA_character_,
-  species_manual = NULL
+  species_manual = NULL,
+  species_province_scope = list(),
+  explicit_use_reason = NA_character_
 ) {
   tibble::tibble(
     model_id = model_id,
@@ -115,11 +122,24 @@ si_model_registry <- function() {
     description = description,
     rank = rank,
     params_key = params_key,
-    species_manual = list(species_manual)
+    species_manual = list(species_manual),
+    species_province_scope = list(species_province_scope),
+    explicit_use_reason = explicit_use_reason
   )
 }
 
+.si_registry_provinces <- function(row, species = NA_character_) {
+  provinces <- normalize_province_scope(row$province_scope[[1]])
+  restriction <- row$species_province_scope[[1]][[species]]
+  if (is.null(restriction)) provinces else intersect(provinces, restriction)
+}
+
 .si_model_definitions <- function() {
+  scott_species <- c(
+    "ABIE.BAL", "PICE.GLA", "PICE.MAR", "PICE.RUB", "PINU.BAN", "PINU.RES",
+    "PINU.STR", "THUJ.OCC", "ACER.SAH", "BETU.ALL", "BETU.PAP", "FRAX.AME",
+    "LIRI.TUL", "POPU.GRA", "QUER.ALB"
+  )
   list(
     .si_registry_row(
       model_id = "buckman2006",
@@ -128,7 +148,7 @@ si_model_registry <- function() {
       age_basis = "total_age",
       requires_species = FALSE,
       province_scope = "ON",
-      description = "Buckman et al. (2006) piecewise red pine site-index model",
+      description = "Buckman et al. (2006) US Lake States red pine model used as an Ontario proxy",
       rank = 72,
       species_manual = "PINU.RES"
     ),
@@ -144,7 +164,7 @@ si_model_registry <- function() {
       params_key = "parameters_Carmean1989",
       species_manual = c(
         "ACER.SAH", "BETU.ALL", "FAGU.GRA", "FRAX.AME", "FRAX.NIG", "PRUN.SER",
-        "QUER.RUB", "TILI.AME", "ULMU.AME", "CHAM.THY", "TSUG.CAN"
+        "QUER.RUB", "TILI.AME", "ULMU.AME", "THUJ.OCC", "TSUG.CAN"
       )
     ),
     .si_registry_row(
@@ -154,7 +174,7 @@ si_model_registry <- function() {
       age_basis = "breast_height_age",
       requires_species = TRUE,
       province_scope = "ON",
-      description = "Carmean (1996) northwest Ontario site-index model set",
+      description = "Northwest Ontario site-index models, including curves from the MIST summary appended to Carmean (1996)",
       rank = 89,
       params_key = "parameters_Carmean1996"
     ),
@@ -340,9 +360,10 @@ si_model_registry <- function() {
       age_basis = "breast_height_age",
       requires_species = TRUE,
       province_scope = "ON",
-      description = "Sharma (2021) fixed-effects no-climate mixed-stand site-index model",
+      description = "Sharma (2021) no-climate mixed-effects site-index fit, evaluated without stand random effects",
       rank = 89,
-      species_manual = c("PINU.BAN", "PICE.MAR")
+      species_manual = c("PINU.BAN", "PICE.MAR"),
+      explicit_use_reason = "This Sharma (2021) model requires mixed jack pine and black spruce stands; stand origin alone does not establish composition."
     ),
     .si_registry_row(
       model_id = "sharmaparton2018a",
@@ -395,9 +416,10 @@ si_model_registry <- function() {
       age_basis = "total_age",
       requires_species = FALSE,
       province_scope = c("NB", "NS", "PE", "NL", "QC", "ON"),
-      description = "Parresol and Vissage (1998) base-age invariant eastern white pine model",
+      description = "Parresol and Vissage (1998) base-age invariant eastern white pine model calibrated in New Hampshire",
       rank = 68,
-      species_manual = "PINU.STR"
+      species_manual = "PINU.STR",
+      explicit_use_reason = "This eastern white pine model uses New Hampshire data and is an unvalidated proxy for Canadian stands."
     ),
     .si_registry_row(
       model_id = "payandeh1974",
@@ -428,9 +450,10 @@ si_model_registry <- function() {
       age_basis = "breast_height_age",
       requires_species = TRUE,
       province_scope = "ON",
-      description = "Sharma (2022) fixed-effects no-climate mixed-stand site-index model",
+      description = "Sharma (2022) no-climate mixed-effects site-index fit, evaluated without stand random effects",
       rank = 89,
-      species_manual = c("PICE.MAR", "POPU.TRE")
+      species_manual = c("PICE.MAR", "POPU.TRE"),
+      explicit_use_reason = "This Sharma (2022) model was fitted to mixed black spruce and trembling aspen stands; stand origin alone does not establish composition."
     ),
     .si_registry_row(
       model_id = "lafleche2013_potential",
@@ -476,7 +499,9 @@ si_model_registry <- function() {
       description = "Scott and Voorhis (1986) total-age input model (legacy bh_age ID; no internal conversion)",
       rank = 65,
       fixed_args = list(convert_to_total_age = FALSE),
-      params_key = "parameters_ScottVoorhis1986"
+      params_key = "parameters_ScottVoorhis1986",
+      species_manual = scott_species,
+      species_province_scope = list(LIRI.TUL = "ON")
     ),
     .si_registry_row(
       model_id = "scottvoorhis1986_total_age",
@@ -488,7 +513,9 @@ si_model_registry <- function() {
       description = "Scott and Voorhis (1986) BHA input model (legacy total_age ID; internal source YTBH conversion)",
       rank = 66,
       fixed_args = list(convert_to_total_age = TRUE),
-      params_key = "parameters_ScottVoorhis1986"
+      params_key = "parameters_ScottVoorhis1986",
+      species_manual = scott_species,
+      species_province_scope = list(LIRI.TUL = "ON")
     ),
     .si_registry_row(
       model_id = "thrower1994",
@@ -515,8 +542,8 @@ si_model_registry <- function() {
       age_basis = "breast_height_age",
       requires_species = TRUE,
       province_scope = "BC",
-      description = "Hu and Garcia (2009) interior spruce height-growth and site-index model (BC SBS zone)",
-      rank = 88,
+      description = "Hu and Garcia (2010) interior spruce height-growth and site-index model (BC SBS zone)",
+      rank = 91,
       subregion_type = "bec_region",
       subregion_scope = "BC_INTERIOR",
       subregion_desc = "BC interior",
@@ -543,7 +570,7 @@ si_model_registry <- function() {
       requires_species = FALSE,
       province_scope = "BC",
       description = "Nigh et al. (2002) trembling aspen height-age (site index) model for British Columbia",
-      rank = 86,
+      rank = 91,
       subregion_type = "bec_region",
       subregion_arg = "bec_zone",
       subregion_scope = c("BWBS", "ICH", "IDF", "MS", "SBPS", "SBS"),
@@ -594,7 +621,7 @@ si_model_registry <- function() {
       subregion_scope = c("BWBS", "ESSF", "ICH", "IDF", "MS", "SBS", "SBPS"),
       subregion_desc = "BC biogeoclimatic zone (optional; province-wide otherwise)",
       params_key = "parameters_Nigh2004",
-      species_manual = c("PINU.CON", "PICE.GLA")
+      species_manual = names(.nigh2004_juvenile_ages())
     ),
     .si_registry_row(
       model_id = "nigh2009",
@@ -604,7 +631,7 @@ si_model_registry <- function() {
       requires_species = FALSE,
       province_scope = "BC",
       description = "Nigh et al. (2009) paper birch log-logistic height-age (site index) model for British Columbia (base, operational, and zonal variants)",
-      rank = 86,
+      rank = 91,
       subregion_type = "bec_region",
       subregion_arg = "bec_zone",
       subregion_scope = c("ICH", "IDF", "SBS"),
@@ -620,7 +647,7 @@ si_model_registry <- function() {
       requires_species = TRUE,
       province_scope = "ON",
       description = "Carmean, Hazenberg and Deschamps (2006) polymorphic (Newnham) site-index model for black spruce and trembling aspen in northwest Ontario",
-      rank = 85,
+      rank = 90,
       age_domain_max = 100,
       params_key = "parameters_Carmean2006",
       species_manual = c("PICE.MAR", "POPU.TRE")
@@ -633,7 +660,7 @@ si_model_registry <- function() {
       requires_species = FALSE,
       province_scope = "ON",
       description = "Carmean, Niznowski and Hazenberg (2001) polymorphic (Newnham) site-index model for jack pine in northern Ontario",
-      rank = 66,
+      rank = 90,
       age_domain_max = 100,
       params_key = "parameters_Carmean2001",
       species_manual = "PINU.BAN"
@@ -670,7 +697,7 @@ si_model_registry <- function() {
       requires_species = TRUE,
       province_scope = "BC",
       description = "Batho and Garcia (2014) polymorphic Bertalanffy-Richards height-age (site index) model for lodgepole pine in the Sub-Boreal Spruce zone of British Columbia",
-      rank = 88,
+      rank = 91,
       species_manual = "PINU.CON"
     ),
     .si_registry_row(
@@ -681,7 +708,7 @@ si_model_registry <- function() {
       requires_species = FALSE,
       province_scope = "BC",
       description = "Nigh (1998) log-logistic height-age (site index) model for western hemlock in the interior of British Columbia",
-      rank = 88,
+      rank = 91,
       plot_si_values = c(5, 10, 15, 20, 25),
       species_manual = "TSUG.HET"
     ),
@@ -723,7 +750,7 @@ si_model_registry <- function() {
       requires_species = FALSE,
       province_scope = "BC",
       description = "Brisco, Klinka and Nigh (2002) Chapman-Richards height-age (site index) model for western larch in British Columbia",
-      rank = 88,
+      rank = 91,
       plot_si_values = c(12, 16, 20, 24),
       age_domain_max = 134,
       params_key = "parameters_Brisco2002",
@@ -737,7 +764,7 @@ si_model_registry <- function() {
       requires_species = TRUE,
       province_scope = "BC",
       description = "Chen and Klinka (2000) conditioned Chapman-Richards height-age (site index) model for subalpine fir, Engelmann spruce, and lodgepole pine in the ESSF zone of British Columbia",
-      rank = 88,
+      rank = 92,
       plot_si_values = c(8, 12, 16, 20, 24),
       age_domain_max = 150,
       params_key = "parameters_ChenKlinka1998",
@@ -829,20 +856,20 @@ si_model_registry_species <- function() {
     dplyr::rowwise() |>
     dplyr::mutate(
       species = list({
-        if (!is.null(species_manual) && length(species_manual) > 0) {
-          sort(unique(as.character(species_manual)))
-        } else if (!is.na(params_key) && nzchar(params_key)) {
+        if (!is.null(.data$species_manual) && length(.data$species_manual) > 0) {
+          sort(unique(as.character(.data$species_manual)))
+        } else if (!is.na(.data$params_key) && nzchar(.data$params_key)) {
           tryCatch(
             {
-              params <- get_params_tbl(params_key)
+              params <- get_params_tbl(.data$params_key)
               extract_species_from_params(params)
             },
             error = function(e) {
               stop(
                 sprintf(
                   "Failed to build species list for model_id=%s (params_key=%s): %s",
-                  model_id,
-                  params_key,
+                  .data$model_id,
+                  .data$params_key,
                   conditionMessage(e)
                 ),
                 call. = FALSE
@@ -853,11 +880,11 @@ si_model_registry_species <- function() {
           character(0)
         }
       }),
-      n_species = length(species),
+      n_species = length(.data$species),
       species_text = dplyr::if_else(
-        n_species == 0L,
+        .data$n_species == 0L,
         NA_character_,
-        paste(species, collapse = ", ")
+        paste(.data$species, collapse = ", ")
       )
     ) |>
     dplyr::ungroup()

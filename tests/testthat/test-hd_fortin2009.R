@@ -1,6 +1,6 @@
 # hd_fortin2009(): Fortin et al. (2009), Mémoire de recherche forestière no 153.
 
-hd <- function(...) suppressWarnings(hd_fortin2009(...))
+hd_fortin2009_quiet <- function(...) suppressWarnings(hd_fortin2009(...))
 
 # Reference tree of Figure 5 (p. 13): balsam fir, DBH 20, BA 20, QMD = DBH
 # (ISS 0), Centre ("4d"), mesic, MAT 0, no disturbance.
@@ -10,11 +10,11 @@ fig5 <- function(...) {
     drainage = "mesic", MAT = 0, disturbance = "none"
   )
   args[names(list(...))] <- list(...)
-  do.call(hd, args)$height
+  do.call(hd_fortin2009_quiet, args)$height
 }
 
 test_that("hd_fortin2009 returns a well-formed tibble", {
-  out <- hd(c(15, 25), "PICE.MAR", 20, 18, "5a", "mesic", 1, "none")
+  out <- hd_fortin2009_quiet(c(15, 25), "PICE.MAR", 20, 18, "5a", "mesic", 1, "none")
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
@@ -25,6 +25,12 @@ test_that("hd_fortin2009 returns a well-formed tibble", {
     numeric(), character()
   )
   expect_identical(empty, tibble::tibble(height = numeric()))
+
+  # Extreme inputs predicting below 1.3 m must abort with ctae_hd_domain_error (#88)
+  expect_error(
+    hd_fortin2009_quiet(1, "ABIE.BAL", 0, 40, "6a", "hydric", -5, "none"),
+    class = "ctae_hd_domain_error"
+  )
 })
 
 test_that("hd_fortin2009 reproduces the CFSForestTools unit tests", {
@@ -32,7 +38,7 @@ test_that("hd_fortin2009 reproduces the CFSForestTools unit tests", {
   # DBH 25, BA 0, region 3a, mesic, MAT 2, no disturbance. The harness passes
   # SSI = DBH - QMD = 25 (unsquared), i.e. ISS = 25 -> QMD = 20 here.
   expect_equal(
-    hd(25, "BETU.ALL", 0, 20, "3a", "mesic", 2, "none")$height,
+    hd_fortin2009_quiet(25, "BETU.ALL", 0, 20, "3a", "mesic", 2, "none")$height,
     15.129429409429527,
     tolerance = 1e-8
   )
@@ -55,7 +61,7 @@ test_that("hd_fortin2009 reproduces the CFSForestTools unit tests", {
     "ACER.SAH", 28, 36.5010458500, 25.1518239607, 6.8338, 21.576264406057099,
     "THUJ.OCC", 19.1, 27.5684180130, 18.3289127066, 7.2190, 12.818629153421400
   )
-  out <- hd(
+  out <- hd_fortin2009_quiet(
     ref$DBH, ref$species, ref$BA, ref$QMD_equiv, "1a", "mesic", ref$MAT, "none"
   )$height
   expect_equal(out, ref$expected, tolerance = 1e-8)
@@ -107,7 +113,7 @@ test_that("hd_fortin2009 agrees with the printed Tableaux 4-5 coefficients", {
   A <- -2.6584 + 0.02748 * 25 + 0.08828 * 1.5 - 0.1117 + 0.6008 + 0.02191 - 0.00235 * ISS
   B <- 1.8726 + 0.000551 * 25 + 0.000483 * ISS
   expect_equal(
-    hd(22, "ABIE.BAL", 25, 15, "5c", "xeric", 1.5, "natural")$height,
+    hd_fortin2009_quiet(22, "ABIE.BAL", 25, 15, "5c", "xeric", 1.5, "natural")$height,
     1.3 + A * L + B * L^2,
     tolerance = 0.01 / 15
   )
@@ -116,7 +122,7 @@ test_that("hd_fortin2009 agrees with the printed Tableaux 4-5 coefficients", {
 test_that("hd_fortin2009 maps ecological regions to subdivisions", {
   eco <- CanadaForestAllometry:::.get_internal_data("hd_fortin2009_ecoregions")
   expect_equal(nrow(eco), 48L)
-  h <- hd(20, "ABIE.BAL", 20, 20, eco$ecoregion, "mesic", 0, "none")$height
+  h <- hd_fortin2009_quiet(20, "ABIE.BAL", 20, 20, eco$ecoregion, "mesic", 0, "none")$height
   by_sub <- split(h, eco$ecological_subdivision)
   expect_true(all(vapply(by_sub, function(x) all(x == x[1]), logical(1))))
   expect_equal(unname(by_sub$centre[1]), fig5())
@@ -144,7 +150,7 @@ test_that("hd_fortin2009 aborts on invalid class values", {
 })
 
 test_that("hd_fortin2009 returns NA for NA inputs", {
-  out <- hd(
+  out <- hd_fortin2009_quiet(
     DBH = c(NA, 20, 20, 20, 20, 20, 20, 20),
     species = c("ABIE.BAL", NA, rep("ABIE.BAL", 6)),
     BA = c(20, 20, NA, 20, 20, 20, 20, 20),
@@ -199,11 +205,11 @@ test_that("hd_fortin2009 recycles inside dplyr::mutate()", {
   )
   out <- dplyr::mutate(
     trees,
-    hd(DBH, species, 22, 18, ecoregion, drainage, MAT, "aucune")
+    hd_fortin2009_quiet(DBH, species, 22, 18, ecoregion, drainage, MAT, "aucune")
   )
   expect_equal(nrow(out), 3L)
   single <- vapply(seq_len(3), function(i) {
-    hd(
+    hd_fortin2009_quiet(
       trees$DBH[i], trees$species[i], 22, 18, trees$ecoregion[i],
       trees$drainage[i], trees$MAT[i], "aucune"
     )$height

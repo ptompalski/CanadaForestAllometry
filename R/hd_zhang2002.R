@@ -106,7 +106,13 @@ hd_zhang2002 <- function(DBH, species, ecoregion = NULL, forest_region = NULL,
   eco <- if (is.null(ecoregion)) NA_character_ else .zhang2002_std_ecoregion(ecoregion)
   fr <- if (is.null(forest_region)) NA_character_ else .zhang2002_std_forest_region(forest_region)
 
-  if (length(DBH) == 0L) {
+  v <- .hd_recycle(
+    DBH = DBH,
+    species = as.character(species),
+    ecoregion = eco,
+    forest_region = fr
+  )
+  if (length(v$DBH) == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) {
       out$model_id <- character()
@@ -115,12 +121,6 @@ hd_zhang2002 <- function(DBH, species, ecoregion = NULL, forest_region = NULL,
     }
     return(out)
   }
-  v <- assert_len_compat(
-    DBH = DBH,
-    species = as.character(species),
-    ecoregion = eco,
-    forest_region = fr
-  )
 
   p <- .zhang2002_prepare(v$species, v$ecoregion, v$forest_region)
   .zhang2002_inform(p, fn)
@@ -133,14 +133,8 @@ hd_zhang2002 <- function(DBH, species, ecoregion = NULL, forest_region = NULL,
   )
 
   height <- 1.3 + p$a * (1 - exp(-p$b * v$DBH))^p$c
-
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height <= 0))) {
-    # nocov start
-    # Defensive: published coefficients give finite heights >= 1.3 m for DBH >= 0.
-    cli::cli_abort("{.fn {fn}} produced non-finite or non-positive heights.")
-    # nocov end
-  }
+  complete <- !is.na(p$variant) & !is.na(v$DBH)
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
 
   out <- tibble::tibble(height = height)
   if (keep_model_id) {

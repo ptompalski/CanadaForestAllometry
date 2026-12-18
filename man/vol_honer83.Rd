@@ -14,12 +14,28 @@ vol_honer83(DBH, height, species)
 \item{species}{Species code (e.g., "PINU.CON")}
 }
 \value{
-data.frame with vol_total and vol_merchantable
+A tibble with \code{vol_total} and \code{vol_merchantable} (m^3).
 }
 \description{
 Estimates total and merchantable stem volume using the
 Honer et al. (1983) model, developed for central and eastern Canada.
 }
+\details{
+The merchantability calculation uses fixed limits: a 0.3048 m
+stump, a 10 cm inside-bark top diameter, and a 9 cm minimum DBH. It does
+not use jurisdiction-specific criteria from \code{\link[=get_merch_criteria]{get_merch_criteria()}}.
+These package limits differ from the stump height and top diameter used
+to tabulate Appendix II of the report.
+}
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_honer83(

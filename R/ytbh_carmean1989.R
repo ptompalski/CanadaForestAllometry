@@ -3,15 +3,16 @@
 #' Returns years to breast height (YTBH) for the species retained from
 #' Carmean et al. (1989).
 #'
-#' \strong{Model scope (species coverage):} this implementation includes only
-#' selected Carmean et al. (1989) species that occur in Canada:
+#' \strong{Model scope (species coverage):} the Canadian Carmean (1989) species are
 #' \code{ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER,
-#' QUER.RUB, TILI.AME, ULMU.AME, CHAM.THY, TSUG.CAN}.
+#' QUER.RUB, TILI.AME, ULMU.AME, THUJ.OCC, TSUG.CAN}. Atlantic white-cedar
+#' (\code{CHAM.THY}) remains available for legacy direct calls.
 #'
 #' For most species, the source provides a fixed years-to-breast-height value
-#' in the figure caption. For Atlantic white-cedar (\code{CHAM.THY}), the
-#' source provides a site-index table in feet, and this implementation uses
-#' linear interpolation between the tabulated values.
+#' in the figure caption. For Atlantic white-cedar (Figure 57) and northern
+#' white-cedar (Figure 126), the source instead provides SI in feet and
+#' corresponding age offsets. This function interpolates between the tabulated
+#' values and uses the nearest endpoint outside the range.
 #'
 #' @param si Numeric vector. Site index (m, base age 50 years at total age).
 #' @param species Character vector of species codes (e.g., `"ACER.SAH"`).
@@ -77,7 +78,11 @@ ytbh_carmean1989 <- function(si, species) {
     )
   }
 
-  missing_y2bh <- is.na(out$years_to_bh) & out$Species != "CHAM.THY"
+  offset_tables <- list(
+    CHAM.THY = list(si = seq(20, 80, by = 10), offset = 11:5),
+    THUJ.OCC = list(si = seq(20, 60, by = 10), offset = c(20, 15, 15, 10, 10))
+  )
+  missing_y2bh <- is.na(out$years_to_bh) & !(out$Species %in% names(offset_tables))
   if (any(missing_y2bh)) {
     bad <- unique(out$Species[missing_y2bh])
     cli::cli_abort(
@@ -90,20 +95,16 @@ ytbh_carmean1989 <- function(si, species) {
   }
 
   ytbh <- out$years_to_bh
-  is_awc <- out$Species == "CHAM.THY"
-  if (any(is_awc)) {
-    ytbh[is_awc] <- stats::approx(
-      x = c(20, 30, 40, 50, 60, 70, 80),
-      y = c(11, 10, 9, 8, 7, 6, 5),
-      xout = out$si[is_awc] * 3.28084,
-      method = "linear",
-      rule = 2
+  for (sp in intersect(names(offset_tables), out$Species)) {
+    matched <- out$Species == sp
+    tbl <- offset_tables[[sp]]
+    ytbh[matched] <- stats::approx(
+      tbl$si, tbl$offset, xout = out$si[matched] * 3.28084, rule = 2
     )$y
   }
 
-  # Unreachable with current logic: non-cedar missing values are trapped above,
-  # and CHAM.THY interpolation uses rule = 2, so finite positive SI yields a
-  # finite YTBH value.
+  # Missing fixed offsets are trapped above and tabulated offsets clamp to
+  # the nearest endpoint.
   # nocov start
   if (anyNA(ytbh)) {
     bad <- unique(out$Species[is.na(ytbh)])

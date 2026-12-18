@@ -1,37 +1,33 @@
-# Severity levels and report format
+# Severity and report format
 
-## Severity
+Use the existing severity vocabulary. Classify by demonstrated impact, not just
+which file was changed. A scientific limitation is not automatically a defect.
 
 | Severity | Use for |
-|----------|---------|
-| **Critical** | Wrong numerical results; fidelity violation (bad coefficient/unit/sign, wrong bark or merch basis); public API or return-type break; hand-edited `man/*.Rd` or `R/sysdata.rda`. |
-| **Major** | Missing input validation or error paths; broken/absent vectorization or recycling; model not registered, or registry key mismatched to `REFERENCES.bib`; expected benchmark test absent. |
-| **Minor** | Naming-convention drift; incomplete roxygen; missing `NEWS.md` or `REFERENCES.bib` entry; thin test coverage of new branches. |
-| **Nit** | Style, comments, non-native pipe, wording, formatting. |
+|---|---|
+| Critical | Severe or pervasive wrong predictions, corrupted coefficient data, consequential source-fidelity violation, or release-blocking API break. Hand-edited generated data/docs remain Critical under repository guardrails. |
+| Major | Material wrong outputs or selection, silent misuse, public API/return-type change (at least Major unless approved), missing essential validation or independent benchmark where available. |
+| Minor | Localized defect, incomplete docs, missing tests or references, meaningful maintenance risk. |
+| Nit | Concrete low-impact style or wording issues; omit cosmetic preferences with no benefit. |
 
-When unsure between two levels, pick the higher one and say why. Anything touching a
-number a user would consume, or a published signature, is at least Major.
+When uncertain about severity explain why; uncertainty about existence belongs in
+verification gaps, not confirmed findings. Prioritize must-fix issues based on
+scientific/user impact and scope. Avoid repeating the same root cause.
 
-## Finding format
+## Report
 
-One line per finding:
-
-```
-path/to/file.R:123 — [Critical] Coefficient b2 hardcoded as 1.204 instead of read
-   from sysdata; source Table 3 gives 1.240 → pull from get_volume_params().
-```
-
-- Always include `file:line`.
-- State the problem, then a concrete suggested fix after `→`.
-- Cite evidence (source table, test output, benchmark diff) when available.
-
-## Report structure
-
-1. **Scope** — files reviewed and how they were selected (named / working tree / vs main).
-2. **Verification run** — what was executed (tests, coverage, benchmark) and the result.
-3. **Findings by severity** — Critical → Major → Minor → Nit, each as above.
-   Omit empty sections.
-4. **Summary** — counts per severity, then an explicit **Must fix** vs. **Consider**
-   split so the user knows the minimum bar to merge.
-
-Keep the report scannable. Do not include patches; offer to produce them on request.
+1. **Scope and verdict**: mode, baseline, files/models reviewed, constraints;
+   changes required / acceptable with caveats / no blocking findings within
+   scope / inconclusive due to missing evidence.
+2. **Findings**: grouped Critical → Major → Minor → Nit; omit empty sections.
+   Each includes file:line, problem, evidence (source table/page/equation or
+   reproducible input/output), scientific/user impact, proposed fix and a
+   regression test where appropriate. Keep concise for small changes.
+3. **Verification performed**: commands and actual outcomes; benchmark provenance
+   and evidence tier; numeric comparison scope, tolerances and differences.
+4. **Verification gaps and limitations**: unavailable original sources, missing
+   runtime, skipped checks, ambiguous source details, inherent model limitations,
+   and material pre-existing issues outside the requested change set. Never
+   imply that passing tests establishes source fidelity or exhaustive correctness.
+5. **Summary**: severity counts, must-fix vs consider, and next steps. Do not
+   include patches unless requested. If no findings, state this explicitly.

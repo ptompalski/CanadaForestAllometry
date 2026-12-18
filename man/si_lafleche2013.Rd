@@ -84,6 +84,7 @@ source tables these appear as \code{IQSstation} and \code{IQSobserved}, respecti
 
 The \code{LOGIST3} curve is not supported and raises an error because its printed
 equation and coefficients could not be matched to the published values.
+Observed curves with an unpublished asymptote also raise an error.
 }
 \examples{
 si_lafleche2013(

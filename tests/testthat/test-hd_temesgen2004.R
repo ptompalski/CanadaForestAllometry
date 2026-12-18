@@ -28,19 +28,19 @@ m7 <- tibble::tribble(
   "PICE.ENG", 17.0803, 0.0932, 0, 0.34276, 0.01073, 1.46187, 0
 )
 
-hd <- function(...) suppressMessages(suppressWarnings(hd_temesgen2004(...)))
+hd_temesgen2004_quiet <- function(...) suppressMessages(suppressWarnings(hd_temesgen2004(...)))
 
 test_that("hd_temesgen2004 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "PSEU.MEN")
+  out <- hd_temesgen2004_quiet(DBH = c(10, 20), species = "PSEU.MEN")
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
   expect_identical(
-    hd(10, "PSEU.MEN", BAL = 10, TPH = 800, BA = 25, keep_model_id = TRUE)$model_id,
+    hd_temesgen2004_quiet(10, "PSEU.MEN", BAL = 10, TPH = 800, BA = 25, keep_model_id = TRUE)$model_id,
     "temesgen2004_m7"
   )
   expect_identical(
-    hd(c(10, NA), c("PSEU.MEN", NA), keep_model_id = TRUE)$model_id,
+    hd_temesgen2004_quiet(c(10, NA), c("PSEU.MEN", NA), keep_model_id = TRUE)$model_id,
     c("temesgen2004_m2", NA)
   )
   expect_identical(
@@ -60,9 +60,9 @@ test_that("variant is inferred from the stand predictors and reported once", {
   expect_no_message(hd_temesgen2004(20, "PSEU.MEN"))
   expect_message(hd_temesgen2004(20, "PSEU.MEN", 10, 800, 25), "Model 7")
 
-  expect_error(hd(20, "PSEU.MEN", BAL = 10), "together")
-  expect_error(hd(20, "PSEU.MEN", BAL = 10, TPH = 800), "BA")
-  expect_error(hd(20, "PSEU.MEN", TPH = 800, BA = 25), "BAL")
+  expect_error(hd_temesgen2004_quiet(20, "PSEU.MEN", BAL = 10), "together")
+  expect_error(hd_temesgen2004_quiet(20, "PSEU.MEN", BAL = 10, TPH = 800), "BA")
+  expect_error(hd_temesgen2004_quiet(20, "PSEU.MEN", TPH = 800, BA = 25), "BAL")
 })
 
 test_that("hd_temesgen2004 recycles inputs and works inside mutate()", {
@@ -76,33 +76,33 @@ test_that("hd_temesgen2004 recycles inputs and works inside mutate()", {
   )
   expect_equal(
     res$height,
-    hd(trees$DBH, trees$species, trees$BAL, trees$TPH, trees$BA)$height
+    hd_temesgen2004_quiet(trees$DBH, trees$species, trees$BAL, trees$TPH, trees$BA)$height
   )
-  expect_equal(nrow(hd(c(10, 20, 30), "PSEU.MEN", 10, 800, 25)), 3L)
-  expect_error(hd(1:3, c("PSEU.MEN", "PINU.CON")), "Incompatible")
-  expect_error(hd(1:3, "PSEU.MEN", c(10, 12), 800, 25), "Incompatible")
+  expect_equal(nrow(hd_temesgen2004_quiet(c(10, 20, 30), "PSEU.MEN", 10, 800, 25)), 3L)
+  expect_error(hd_temesgen2004_quiet(1:3, c("PSEU.MEN", "PINU.CON")), "Incompatible")
+  expect_error(hd_temesgen2004_quiet(1:3, "PSEU.MEN", c(10, 12), 800, 25), "Incompatible")
 })
 
 test_that("hd_temesgen2004 validates inputs", {
-  expect_error(hd(-1, "PSEU.MEN"), ">= 0")
-  expect_error(hd("10", "PSEU.MEN"), "numeric")
-  expect_error(hd(Inf, "PSEU.MEN"), "finite")
-  expect_error(hd(10, 1), "character")
-  expect_error(hd(10, "PSEU.MEN", -1, 800, 25), "BAL")
-  expect_error(hd(10, "PSEU.MEN", 10, 0, 25), "TPH")
-  expect_error(hd(10, "PSEU.MEN", 10, 800, 0), "BA")
-  expect_error(hd(10, "PICE.MAR"), "not covered")
-  expect_error(hd(10, "PSEU.MEN", keep_model_id = NA), "keep_model_id")
+  expect_error(hd_temesgen2004_quiet(-1, "PSEU.MEN"), ">= 0")
+  expect_error(hd_temesgen2004_quiet("10", "PSEU.MEN"), "numeric")
+  expect_error(hd_temesgen2004_quiet(Inf, "PSEU.MEN"), "finite")
+  expect_error(hd_temesgen2004_quiet(10, 1), "character")
+  expect_error(hd_temesgen2004_quiet(10, "PSEU.MEN", -1, 800, 25), "BAL")
+  expect_error(hd_temesgen2004_quiet(10, "PSEU.MEN", 10, 0, 25), "TPH")
+  expect_error(hd_temesgen2004_quiet(10, "PSEU.MEN", 10, 800, 0), "BA")
+  expect_error(hd_temesgen2004_quiet(10, "PICE.MAR"), "not covered")
+  expect_error(hd_temesgen2004_quiet(10, "PSEU.MEN", keep_model_id = NA), "keep_model_id")
   # Extreme density makes the cedar asymptote negative (a3 < 0).
-  expect_error(hd(10, "THUJ.PLI", 5, 30000, 20), "non-positive")
-  expect_no_error(hd(0, "PSEU.MEN", 0, 800, 25))
+  expect_error(hd_temesgen2004_quiet(10, "THUJ.PLI", 5, 30000, 20), "non-positive")
+  expect_no_error(hd_temesgen2004_quiet(0, "PSEU.MEN", 0, 800, 25))
 })
 
 test_that("NA in any input returns NA height (incl. dropped-term species)", {
-  out <- hd(c(NA, 20), c("PSEU.MEN", NA))
+  out <- hd_temesgen2004_quiet(c(NA, 20), c("PSEU.MEN", NA))
   expect_true(all(is.na(out$height)))
   for (sp in c("PSEU.MEN", "PINU.PON")) {
-    out <- hd(
+    out <- hd_temesgen2004_quiet(
       DBH = c(NA, 20, 20, 20, 20),
       species = sp,
       BAL = c(10, NA, 10, 10, 10),
@@ -127,7 +127,7 @@ test_that("predictions use the Table 5 (Model 2) and Table 4 (Model 7) coefficie
   DBH <- c(2, 10, 25, 50)
   for (i in seq_len(nrow(m2))) {
     r <- m2[i, ]
-    expect_equal(hd(DBH, r$species)$height, eq(DBH, r$a, r$b, r$c), info = r$species)
+    expect_equal(hd_temesgen2004_quiet(DBH, r$species)$height, eq(DBH, r$a, r$b, r$c), info = r$species)
   }
   BAL <- 12
   TPH <- 900
@@ -135,7 +135,7 @@ test_that("predictions use the Table 5 (Model 2) and Table 4 (Model 7) coefficie
   for (i in seq_len(nrow(m7))) {
     r <- m7[i, ]
     expect_equal(
-      hd(DBH, r$species, BAL, TPH, BA)$height,
+      hd_temesgen2004_quiet(DBH, r$species, BAL, TPH, BA)$height,
       eq(
         DBH,
         r$a1 + r$a2 * BAL + r$a3 * TPH + r$a4 * BA,
@@ -145,13 +145,13 @@ test_that("predictions use the Table 5 (Model 2) and Table 4 (Model 7) coefficie
       info = r$species
     )
   }
-  expect_equal(hd(20, "PSEUMEN"), hd(20, "PSEU.MEN"))
+  expect_equal(hd_temesgen2004_quiet(20, "PSEUMEN"), hd_temesgen2004_quiet(20, "PSEU.MEN"))
 })
 
 test_that("the source 'spruce' coefficients serve the Engelmann/white complex", {
   sp <- c("PICE.ENG", "PICE.GLA", "PICE.ENG.GLA")
-  h2 <- hd(25, sp)$height
-  h7 <- hd(25, sp, 10, 800, 25)$height
+  h2 <- hd_temesgen2004_quiet(25, sp)$height
+  h7 <- hd_temesgen2004_quiet(25, sp, 10, 800, 25)$height
   expect_equal(h2, rep(h2[1], 3))
   expect_equal(h7, rep(h7[1], 3))
 })
@@ -172,24 +172,24 @@ test_that("Model 2 at the mean DBH reproduces the observed mean height (Table 1)
     "PINU.PON", 22.0, 14.0,
     "PICE.ENG", 13.8, 11.3
   )
-  pred <- hd(tab1$DBH, tab1$species)$height
+  pred <- hd_temesgen2004_quiet(tab1$DBH, tab1$species)$height
   expect_true(all(pred - tab1$height > 0 & pred - tab1$height < 1.5))
 })
 
 test_that("curves start at 1.3 m, increase with DBH and approach 1.3 + a", {
   DBH <- c(0, 5, 10, 20, 40, 80)
   for (sp in m2$species) {
-    h2 <- hd(DBH, sp)$height
-    h7 <- hd(DBH, sp, 10, 800, 25)$height
+    h2 <- hd_temesgen2004_quiet(DBH, sp)$height
+    h7 <- hd_temesgen2004_quiet(DBH, sp, 10, 800, 25)$height
     expect_equal(h2[1], 1.3, info = sp)
     expect_equal(h7[1], 1.3, info = sp)
     expect_true(all(diff(h2) > 0) && all(diff(h7) > 0), info = sp)
   }
-  expect_equal(hd(1000, "PSEU.MEN")$height, 1.3 + 34.1073)
+  expect_equal(hd_temesgen2004_quiet(1000, "PSEU.MEN")$height, 1.3 + 34.1073)
   # Ponderosa pine: all stand terms dropped, so Model 7 ~ Model 2.
   expect_equal(
-    hd(c(10, 30, 50), "PINU.PON", 10, 800, 25)$height,
-    hd(c(10, 30, 50), "PINU.PON")$height,
+    hd_temesgen2004_quiet(c(10, 30, 50), "PINU.PON", 10, 800, 25)$height,
+    hd_temesgen2004_quiet(c(10, 30, 50), "PINU.PON")$height,
     tolerance = 1e-3
   )
 })
@@ -197,7 +197,7 @@ test_that("curves start at 1.3 m, increase with DBH and approach 1.3 + a", {
 test_that("Model 7 responds to stand density as published", {
   # Douglas-fir: a decreases with TPH (a3 < 0) and increases with BA (a4 > 0).
   # BAL acts on both a (a2 < 0) and c (a6 > 0), so its net effect varies.
-  h <- function(BAL, TPH, BA) hd(20, "PSEU.MEN", BAL, TPH, BA)$height
+  h <- function(BAL, TPH, BA) hd_temesgen2004_quiet(20, "PSEU.MEN", BAL, TPH, BA)$height
   expect_lt(h(10, 2000, 30), h(10, 500, 30))
   expect_gt(h(10, 800, 40), h(10, 800, 20))
 })

@@ -4,10 +4,10 @@
 \alias{vol_fortin2007}
 \title{Estimate tree merchantable volume using Fortin et al. (2007) model (QC)}
 \source{
-Fortin, M., DeBlois, J., Bédard, S., Meunier, S. (2007).
+Fortin, M., DeBlois, J., Bernier, S., & Blais, G. (2007).
 \emph{Mise au point d’un tarif de cubage général pour les forêts québécoises :
 une approche pour mieux tenir compte des effets de la dimension des arbres.}
-Gouvernement du Québec, Ministère des Ressources naturelles et de la Faune.
+The Forestry Chronicle, 83(5), 754–765. \doi{10.5558/tfc83754-5}
 
 Full reference implementation:
 \url{https://github.com/CWFC-CCFB/CFSForestTools}
@@ -55,6 +55,15 @@ are directed to the official Java implementation available in the
 \emph{CFSForestTools} repository:
 \url{https://github.com/CWFC-CCFB/CFSForestTools}
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_fortin2007(

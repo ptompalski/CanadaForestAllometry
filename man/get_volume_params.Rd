@@ -8,22 +8,27 @@ get_volume_params(
   model_id,
   species,
   jurisdiction = NA_character_,
-  subregion = "ALL",
+  subregion = NULL,
   strict = FALSE
 )
 }
 \arguments{
 \item{model_id}{A single model id from \code{volume_model_registry()$model_id},
-e.g. \code{"national_ung_dbh"} or \code{"regional_kozak88"}.}
+e.g. \code{"national_ung_dbh"} or \code{"regional_NL"}.}
 
-\item{species}{Species code (e.g., \code{"POPU.TRE"}). Required for all current models.}
+\item{species}{Species code (e.g., \code{"POPU.TRE"}). Required for all current models.
+Within the selected context, lookups try the exact code, then the parent
+species for a variety, then the genus group (\code{GENUS.SPP}).}
 
 \item{jurisdiction}{Province/jurisdiction code (e.g., \code{"BC"}, \code{"AB"}).
 Used for regional models when the parameter table includes a \code{Province} column.}
 
 \item{subregion}{Subregion identifier (BEC zone in BC).
 Used for regional models when the parameter table includes a \code{Subregion}
-column. For Klos, accepts the same ecozone identifiers as \code{\link[=vol_klos2007]{vol_klos2007()}}.}
+column. Omit it or use \code{NULL} or \code{NA} to search all subregions.
+Supply \code{"ALL"} or \code{"Province"} to select only province-wide
+rows, if the model has them. This does not substitute a broader regional fit.
+For Klos, accepts the same ecozone identifiers as \code{\link[=vol_klos2007]{vol_klos2007()}}.}
 
 \item{strict}{Logical. If \code{TRUE}, throw an error when no matching parameters
 are found. If \code{FALSE} (default), returns an empty tibble.}
@@ -45,15 +50,17 @@ parameter table), typically by \code{species}, and for regional models also by
 
 This function does \strong{not} refactor or run any volume engines; it only returns
 the parameter rows needed for a given model/context.
+For Sharma (2021) it includes the published outside-bark total-volume
+coefficients; \code{\link[=vol_sharma2021]{vol_sharma2021()}} uses only the inside-bark fits.
 }
 \examples{
 # National DBH-only (Ung et al.)
-# get_volume_params("national_ung_dbh", species = "POPU.TRE")
+get_volume_params("national_ung_dbh", species = "POPU.TRE")
 
-# Regional Kozak 88 (requires jurisdiction/subregion in most parameter tables)
-# get_volume_params("regional_kozak88", species = "POPU.TRE", jurisdiction = "AB", subregion = "ALL")
+# Province-wide Newfoundland parameters
+get_volume_params("regional_NL", species = "ABIE.BAL", subregion = "ALL")
 
 # BC Kozak 94 (BEC zone as subregion)
-# get_volume_params("regional_kozak94", species = "PSEU.MEN", jurisdiction = "BC", subregion = "SBS")
+get_volume_params("regional_kozak94", species = "PSEU.MEN", subregion = "SBS")
 
 }

@@ -15,13 +15,16 @@
 #'     `province_scope` includes the provided `jurisdiction` (or `"ALL"`).
 #'   \item Species coverage: models are filtered to those that include the
 #'     provided `species` in their parameter tables. Some models may include
-#'     genus/group codes (e.g., `"PICE.SPP"`); these are treated
-#'     as covering all matching species within that genus/group.
+#'     parent species for variety codes, and genus/group codes (e.g., `"PICE.SPP"`)
+#'     for matching species within that genus/group.
 #'   \item Required inputs: models that require total height are excluded
 #'     when `height` is missing. Models that require a subregion (e.g., BEC zone
 #'     for certain provincial models) are excluded when `subregion` is missing.
-#'   \item Model ranking: if multiple eligible models remain, `pick_best = TRUE`
-#'     selects the highest-ranked model (`rank`) for each tree.
+#'   \item Model ranking: `pick_best = TRUE` prefers a model that estimates
+#'     both total and merchantable volume, then uses `rank` to choose among
+#'     models. If no model returns both estimates, the highest-ranked result
+#'     is used. Partial results such as Fortin in Quebec remain available with
+#'     `pick_best = FALSE`; estimates from different models are not combined.
 #' }
 #'
 #' @section Fallback behavior:
@@ -30,7 +33,8 @@
 #' not include coefficients for the provided species. In such cases, `vol()`
 #' automatically falls back to another eligible model (e.g., a multi-province
 #' regional model or a national model) that *does* cover the species and required
-#' inputs.
+#' inputs. Invalid inputs and model execution errors are reported rather than
+#' treated as missing fits.
 #'
 #' @section Important limitations and recommended use:
 #' \itemize{
@@ -54,12 +58,16 @@
 #'     to compare models.
 #' }
 #'
-#' @param DBH Numeric vector. Diameter at breast height (cm).
-#' @param height Numeric vector. Total height (m). Can be `NA` to use the DBH-only models (currently only `vol_ung2013()`).
+#' @param DBH Numeric vector. Finite, positive diameter at breast height (cm).
+#' @param height Numeric vector. Finite total height (m), at least 1.3 m.
+#'   Can be `NA` to use the DBH-only model. Individual engines may impose
+#'   stricter limits.
 #' @param species Character vector. Species codes (e.g., "PICE.GLA").
 #' @param jurisdiction Character scalar or vector. Province/territory code (e.g., "BC", "QC").
-#' @param subregion Optional character vector. Subregion identifier (e.g., BEC zone for `vol_kozak94()`).
-#' @param pick_best Logical. If `TRUE` (default), pick the single best model per tree using `rank`.
+#' @param subregion Optional vector. BEC zone or `"Coast"`/`"Interior"` in BC,
+#'   natural subregion in Alberta, ecozone in Manitoba, or forest district in
+#'   Newfoundland and Labrador. Use `NA` when not supplied.
+#' @param pick_best Logical. If `TRUE` (default), pick one model per tree.
 #'   If `FALSE`, compute all candidate model outputs per tree and return a list-column
 #'   (one tibble per tree) that can be unnested for comparison.
 #' @param keep_model_id Logical. If `TRUE`, include a `model_id` column with the
@@ -72,6 +80,12 @@
 #' If `pick_best = FALSE`, a list (suitable for use as a list-column in `dplyr::mutate()`)
 #' with one element per tree. Each element is a tibble of candidate model outputs
 #' (`vol_total`, `vol_merchantable`, and optionally `model_id`).
+#'
+#' @section Vector inputs:
+#' Scalars are recycled; non-scalar inputs must share a length. Zero-length
+#' inputs combined with scalars produce zero rows. Rows missing DBH, species, or
+#' jurisdiction return missing estimates (or an empty candidate tibble).
+#' A missing height can use a DBH-only model.
 #' @examples
 #' ## --- Basic usage: pick best available model (default) ---
 #' vol(
@@ -179,41 +193,35 @@ vol <- function(
   pick_best = TRUE,
   keep_model_id = TRUE
 ) {
-  # ---- base recycling helper ----
-  recycle_to <- function(x, n, arg = deparse(substitute(x))) {
-    if (length(x) == 1L) {
-      return(rep(x, n))
-    }
-    if (length(x) == n) {
-      return(x)
-    }
-    stop(
-      sprintf("`%s` must have length 1 or %d (got %d).", arg, n, length(x)),
-      call. = FALSE
-    )
+  inputs <- .volume_inputs(
+    DBH = DBH, height = height, species = species,
+    jurisdiction = jurisdiction, subregion = subregion
+  )
+  n <- length(inputs$DBH)
+  rows <- which(stats::complete.cases(inputs[c("DBH", "species", "jurisdiction")]))
+  empty <- .volume_output()
+  if (isTRUE(keep_model_id)) {
+    empty$model_id <- character()
   }
-
-  n <- length(DBH)
-  if (n == 0L) {
-    stop("`DBH` must have length > 0.", call. = FALSE)
+  if (!length(rows)) {
+    if (isTRUE(pick_best)) {
+      return(empty[rep(NA_integer_, n), ])
+    }
+    return(rep(list(empty), n))
   }
-
-  height <- recycle_to(height, n, "height")
-  species <- recycle_to(species, n, "species")
-  jurisdiction <- recycle_to(jurisdiction, n, "jurisdiction")
-  subregion <- recycle_to(subregion, n, "subregion")
 
   # ---- standardize inputs ----
-  jurisdiction_std <- purrr::map_chr(
-    jurisdiction,
-    standardize_jurisdiction_code
-  )
-  species_std <- purrr::map_chr(species, standardize_species_code)
+  jurisdiction_std <- standardize_jurisdiction_code(inputs$jurisdiction[rows])
+  species_std <- standardize_species_code(inputs$species[rows])
+  if ("NU" %in% jurisdiction_std) {
+    .abort_missing_merch_criteria("NU")
+  }
+  subregion <- .vol_subregion_key(inputs$subregion[rows], jurisdiction_std, rows)
 
   x <- tibble::tibble(
-    .row_id = seq_len(n),
-    DBH = DBH,
-    height = height,
+    .row_id = rows,
+    DBH = inputs$DBH[rows],
+    height = inputs$height[rows],
     species_in = species_std,
     jurisdiction = jurisdiction_std,
     subregion = subregion
@@ -245,15 +253,7 @@ vol <- function(
 
   # ---- helpers ----
   species_is_covered <- function(sp, reg_species_vec) {
-    if (length(reg_species_vec) == 0) {
-      return(FALSE)
-    }
-    if (sp %in% reg_species_vec) {
-      return(TRUE)
-    }
-
-    genus <- sub("\\..*$", "", sp)
-    any(c(paste0(genus, ".SPP"), paste0(genus, ".ALL")) %in% reg_species_vec)
+    any(.species_lookup_candidates(sp) %in% reg_species_vec)
   }
 
   province_is_covered <- function(juris, prov_scope) {
@@ -301,7 +301,7 @@ vol <- function(
     args
   }
 
-  safe_call_engine_one <- function(engine, args) {
+  call_engine_one <- function(engine, args) {
     fn <- get(engine, envir = parent.frame(), inherits = TRUE)
 
     keep <- intersect(names(args), names(formals(fn)))
@@ -319,13 +319,11 @@ vol <- function(
         out
       },
       error = function(e) {
-        # For pick_best=FALSE we will simply drop failing models;
-        # for pick_best=TRUE failures are handled by trying other models.
-        tibble::tibble(
-          vol_total = NA_real_,
-          vol_merchantable = NA_real_,
-          .failed = TRUE
-        )
+        # purrr or dplyr may wrap the original missing-fit condition.
+        if (!rlang::cnd_inherits(e, "ctae_missing_volume_params")) {
+          stop(e)
+        }
+        tibble::tibble(vol_total = numeric(), vol_merchantable = numeric())
       }
     )
   }
@@ -343,22 +341,25 @@ vol <- function(
     dplyr::ungroup() |>
     dplyr::filter(.data$.ok_prov, .data$.ok_sp, .data$.ok_ht, .data$.ok_sub) |>
     dplyr::select(
-      .row_id,
-      DBH,
-      height,
-      species_in,
-      jurisdiction,
-      subregion,
-      model_id,
-      engine,
-      requires_ht,
-      rank,
-      subregion_arg
+      ".row_id",
+      "DBH",
+      "height",
+      "species_in",
+      "jurisdiction",
+      "subregion",
+      "model_id",
+      "engine",
+      "requires_ht",
+      "rank",
+      "subregion_arg"
     )
 
-  if (nrow(cand) == 0) {
+  ineligible <- setdiff(rows, cand$.row_id)
+  if (length(ineligible)) {
+    ineligible_species <- unique(x$species_in[match(ineligible, x$.row_id)])
     stop(
-      "No eligible volume model found for the provided inputs.\n",
+      "No eligible volume model found for input row(s) ",
+      paste(ineligible, collapse = ", "), " (", paste(ineligible_species, collapse = ", "), ").\n",
       "Check: species coverage, jurisdiction/province scope, and whether height/subregion are required.",
       call. = FALSE
     )
@@ -385,22 +386,19 @@ vol <- function(
         ),
         build_engine_args
       ),
-      .out = purrr::map2(.data$engine, .data$.args, safe_call_engine_one)
+      .out = purrr::map2(.data$engine, .data$.args, call_engine_one)
     ) |>
-    tidyr::unnest(.out)
-
-  # Drop failures (NA rows produced by safe_call_engine_one)
-  if (".failed" %in% names(res)) {
-    res <- res |>
-      dplyr::filter(is.na(.data$.failed) | .data$.failed != TRUE) |>
-      dplyr::select(-dplyr::any_of(".failed"))
-  }
+    tidyr::unnest(".out")
 
   if (isTRUE(pick_best)) {
-    # choose best successful model per row
+    # Prefer estimates from one complete model over a higher-ranked partial tariff.
     best <- res |>
       dplyr::group_by(.data$.row_id) |>
-      dplyr::slice_max(order_by = .data$rank, n = 1, with_ties = FALSE) |>
+      dplyr::arrange(
+        dplyr::desc(is.finite(.data$vol_total) & is.finite(.data$vol_merchantable)),
+        dplyr::desc(.data$rank)
+      ) |>
+      dplyr::slice_head(n = 1L) |>
       dplyr::ungroup() |>
       dplyr::transmute(
         .data$.row_id,
@@ -419,11 +417,10 @@ vol <- function(
       )
     }
 
-    out <- x |>
-      dplyr::select(.row_id) |>
+    out <- tibble::tibble(.row_id = seq_len(n)) |>
       dplyr::left_join(best, by = ".row_id") |>
       dplyr::arrange(.data$.row_id) |>
-      dplyr::select(-.row_id)
+      dplyr::select(-".row_id")
 
     return(out)
   }
@@ -436,11 +433,7 @@ vol <- function(
   for (i in seq_len(n)) {
     df <- split_res[[as.character(i)]]
     if (is.null(df) || nrow(df) == 0) {
-      out_list[[i]] <- tibble::tibble(
-        vol_total = numeric(0),
-        vol_merchantable = numeric(0),
-        model_id = character(0)
-      )[0, ]
+      out_list[[i]] <- empty
     } else {
       out_list[[i]] <- df |>
         dplyr::transmute(
@@ -452,4 +445,102 @@ vol <- function(
   }
 
   out_list
+}
+
+.volume_inputs <- function(..., .height_gt = NULL) {
+  args <- list(...)
+  for (name in names(args)) {
+    x <- args[[name]]
+    if (!is.atomic(x) || !is.null(dim(x))) {
+      cli::cli_abort("{.arg {name}} must be a vector.")
+    }
+    if (name %in% c("DBH", "height")) {
+      if (is.logical(x) && all(is.na(x))) {
+        x <- as.double(x)
+      }
+      if (is.numeric(x) && any(is.nan(x))) {
+        cli::cli_abort("{.arg {name}} must contain only finite values or NA.")
+      }
+      if (name == "DBH") {
+        assert_numeric_vec(x, name, gt = 0, allow_na = TRUE)
+      } else {
+        assert_numeric_vec(
+          x, name, gt = .height_gt, gte = if (is.null(.height_gt)) 1.3, allow_na = TRUE
+        )
+      }
+      args[[name]] <- x
+    }
+  }
+
+  if (any(lengths(args) == 0L)) {
+    do.call(assert_len_compat, c(args, list(.n = 0L, .recycle = FALSE)))
+    return(lapply(args, `[`, integer()))
+  }
+  do.call(assert_len_compat, args)
+}
+
+.volume_output <- function(n = 0L) {
+  tibble::tibble(
+    vol_total = rep(NA_real_, n),
+    vol_merchantable = rep(NA_real_, n)
+  )
+}
+
+.volume_predict <- function(
+  .engine, ..., .optional = character(), .height_gt = NULL, .empty = .volume_output()
+) {
+  inputs <- .volume_inputs(..., .height_gt = .height_gt)
+  required <- inputs[setdiff(names(inputs), .optional)]
+  rows <- which(stats::complete.cases(required))
+  out <- if (length(rows)) {
+    args <- lapply(inputs, `[`, rows)
+    if (".rows" %in% names(formals(.engine))) {
+      args$.rows <- rows
+    }
+    do.call(.engine, args)
+  } else {
+    .empty
+  }
+  out[match(seq_along(inputs$DBH), rows), ]
+}
+
+.vol_subregion_key <- function(subregion, jurisdiction, rows) {
+  key <- trimws(as.character(subregion))
+  key[!is.na(key) & !nzchar(key)] <- NA_character_
+  for (i in which(!is.na(key))) {
+    value <- key[i]
+    invalid <- function(parent = NULL) {
+      cli::cli_abort(
+        "Invalid {.arg subregion} {.val {value}} for {.val {jurisdiction[i]}} (row {rows[i]}).",
+        class = "ctae_invalid_volume_subregion",
+        parent = parent
+      )
+    }
+
+    key[i] <- switch(
+      jurisdiction[i],
+      BC = {
+        zone <- toupper(value)
+        if (!zone %in% c(names(.bc_bec_regions), "COAST", "INTERIOR")) {
+          invalid()
+        }
+        zone
+      },
+      AB = {
+        zone <- toupper(value)
+        if (!zone %in% c("UB", toupper(parameters_Huang94$Subregion))) {
+          invalid()
+        }
+        zone
+      },
+      MB = tryCatch(
+        .ecozone_fit_key(value, "Province"),
+        ctae_invalid_ecozone = invalid,
+        ctae_unknown_ecozone = invalid
+      ),
+      NL = .nl_volume_district_key(value),
+      invalid()
+    )
+  }
+  key
 }

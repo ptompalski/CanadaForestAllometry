@@ -35,10 +35,10 @@
 #' }
 #'
 #' @source
-#' Fortin, M., DeBlois, J., Bédard, S., Meunier, S. (2007).
+#' Fortin, M., DeBlois, J., Bernier, S., & Blais, G. (2007).
 #' \emph{Mise au point d’un tarif de cubage général pour les forêts québécoises :
 #' une approche pour mieux tenir compte des effets de la dimension des arbres.}
-#' Gouvernement du Québec, Ministère des Ressources naturelles et de la Faune.
+#' The Forestry Chronicle, 83(5), 754–765. \doi{10.5558/tfc83754-5}
 #'
 #' Full reference implementation:
 #' \url{https://github.com/CWFC-CCFB/CFSForestTools}
@@ -59,20 +59,22 @@
 #' )
 #'
 #'
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_fortin2007 <- function(DBH, height, species) {
+  .volume_predict(.vol_fortin2007, DBH = DBH, height = height, species = species)
+}
+
+.vol_fortin2007 <- function(DBH, height, species, .rows) {
   n <- length(DBH)
-  if (length(height) != n || length(species) != n) {
-    rlang::abort("DBH, height, and species must have the same length.")
-  }
 
   species_std <- standardize_species_code(species)
 
   # ---- internal: structured abort with context ----
-  abort_i <- function(i, msg) {
+  abort_i <- function(i, msg, class = NULL) {
     rlang::abort(paste0(
       "vol_fortin2007() failed for row ",
-      i,
+      .rows[i],
       " (species=",
       species_std[i],
       ", DBH_cm=",
@@ -81,7 +83,7 @@ vol_fortin2007 <- function(DBH, height, species) {
       height[i],
       "): ",
       msg
-    ))
+    ), class = class)
   }
 
   # ---- outputs ----
@@ -99,7 +101,8 @@ vol_fortin2007 <- function(DBH, height, species) {
 
   if (nrow(params_tbl) == 0) {
     rlang::abort(
-      "No parameters returned by get_volume_params(model_id='regional_fortin2007')."
+      "No parameters returned by get_volume_params(model_id='regional_fortin2007').",
+      class = "ctae_missing_volume_params"
     )
   }
 
@@ -116,16 +119,6 @@ vol_fortin2007 <- function(DBH, height, species) {
     dbh <- DBH[i]
     ht <- height[i]
 
-    if (is.na(dbh) || is.na(ht) || !is.finite(dbh) || !is.finite(ht)) {
-      abort_i(i, "DBH and height must be finite numeric values (not NA/Inf).")
-    }
-    if (dbh <= 0) {
-      abort_i(i, "DBH must be > 0.")
-    }
-    if (ht < 1.3) {
-      abort_i(i, "height must be >= 1.3 m (model requirement).")
-    }
-
     # merchantability threshold (as per QC implementation)
     if (dbh < 9.1) {
       vol_merch[i] <- 0
@@ -138,7 +131,8 @@ vol_fortin2007 <- function(DBH, height, species) {
     if (nrow(p) == 0) {
       abort_i(
         i,
-        "No Fortin2007 parameters found for this species (regional_fortin2007)."
+        "No Fortin2007 parameters found for this species (regional_fortin2007).",
+        class = "ctae_missing_volume_params"
       )
     }
     if (nrow(p) > 1) {

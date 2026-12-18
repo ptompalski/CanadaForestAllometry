@@ -61,21 +61,27 @@ predicted height tends to 1.3 m as DBH tends to 0.
 
 \strong{Population-level prediction:} coefficients are the fixed effects of
 the mixed-effects fit (Table 3, p. 74), evaluated with the plot-level random
-effect on \eqn{\theta} set to zero (\eqn{u = 0}), as in Fig. 4 of the
-source. Plot-specific calibration with measured heights is not implemented.
+effect on \eqn{\theta} set to zero (\eqn{u = 0}). Plot-specific calibration
+with measured heights is not implemented.
 
 \strong{Notes on the published coefficients:}
 \itemize{
-\item As published, \eqn{\phi} is negative for red pine in natural stands,
-and \eqn{\delta} and \eqn{\phi} are negative for black spruce in natural
-stands (p. 75). For these, predicted height decreases slightly with
-\code{TPH / BA} (and, for natural black spruce, with \code{HDOM}).
+\item As published in Table 3, \eqn{\phi} is negative for red pine in
+natural stands, and both \eqn{\delta = -0.0451} and \eqn{\phi = -0.0566}
+are negative for black spruce (\code{PICE.MAR}) in natural stands (p. 75),
+alongside a large plot-level random-effect variance on \eqn{\theta}
+(\eqn{\sigma_u^2 = 16.5148}). Without plot-level random-effect
+calibration (\eqn{u = 0}), predicted height for natural-stand black
+spruce decreases slightly with \code{HDOM} and can substantially overpredict
+height in short stands; \code{\link[=hd]{hd()}} therefore ranks \code{\link[=hd_sharmaparton2007]{hd_sharmaparton2007()}}
+ahead of \code{sharma2016_natural} for natural stands.
 \item \eqn{\phi} for white spruce plantations is blank in Table 3 (the
 only non-significant parameter, p. 75). It is set to 0 here, so the
 \code{TPH / BA} term drops out and \code{BA} and \code{TPH} do not affect that model.
-\item Table 3 does not exactly reproduce the curves in Fig. 4 at large
-DBH (differences up to about 1.2 m at 40 cm); this function implements
-Table 3 as published.
+\item Fig. 4 of the source was drawn from a separate nonlinear
+least-squares fit without random effects (p. 76) rather than Table 3
+with \eqn{u = 0}, so Table 3 differs from Fig. 4 by up to about 1.2 m
+at 40 cm DBH; this function implements Table 3 as published.
 }
 
 Rows with \code{NA} in any input return \code{NA} height. Inputs outside the range of

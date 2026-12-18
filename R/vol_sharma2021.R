@@ -6,7 +6,12 @@
 #'
 #' Merchantable volume parameters correspond to Sharma's fixed merchantability
 #' definition (0.3 m stump, 7 cm inside-bark top diameter), and are not
-#' user-configurable.
+#' user-configurable. The package returns zero merchantable volume for DBH
+#' at or below 7 cm and caps it at total inside-bark volume if the independent
+#' predictions cross.
+#'
+#' @details Outside-bark total-volume coefficients are available through
+#' [get_volume_params()] but are not used by this inside-bark predictor.
 #'
 #' @param DBH Tree diameter at breast height (cm)
 #' @param height Total height (m)
@@ -43,13 +48,14 @@
 #' trees |>
 #'   dplyr::mutate(vol = vol_sharma2021(dbh, ht, species)) |>
 #'   tidyr::unnest(vol)
+#' @inheritSection vol_honer83 Vector inputs
 #' @export
 vol_sharma2021 <- function(DBH, height, species) {
-  n <- max(length(DBH), length(height), length(species))
-  DBH <- rep(DBH, length.out = n)
-  height <- rep(height, length.out = n)
-  species <- rep(species, length.out = n)
+  .volume_predict(.vol_sharma2021, DBH = DBH, height = height, species = species)
+}
 
+.vol_sharma2021 <- function(DBH, height, species) {
+  n <- length(DBH)
   sp_std <- standardize_species_code(species)
 
   df <- dplyr::tibble(
@@ -69,19 +75,11 @@ vol_sharma2021 <- function(DBH, height, species) {
         subregion = "ALL",
         strict = TRUE
       )
-      # Defensive compatibility guard: get_volume_params() is expected to return
-      # the Species column from the underlying parameter table.
-      # nocov start
-      if (!"Species" %in% names(p)) {
-        p$Species <- sp
-      }
-      # nocov end
-
       req <- c("total_inside_bark", "merchantable_inside_bark")
 
       p <- p |>
-        dplyr::filter(volume_type %in% req) |>
-        dplyr::select(Species, volume_type, alpha, beta, gamma)
+        dplyr::filter(.data$volume_type %in% req) |>
+        dplyr::transmute(Species = sp, .data$volume_type, .data$alpha, .data$beta, .data$gamma)
 
       missing_req <- setdiff(req, unique(p$volume_type))
       # Defensive data-integrity guard: bundled Sharma table should contain both
@@ -104,8 +102,8 @@ vol_sharma2021 <- function(DBH, height, species) {
   # reshape params to wide so each Species has one row (no join explosion)
   params_wide <- params_tbl |>
     tidyr::pivot_wider(
-      names_from = volume_type,
-      values_from = c(alpha, beta, gamma)
+      names_from = "volume_type",
+      values_from = c("alpha", "beta", "gamma")
     )
 
   df2 <- df |>
@@ -139,9 +137,9 @@ vol_sharma2021 <- function(DBH, height, species) {
     H = df2$H_m[valid]
   )
 
-  # clamp negatives (merchantable intercept is negative)
-  vol_total <- dplyr::if_else(is.na(vol_total), NA_real_, pmax(vol_total, 0))
-  vol_merch <- dplyr::if_else(is.na(vol_merch), NA_real_, pmax(vol_merch, 0))
+  vol_total <- pmax(vol_total, 0)
+  vol_merch <- pmin(pmax(vol_merch, 0), vol_total)
+  vol_merch[df2$D_m <= 0.07] <- 0
 
   dplyr::tibble(
     vol_total = vol_total,

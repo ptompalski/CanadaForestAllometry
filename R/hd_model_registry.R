@@ -30,10 +30,10 @@
     "huang2016b", "DBH", "tree", "cm", TRUE,
     "Tree diameter (cm) at breast height.",
     "T/610 p. 4 (eqs. [1]-[2])",
-    "huang2016b", "HDOM", "plot", "m", TRUE,
+    "huang2016b", "HDOM_species", "plot", "m", TRUE,
     "H_DC: average height of the dominant and co-dominant trees for the species (or deciduous / coniferous / all species combined); all dominant/co-dominant trees with height measurements are used.",
     "T/610 p. 4; Section 6.2 (p. 22)",
-    "huang2016b", "BA", "plot", "m2/ha", TRUE,
+    "huang2016b", "BA_species", "plot", "m2/ha", TRUE,
     "Species-specific basal area per ha (or total for deciduous / coniferous / all species combined), summed over trees taller than 1.3 m.",
     "T/610 p. 4; Section 6.1 (p. 22)",
     "sharmaparton2007", "DBH", "tree", "cm", TRUE,
@@ -388,12 +388,12 @@
     ),
     .hd_registry_row(
       model_id = "sharmaparton2007",
-      rank = 80,
+      rank = 82,
       engine = "hd_sharmaparton2007",
       reference = "@SharmaParton2007",
       scope = "regional",
       province_scope = "ON",
-      stand_origin = "both",
+      stand_origin = "natural",
       equation_family = "chapman_richards_stand",
       description = "Northern Ontario boreal population DBH-height models with dominant height, basal area and stems/ha (Method 2 fixed effects, Table 6).",
       calibration_published = TRUE,
@@ -401,7 +401,7 @@
     ),
     .hd_registry_row(
       model_id = "sharma2016_natural",
-      rank = 85,
+      rank = 80,
       engine = "hd_sharma2016",
       reference = "@Sharma2016",
       scope = "provincial",
@@ -434,7 +434,7 @@
       reference = "@SharmaZhang2004",
       scope = "provincial",
       province_scope = "ON",
-      stand_origin = "both",
+      stand_origin = "natural",
       equation_family = "chapman_richards_stand",
       description = "Northern Ontario jack pine and black spruce DBH-height models with basal area and stems/ha (eq. 2, Tables 3-4).",
       fixed_args = list(variant = "eq2"),
@@ -448,7 +448,7 @@
       reference = "@SharmaZhang2004",
       scope = "provincial",
       province_scope = "ON",
-      stand_origin = "both",
+      stand_origin = "natural",
       equation_family = "chapman_richards",
       description = "Northern Ontario jack pine and black spruce DBH-only Chapman-Richards DBH-height models (eq. 5, Tables 3-4).",
       fixed_args = list(variant = "eq5"),
@@ -610,7 +610,7 @@
       reference = "@Zhang2002hd",
       scope = "regional",
       province_scope = "ON",
-      stand_origin = "both",
+      stand_origin = "natural",
       equation_family = "chapman_richards",
       description = "Ontario jack pine DBH-height models by ELC ecoregion (3E, 3S, 3W, 4E, 4S, 4W, 5E; Table 2); used when ecoregion is supplied.",
       region_arg = "ecoregion",
@@ -624,7 +624,7 @@
       reference = "@Zhang2002hd",
       scope = "regional",
       province_scope = "ON",
-      stand_origin = "both",
+      stand_origin = "natural",
       equation_family = "chapman_richards",
       description = "Ontario jack pine DBH-height models for the Boreal and Central forest regions (Table 2); used when only forest_region is supplied.",
       region_arg = "forest_region",
@@ -638,7 +638,7 @@
       reference = "@Zhang2002hd",
       scope = "provincial",
       province_scope = "ON",
-      stand_origin = "both",
+      stand_origin = "natural",
       equation_family = "chapman_richards",
       description = "Ontario jack pine DBH-height model fitted to all data (Overall, Table 2); used when neither ecoregion nor forest_region is supplied.",
       calibration_published = FALSE,
@@ -679,7 +679,7 @@
       reference = "@StaudhammerLeMay2000",
       scope = "regional",
       province_scope = "BC",
-      stand_origin = "both",
+      stand_origin = "natural",
       bc_region = "coastal",
       equation_family = "weibull",
       description = "Coastal BC (UBC Malcolm Knapp Research Forest, CWH zone) DBH-height models for western redcedar, red alder, Douglas-fir and western hemlock, DBH only (eq. 2, Table 5).",
@@ -694,7 +694,7 @@
       reference = "@StaudhammerLeMay2000",
       scope = "regional",
       province_scope = "BC",
-      stand_origin = "both",
+      stand_origin = "natural",
       bc_region = "coastal",
       equation_family = "weibull_parameter_prediction",
       description = "Coastal BC (UBC Malcolm Knapp Research Forest) DBH-height models with stand density: stems/ha and basal area for red alder (eq. 2a), relative DBH for western redcedar, Douglas-fir and western hemlock (eq. 2b; Table 5).",
@@ -725,7 +725,7 @@
       province_scope = c("NB", "NS", "PE", "QC"),
       stand_origin = "natural",
       equation_family = "chapman_richards_stand",
-      description = "Acadian Region DBH-height models for 15 species with climate site index, crown competition factor and basal area in larger trees (eq. 4, NLME fixed effects, Table 6; random effects = 0).",
+      description = "Acadian Region DBH-height models for 15 species with climate site index, crown competition factor and basal area in larger trees (eq. 4, NLME fixed effects, Table 6; random effects = 0). Direct calls only.",
       fixed_args = list(variant = "nlme"),
       calibration_published = TRUE,
       params_key = "parameters_hd_Rijal2012"
@@ -751,9 +751,9 @@
 #' \describe{
 #'   \item{`model_id`}{Stable model identifier (with variant suffix).}
 #'   \item{`engine`}{Name of the `hd_*()` function implementing the model.}
-#'   \item{`rank`}{Preference used by [hd()] when several models are eligible
-#'     (higher = preferred). Only meaningful among models covering the same
-#'     jurisdiction and species.}
+#'   \item{`rank`}{Base preference used by [hd()] when several models are
+#'     eligible (higher = preferred), before scope and species adjustments.
+#'     Only meaningful among models covering the same jurisdiction and species.}
 #'   \item{`fixed_args`}{List-column of arguments selecting the variant.}
 #'   \item{`reference`}{BibTeX key of the source publication.}
 #'   \item{`scope`}{`"provincial"` or `"regional"`.}
@@ -905,18 +905,30 @@ get_hd_model_info <- function(model_id) {
 #' @param available Character vector of predictor argument names you can
 #'   supply (e.g. `c("DBH", "BA", "TPH")`). Names follow the `hd_*()` argument
 #'   names, which are case-sensitive.
+#' @param stand_origin Optional stand origin (`"natural"` or `"plantation"`).
+#'   Natural stands exclude plantation-only models. Natural models remain
+#'   visible as fallbacks for plantations, as in [hd()]. `NULL` includes both.
+#' @param bec_zone,bc_region Optional single BC biogeoclimatic zone code or
+#'   `"coastal"`/`"interior"` region, as in [hd()]. Restricts BC candidates
+#'   without filtering models from other jurisdictions.
 #'
 #' @return The matching rows of `hd_model_registry()` with species coverage
 #'   (`species`, `n_species`, `species_text`), plus `missing_predictors`
 #'   (list-column of required predictors not in `available`) and `usable`
-#'   (logical). Usable models are listed first.
+#'   (logical). Requirements include those specific to any requested species
+#'   covered by the model (all covered species if `species = NULL`). Usable
+#'   models are listed first. Predictor values and applicability ranges are
+#'   not checked. The uncalibrated Rijal (2012) NLME fit is listed in
+#'   [hd_model_registry()] but is not offered here; use [hd_rijal2012()]
+#'   directly to evaluate it.
 #'
 #' @seealso [hd_model_registry()], [get_hd_model_info()]
 #' @examples
 #' find_hd_models(jurisdiction = "ON", species = "PICE.MAR",
 #'                available = c("DBH", "BA", "TPH"))
 #' @export
-find_hd_models <- function(jurisdiction = NULL, species = NULL, available = "DBH") {
+find_hd_models <- function(jurisdiction = NULL, species = NULL, available = "DBH",
+                           stand_origin = NULL, bec_zone = NULL, bc_region = NULL) {
   if (!is.null(jurisdiction)) {
     if (!is.character(jurisdiction) || length(jurisdiction) == 0L || anyNA(jurisdiction)) {
       cli::cli_abort("{.arg jurisdiction} must be a character vector without NA.")
@@ -932,8 +944,15 @@ find_hd_models <- function(jurisdiction = NULL, species = NULL, available = "DBH
   if (!is.character(available) || anyNA(available)) {
     cli::cli_abort("{.arg available} must be a character vector without NA.")
   }
+  if (!is.null(stand_origin)) {
+    stand_origin <- rlang::arg_match(stand_origin, c("natural", "plantation"))
+  }
+  if (!is.null(bec_zone)) assert_chr_scalar(bec_zone, "bec_zone")
+  if (!is.null(bc_region)) assert_chr_scalar(bc_region, "bc_region")
+  region <- .hd_tree_bc_region(bec_zone %||% NA_character_, bc_region %||% NA_character_, "BC")
+  if (!is.null(bec_zone)) available <- union(available, "bec_zone")
 
-  reg <- hd_model_registry_species()
+  reg <- .hd_candidate_registry()
 
   if (!is.null(jurisdiction)) {
     keep <- vapply(
@@ -947,10 +966,42 @@ find_hd_models <- function(jurisdiction = NULL, species = NULL, available = "DBH
     keep <- vapply(reg$species, function(s) any(species %in% s), logical(1))
     reg <- reg[keep, ]
   }
+  if (identical(stand_origin, "natural")) {
+    reg <- reg[reg$stand_origin != "plantation", ]
+  }
+  if (!is.na(region)) {
+    reg <- reg[is.na(reg$bc_region) | reg$bc_region == region, ]
+  }
 
-  reg$missing_predictors <- lapply(reg$required_predictors, setdiff, available)
+  reg$missing_predictors <- lapply(seq_len(nrow(reg)), function(i) {
+    covered <- reg$species[[i]]
+    if (!is.null(species)) covered <- intersect(covered, species)
+    conditional <- .hd_conditional_predictors(reg$model_id[[i]], covered)
+    required <- union(reg$required_predictors[[i]], unlist(conditional, use.names = FALSE))
+    setdiff(required, available)
+  })
   reg$usable <- lengths(reg$missing_predictors) == 0L
   reg[order(!reg$usable, lengths(reg$missing_predictors)), ]
+}
+
+# internal
+.hd_candidate_registry <- function() {
+  reg <- hd_model_registry_species()
+  reg[reg$model_id != "rijal2012_nlme", ]
+}
+
+# internal
+.hd_conditional_predictors <- function(model_id, species) {
+  if (model_id == "staudhammerlemay2000_density") {
+    return(.staudhammerlemay2000_density_predictors(species))
+  }
+  if (model_id == "auger2016" && length(species)) {
+    uses <- .auger2016_predictor_use(.auger2016_prepare(species))
+    return(lapply(seq_along(species), function(i) {
+      unname(.auger2016_predictor_args[names(uses)[vapply(uses, `[`, logical(1), i)]])
+    }))
+  }
+  rep(list(character()), length(species))
 }
 
 # internal

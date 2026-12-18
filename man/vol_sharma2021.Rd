@@ -24,8 +24,22 @@ commercial tree species in central/eastern Canada and the northeastern US.
 \details{
 Merchantable volume parameters correspond to Sharma's fixed merchantability
 definition (0.3 m stump, 7 cm inside-bark top diameter), and are not
-user-configurable.
+user-configurable. The package returns zero merchantable volume for DBH
+at or below 7 cm and caps it at total inside-bark volume if the independent
+predictions cross.
+
+Outside-bark total-volume coefficients are available through
+\code{\link[=get_volume_params]{get_volume_params()}} but are not used by this inside-bark predictor.
 }
+\section{Vector inputs}{
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.
+}
+
 \examples{
 # Single tree
 vol_sharma2021(

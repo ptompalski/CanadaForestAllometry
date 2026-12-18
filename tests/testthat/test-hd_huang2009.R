@@ -8,15 +8,15 @@ t2 <- list(
   m11 = c(b1 = 8.9909, b2 = 0.07127, b3 = 1.1617, b4 = 0.6752, b5 = 0.03388)
 )
 
-hd <- function(...) suppressMessages(suppressWarnings(hd_huang2009(...)))
+hd_huang2009_quiet <- function(...) suppressMessages(suppressWarnings(hd_huang2009(...)))
 
 test_that("hd_huang2009 returns a well-formed tibble", {
-  out <- hd(DBH = c(10, 20), species = "PICE.MAR")
+  out <- hd_huang2009_quiet(DBH = c(10, 20), species = "PICE.MAR")
   expect_s3_class(out, "tbl_df")
   expect_identical(names(out), "height")
   expect_equal(nrow(out), 2L)
   expect_identical(
-    hd(c(10, NA), c("PICE.MAR", NA), keep_model_id = TRUE)$model_id,
+    hd_huang2009_quiet(c(10, NA), c("PICE.MAR", NA), keep_model_id = TRUE)$model_id,
     c("huang2009_m9", NA)
   )
   expect_identical(
@@ -36,11 +36,11 @@ test_that("variant is inferred from HTOP and BA and reported once", {
   expect_message(hd_huang2009(20, "PICE.MAR", HTOP = 15), "model 10")
   expect_message(hd_huang2009(20, "PICE.MAR", HTOP = 15, BA = 20), "model 11")
 
-  id <- function(...) hd(20, "PICE.MAR", ..., keep_model_id = TRUE)$model_id
+  id <- function(...) hd_huang2009_quiet(20, "PICE.MAR", ..., keep_model_id = TRUE)$model_id
   expect_identical(id(), "huang2009_m9")
   expect_identical(id(HTOP = 15), "huang2009_m10")
   expect_identical(id(HTOP = 15, BA = 20), "huang2009_m11")
-  expect_error(hd(20, "PICE.MAR", BA = 20), "requires")
+  expect_error(hd_huang2009_quiet(20, "PICE.MAR", BA = 20), "requires")
 })
 
 test_that("hd_huang2009 recycles inputs and works inside mutate()", {
@@ -49,49 +49,49 @@ test_that("hd_huang2009 recycles inputs and works inside mutate()", {
     HTOP = c(14, 14, 19), BA = c(10, 10, 25)
   )
   res <- suppressMessages(dplyr::mutate(trees, hd_huang2009(DBH, species, HTOP, BA)))
-  expect_equal(res$height, hd(trees$DBH, trees$species, trees$HTOP, trees$BA)$height)
-  expect_equal(nrow(hd(c(10, 20, 30), "PICE.MAR", 15, 20)), 3L)
-  expect_error(hd(1:3, c("PICE.MAR", "PICE.MAR")), "Incompatible")
-  expect_error(hd(1:3, "PICE.MAR", c(15, 16)), "Incompatible")
-  expect_error(hd(1:3, "PICE.MAR", 15, c(10, 20)), "Incompatible")
+  expect_equal(res$height, hd_huang2009_quiet(trees$DBH, trees$species, trees$HTOP, trees$BA)$height)
+  expect_equal(nrow(hd_huang2009_quiet(c(10, 20, 30), "PICE.MAR", 15, 20)), 3L)
+  expect_error(hd_huang2009_quiet(1:3, c("PICE.MAR", "PICE.MAR")), "Incompatible")
+  expect_error(hd_huang2009_quiet(1:3, "PICE.MAR", c(15, 16)), "Incompatible")
+  expect_error(hd_huang2009_quiet(1:3, "PICE.MAR", 15, c(10, 20)), "Incompatible")
 })
 
 test_that("hd_huang2009 validates inputs", {
-  expect_error(hd(-1, "PICE.MAR"), ">= 0")
-  expect_error(hd("10", "PICE.MAR"), "numeric")
-  expect_error(hd(Inf, "PICE.MAR"), "finite")
-  expect_error(hd(10, 1), "character")
-  expect_error(hd(10, "PICE.MAR", HTOP = 0), "HTOP")
-  expect_error(hd(10, "PICE.MAR", HTOP = 15, BA = 0), "BA")
-  expect_error(hd(10, "PICE.GLA"), "not covered")
-  expect_error(hd(10, "PICE.MAR", keep_model_id = NA), "keep_model_id")
+  expect_error(hd_huang2009_quiet(-1, "PICE.MAR"), ">= 0")
+  expect_error(hd_huang2009_quiet("10", "PICE.MAR"), "numeric")
+  expect_error(hd_huang2009_quiet(Inf, "PICE.MAR"), "finite")
+  expect_error(hd_huang2009_quiet(10, 1), "character")
+  expect_error(hd_huang2009_quiet(10, "PICE.MAR", HTOP = 0), "HTOP")
+  expect_error(hd_huang2009_quiet(10, "PICE.MAR", HTOP = 15, BA = 0), "BA")
+  expect_error(hd_huang2009_quiet(10, "PICE.GLA"), "not covered")
+  expect_error(hd_huang2009_quiet(10, "PICE.MAR", keep_model_id = NA), "keep_model_id")
 })
 
 test_that("NA in any input returns NA height", {
-  expect_true(all(is.na(hd(c(NA, 20), c("PICE.MAR", NA))$height)))
-  out <- hd(
+  expect_true(all(is.na(hd_huang2009_quiet(c(NA, 20), c("PICE.MAR", NA))$height)))
+  out <- hd_huang2009_quiet(
     DBH = c(NA, 20, 20, 20), species = "PICE.MAR",
     HTOP = c(15, NA, 15, 15), BA = c(20, 20, NA, 20)
   )
   expect_identical(is.na(out$height), c(TRUE, TRUE, TRUE, FALSE))
-  expect_identical(is.na(hd(c(20, 20), "PICE.MAR", c(NA, 15))$height), c(TRUE, FALSE))
+  expect_identical(is.na(hd_huang2009_quiet(c(20, 20), "PICE.MAR", c(NA, 15))$height), c(TRUE, FALSE))
 })
 
 test_that("predictions use the Table 2 coefficients", {
   DBH <- c(1.3, 10, 25, 39.4)
   p <- t2$m9
-  expect_equal(hd(DBH, "PICE.MAR")$height, cr(DBH, p[["b1"]], p[["b2"]], p[["b3"]]))
+  expect_equal(hd_huang2009_quiet(DBH, "PICE.MAR")$height, cr(DBH, p[["b1"]], p[["b2"]], p[["b3"]]))
   p <- t2$m10
   expect_equal(
-    hd(DBH, "PICE.MAR", 18)$height,
+    hd_huang2009_quiet(DBH, "PICE.MAR", 18)$height,
     cr(DBH, p[["b1"]] + p[["b4"]] * 18, p[["b2"]], p[["b3"]])
   )
   p <- t2$m11
   expect_equal(
-    hd(DBH, "PICE.MAR", 18, 30)$height,
+    hd_huang2009_quiet(DBH, "PICE.MAR", 18, 30)$height,
     cr(DBH, p[["b1"]] + p[["b4"]] * 18 + p[["b5"]] * 30, p[["b2"]], p[["b3"]])
   )
-  expect_equal(hd(20, "PICEMAR"), hd(20, "PICE.MAR"))
+  expect_equal(hd_huang2009_quiet(20, "PICEMAR"), hd_huang2009_quiet(20, "PICE.MAR"))
 })
 
 # --- TIER 1: fidelity (Table 3 worked example, p. 14) ------------------------
@@ -101,13 +101,13 @@ test_that("reproduces Table 3 fixed-only predictions (H_fix)", {
   # HTOP = 14.5 m (model 10), BA = 7.75 m2/ha (model 11). See
   # tmp/generate_hd_huang2009_comparison_values.R.
   DBH <- c(7.9, 10.7, 20.3)
-  expect_equal(hd(DBH, "PICE.MAR")$height, c(8.577, 10.738, 16.455), tolerance = 5e-4)
+  expect_equal(hd_huang2009_quiet(DBH, "PICE.MAR")$height, c(8.577, 10.738, 16.455), tolerance = 5e-4)
   expect_lte(
-    max(abs(hd(DBH, "PICE.MAR", 14.5)$height - c(8.497, 10.597, 15.467))),
+    max(abs(hd_huang2009_quiet(DBH, "PICE.MAR", 14.5)$height - c(8.497, 10.597, 15.467))),
     0.002
   )
   expect_lte(
-    max(abs(hd(DBH, "PICE.MAR", 14.5, 7.75)$height - c(8.454, 10.479, 15.244))),
+    max(abs(hd_huang2009_quiet(DBH, "PICE.MAR", 14.5, 7.75)$height - c(8.454, 10.479, 15.244))),
     0.002
   )
 })
@@ -116,13 +116,13 @@ test_that("reproduces Table 3 fixed-only predictions (H_fix)", {
 
 test_that("height starts at 1.3 m, increases with DBH, HTOP and BA", {
   d <- c(0, 0.5, seq(1, 60, by = 1))
-  for (h in list(hd(d, "PICE.MAR"), hd(d, "PICE.MAR", 15), hd(d, "PICE.MAR", 15, 20))) {
+  for (h in list(hd_huang2009_quiet(d, "PICE.MAR"), hd_huang2009_quiet(d, "PICE.MAR", 15), hd_huang2009_quiet(d, "PICE.MAR", 15, 20))) {
     expect_equal(h$height[1], 1.3)
     expect_true(all(diff(h$height) > 0))
     expect_true(all(h$height < 35))
   }
-  expect_true(all(diff(hd(20, "PICE.MAR", c(6, 12, 18, 24))$height) > 0))
-  expect_true(all(diff(hd(20, "PICE.MAR", 15, c(1, 20, 50))$height) > 0))
+  expect_true(all(diff(hd_huang2009_quiet(20, "PICE.MAR", c(6, 12, 18, 24))$height) > 0))
+  expect_true(all(diff(hd_huang2009_quiet(20, "PICE.MAR", 15, c(1, 20, 50))$height) > 0))
 })
 
 # --- warnings ----------------------------------------------------------------

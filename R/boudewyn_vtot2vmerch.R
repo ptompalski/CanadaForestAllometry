@@ -52,7 +52,7 @@ total_to_merch_fetch_params <- function(
       by = join_cols,
       relationship = "many-to-many"
     ) |>
-    dplyr::arrange(.row_id)
+    dplyr::arrange(.data$.row_id)
 
   out <- assert_single_match(out, "B14")
 
@@ -63,7 +63,7 @@ total_to_merch_fetch_params <- function(
     )
   if (nrow(missing) > 0) {
     miss_rows <- missing |>
-      dplyr::select(.row_id, juris_id, ecozone, genus, species_nfi) |>
+      dplyr::select(".row_id", "juris_id", "ecozone", "genus", "species_nfi") |>
       dplyr::distinct()
 
     rlang::abort(
@@ -100,19 +100,27 @@ total_to_merch_prop <- function(vol_total, k, a, b, c) {
 #' Uses Boudewyn et al. (2007) Appendix 6 (Table 14) parameters
 #' to convert total volume (all live trees) to merchantable volume via a genus-level model.
 #'
-#' @param vol_total Numeric vector. Total volume per hectare (all live trees).
+#' The four vector inputs must have compatible lengths: length-one inputs
+#' are recycled, and zero-length inputs are compatible only with lengths
+#' zero or one and produce zero rows.
+#'
+#' @param vol_total Numeric vector. Nonnegative total volume per hectare (all live trees).
 #' @param species Character vector. NFI species codes (e.g. \code{"PICE.MAR"}). Only genus is used.
 #' @param jurisdiction Character vector. Jurisdiction code (e.g. \code{"AB"}).
 #' @param ecozone Ecozone code (1–15, number or string), English or French
 #'   name, or two-letter abbreviation (e.g. `"BP"` for Boreal Plains),
 #'   matched without regard to case or accents.
 #' @param include_props Logical. If TRUE, return the predicted merchantable proportion.
-#' @param clamp_prop Logical. If TRUE (default), clamp predicted proportion to \code{[0, 1]}.
+#' @param clamp_prop Logical. If TRUE (default), clamp the reported proportion to
+#'   \code{[0, 1]}. Merchantable volume is bounded by zero and the input total
+#'   volume regardless.
 #' @param warn_outside Logical. If TRUE (default), warn when \code{vol_total < volmin}.
-#' @param clamp_x Logical. If TRUE, replace \code{vol_total} with \code{pmax(vol_total, volmin)}
-#'   before computing the proportion model. Disabled by default.
+#' @param clamp_x Logical. If TRUE, raise values below a known calibration
+#'   minimum (\code{volmin}) only when evaluating the proportion model.
+#'   The resulting proportion is applied to the original total volume.
+#'   Disabled by default.
 #'
-#' @return A tibble with one row per input and column \code{merchantable_volume}.
+#' @return A tibble with one row per input and column \code{vol_merchantable}.
 #'   Optionally includes \code{prop_merch} and \code{vol_total_used}.
 #'@examples
 #' # ---- single stand ----------------------------------------------------------
@@ -194,21 +202,21 @@ vol_total_to_merchantable <- function(
   warn_outside = TRUE,
   clamp_x = FALSE
 ) {
-  n <- max(
-    length(vol_total),
-    length(species),
-    length(jurisdiction),
-    length(ecozone)
+  assert_numeric_vec(vol_total, "vol_total", gte = 0, allow_na = TRUE)
+
+  inputs <- recycle_model_inputs(
+    vol_total = vol_total,
+    species = species,
+    jurisdiction = jurisdiction,
+    ecozone = ecozone
   )
-
-  ecozone <- standardize_ecozone(ecozone)
-
-  vol_total <- rep_len(as.numeric(vol_total), n)
-  species <- rep_len(species, n)
-  jurisdiction <- rep_len(jurisdiction, n)
-  ecozone <- rep_len(ecozone, n)
-
-  keys <- total_to_merch_build_keys(species, jurisdiction, ecozone)
+  vol_total <- as.numeric(inputs$vol_total)
+  ecozone <- as.integer(standardize_ecozone(inputs$ecozone))
+  keys <- total_to_merch_build_keys(
+    inputs$species,
+    inputs$jurisdiction,
+    ecozone
+  )
 
   p14 <- total_to_merch_fetch_params(keys, params_tbl = parameters_v2b$B14)
 
@@ -218,13 +226,17 @@ vol_total_to_merchantable <- function(
 
   if (isTRUE(warn_outside) && any(outside, na.rm = TRUE)) {
     rlang::warn(
-      "Some vol_total values are below the calibration minimum (volmin) for Boudewyn Table 14. Results are extrapolations.",
+      if (isTRUE(clamp_x)) {
+        "Some vol_total values are below the Boudewyn Table 14 calibration minimum. The proportion is evaluated at the minimum."
+      } else {
+        "Some vol_total values are below the calibration minimum (volmin) for Boudewyn Table 14. Results are extrapolations."
+      },
       class = "ctae_b14_extrapolation"
     )
   }
 
   vol_total_used <- if (isTRUE(clamp_x)) {
-    pmax(vol_total, p14$volmin)
+    dplyr::if_else(outside, p14$volmin, vol_total)
   } else {
     vol_total
   }
@@ -241,7 +253,7 @@ vol_total_to_merchantable <- function(
     prop <- pmin(pmax(prop, 0), 1)
   }
 
-  merch <- prop * vol_total_used
+  merch <- pmin(pmax(prop * vol_total, 0), vol_total)
 
   out <- tibble::tibble(vol_merchantable = merch)
 

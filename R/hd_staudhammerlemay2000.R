@@ -134,19 +134,18 @@ hd_staudhammerlemay2000 <- function(DBH, species,
   assert_numeric_vec(BA, "BA", gt = 0, allow_na = TRUE, allow_null = TRUE)
   assert_numeric_vec(DMAX, "DMAX", gt = 0, allow_na = TRUE, allow_null = TRUE)
 
-  if (length(DBH) == 0L) {
+  preds <- list(TPH = TPH, BA = BA, DMAX = DMAX)
+  supplied <- names(preds)[!vapply(preds, is.null, logical(1))]
+  v <- do.call(
+    .hd_recycle,
+    c(list(DBH = DBH, species = as.character(species)), preds[supplied])
+  )
+  n <- length(v$DBH)
+  if (n == 0L) {
     out <- tibble::tibble(height = numeric())
     if (keep_model_id) out$model_id <- character()
     return(out)
   }
-
-  preds <- list(TPH = TPH, BA = BA, DMAX = DMAX)
-  supplied <- names(preds)[!vapply(preds, is.null, logical(1))]
-  v <- do.call(
-    assert_len_compat,
-    c(list(DBH = DBH, species = as.character(species)), preds[supplied])
-  )
-  n <- length(v$DBH)
 
   p <- .staudhammerlemay2000_prepare(v$species, variant)
   alder <- !is.na(p$Species) & p$Species == "ALNU.RUB"
@@ -154,13 +153,16 @@ hd_staudhammerlemay2000 <- function(DBH, species,
 
   needed <- character()
   if (variant == "density") {
-    needed <- c(if (any(alder)) c("TPH", "BA"), if (any(conif)) "DMAX")
+    needed <- unique(unlist(.staudhammerlemay2000_density_predictors(p$Species)))
     missing <- setdiff(needed, supplied)
     if (length(missing) > 0L) {
-      cli::cli_abort(c(
-        "{.code variant = \"density\"} requires {.arg {missing}} for the supplied species.",
-        "i" = "Red alder (eq. 2a) uses {.arg TPH} and {.arg BA}; western redcedar, Douglas-fir and western hemlock (eq. 2b) use {.arg DMAX}."
-      ))
+      cli::cli_abort(
+        c(
+          "{.code variant = \"density\"} requires {.arg {missing}} for the supplied species.",
+          "i" = "Red alder (eq. 2a) uses {.arg TPH} and {.arg BA}; western redcedar, Douglas-fir and western hemlock (eq. 2b) use {.arg DMAX}."
+        ),
+        class = "ctae_hd_missing_predictor"
+      )
     }
   }
   unused <- setdiff(supplied, needed)
@@ -219,21 +221,19 @@ hd_staudhammerlemay2000 <- function(DBH, species,
       (E1 <= 0 | E2 >= 0 | E3 <= 0)
   )
   if (length(bad) > 0L) {
-    cli::cli_abort(c(
-      "{.fn {fn}}: the {.code \"density\"} parameters are invalid (E1 <= 0, E2 >= 0 or E3 <= 0) for row{?s} {bad}.",
-      "i" = "The stand predictors are far outside the fitting data (Table 1); use {.code variant = \"dbh\"} or check the inputs."
-    ))
+    cli::cli_abort(
+      c(
+        "{.fn {fn}}: the {.code \"density\"} parameters are invalid (E1 <= 0, E2 >= 0 or E3 <= 0) for row{?s} {bad}.",
+        "i" = "The stand predictors are far outside the fitting data (Table 1); use {.code variant = \"dbh\"} or check the inputs."
+      ),
+      class = "ctae_hd_domain_error"
+    )
   }
   height <- ifelse(v$DBH == 0, 1.3, 1.3 + E1 * (1 - exp(E2 * v$DBH^E3)))
   height[is.na(E1) | is.na(E2) | is.na(E3)] <- NA_real_
 
-  ok <- !is.na(height)
-  if (any(ok & (!is.finite(height) | height < 1.3))) {
-    # nocov start
-    # Defensive: E1 > 0, E2 < 0 and E3 > 0 give heights in [1.3, 1.3 + E1).
-    cli::cli_abort("{.fn {fn}} produced non-finite heights or heights below 1.3 m.")
-    # nocov end
-  }
+  complete <- !is.na(v$DBH) & !is.na(E1) & !is.na(E2) & !is.na(E3)
+  .hd_assert_heights(height, complete, fn = fn, min_height = 1.3)
 
   out <- tibble::tibble(height = as.numeric(height))
   if (keep_model_id) {
@@ -244,6 +244,14 @@ hd_staudhammerlemay2000 <- function(DBH, species,
   out
 }
 
+
+# internal
+.staudhammerlemay2000_density_predictors <- function(species) {
+  lapply(species, function(sp) {
+    if (is.na(sp)) return(character())
+    if (sp == "ALNU.RUB") c("TPH", "BA") else "DMAX"
+  })
+}
 
 # internal
 # Returns one parameter row of `variant` ("dbh" or "density") per input row;

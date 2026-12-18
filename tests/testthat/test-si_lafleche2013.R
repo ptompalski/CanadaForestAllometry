@@ -42,6 +42,41 @@ testthat::test_that("si_lafleche2013 matches additional Table 9 IQSstation value
   )
 })
 
+test_that("Lafleche matches published IQS for pooled and corrected rows", {
+  out <- si_lafleche2013(
+    age = 50, species = c("PINU.BAN", "ABIE.BAL", "PICE.MAR"),
+    ecological_region = c("6f", "4g", "5e"),
+    ecological_subregion = c(NA, NA, "5eT"),
+    ecological_type = c("RE21", "MS23", "RS25"),
+    curve_set = "potential", include_metadata = TRUE
+  )
+  expect_true(all(abs(out$si - c(11.39, 15.32, 13.35)) < 0.02))
+  expect_false(anyNA(out$ecological_region_description))
+  expect_false(anyNA(out$ecological_type_description_en))
+
+  keys <- parameters_QC_IQS2013
+  expect_equal(sum(keys$curve_set == "IQSstation"), 438L)
+  expect_equal(sum(keys$curve_set == "IQSobserved"), 438L)
+  expect_equal(nrow(qc_iqs_ecological_keys_2013), 223L)
+
+  observed <- si_lafleche2013(
+    age = 50, species = c("PICE.MAR", "POPU.TRE"),
+    ecological_region = c("5e", "5d"), ecological_subregion = c("5eT", NA),
+    ecological_type = c("RS25", "MS22"), curve_set = "observed"
+  )
+  expect_true(all(abs(observed$si - c(13.23, 19.62)) < 0.02))
+  expect_error(si_lafleche2013(
+    age = 50, species = "PICE.MAR", ecological_region = "6j",
+    ecological_type = "RS22M", curve_set = "observed"
+  ), "asymptote.*not published")
+
+  rules <- get_si_model_info("lafleche2013_observed")$input_constraints
+  supported <- rules$values[[which(rules$kind == "discrete_support")]]
+  expect_false(any(supported$species == "PICE.MAR" &
+                     supported$ecological_region == "6j" &
+                     supported$ecological_type == "RS22M"))
+})
+
 testthat::test_that("si_lafleche2013 matches manual equation evaluation", {
   age <- c(25, 50)
 

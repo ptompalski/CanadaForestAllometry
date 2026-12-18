@@ -22,6 +22,8 @@ species_dictionary
 }
 \description{
 A canonical species reference table derived from the raw cross-jurisdiction
-species coding source used by the package.
+species coding source used by the package, supplemented with identifiers
+for species used by published models. These supplemental identifiers do not
+imply a CANFI or jurisdiction-specific code mapping.
 }
 \keyword{datasets}
