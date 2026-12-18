@@ -29,15 +29,16 @@ si_nigh2004(age, height = NULL, si = NULL, species, bec_zone = NULL)
 
 - species:
 
-  Character vector of NFI species codes: `"PINU.CON"` (lodgepole pine)
-  or `"PICE.GLA"` (interior spruce). Recycled to a common length with
-  the other inputs.
+  Character vector of NFI species codes: `"PINU.CON"` (lodgepole pine),
+  `"PICE.GLA"` or `"PICE.ENG"` (shared interior spruce coefficients).
+  Recycled to a common length with the other inputs.
 
 - bec_zone:
 
   Optional character vector selecting zone-specific coefficients. One of
-  `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`, `"SBPS"`. When
-  `NULL` (default), the province-wide parameters are used.
+  `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`, `"SBPS"`.
+  `NULL` (default), `NA` and valid unsampled zones use the province-wide
+  parameters.
 
 ## Value
 
@@ -54,16 +55,23 @@ A tibble with a single column:
 ## Details
 
 **Model scope (species coverage):** lodgepole pine (NFI code `PINU.CON`)
-and interior spruce, modelled as white spruce (NFI code `PICE.GLA`),
-following the source publication.
+and interior spruce. White spruce (`PICE.GLA`) and Engelmann spruce
+(`PICE.ENG`) use the same coefficients, following the source
+publication.
 
 **Age definition note:** `age` is *total* age (years), not breast-height
-age. The model predicts a height of zero at total age zero.
+age. The juvenile curve approaches zero at total age zero; the function
+requires strictly positive ages.
 
 **SI definition note:** SI is total site height at 50 years
 breast-height age, although the supplied `age` is total age. This model
 is for young trees; it should not be used to predict height at mature
-ages or assumed to return `height = si` at input age 50.
+ages or assumed to return `height = si` at input age 50. The package
+uses conservative total-age limits of 15 years for lodgepole pine and 20
+years for interior spruce based on the juvenile ranges discussed in the
+report. Direct calls warn above these ages;
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+excludes them from automatic selection.
 
 **Model form:** the base model (eq. 3) is \$\$H = a_1 \times SI \times
 A^{a_2 + a_3 SI} \times a_4^{A}\$\$ where \\H\\ is height (m), \\SI\\ is
@@ -73,12 +81,14 @@ province or for individual biogeoclimatic zones.
 
 **Zone selection:** supply `bec_zone` to use a zone-specific parameter
 set (one of `"BWBS"`, `"ESSF"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBS"`,
-`"SBPS"`). When `bec_zone` is `NULL` (the default), the province-wide
-average parameters are used, as recommended by the author when the zone
-is unknown or was not sampled.
+`"SBPS"`). When `bec_zone` is `NULL` (the default), `NA`, or a valid
+unsampled zone, the province-wide average parameters are used, as
+recommended by the author when the zone is unknown or was not sampled.
 
 To estimate site index, the function finds the \\SI\\ value that
-reproduces the supplied height at the given age.
+reproduces the supplied height at the given age, using the increasing
+branch if the curve turns. The numerical search ceiling of 60 m is not a
+published applicability limit or an endorsement of extrapolation.
 
 Provide exactly one of `height` or `si`:
 

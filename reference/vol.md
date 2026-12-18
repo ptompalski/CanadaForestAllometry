@@ -26,13 +26,13 @@ vol(
 
 - DBH:
 
-  Numeric vector. Diameter at breast height (cm).
+  Numeric vector. Finite, positive diameter at breast height (cm).
 
 - height:
 
-  Numeric vector. Total height (m). Can be `NA` to use the DBH-only
-  models (currently only
-  [`vol_ung2013()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol_ung2013.md)).
+  Numeric vector. Finite total height (m), at least 1.3 m. Can be `NA`
+  to use the DBH-only model. Individual engines may impose stricter
+  limits.
 
 - species:
 
@@ -45,15 +45,15 @@ vol(
 
 - subregion:
 
-  Optional character vector. Subregion identifier (e.g., BEC zone for
-  [`vol_kozak94()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol_kozak94.md)).
+  Optional vector. BEC zone or `"Coast"`/`"Interior"` in BC, natural
+  subregion in Alberta, ecozone in Manitoba, or forest district in
+  Newfoundland and Labrador. Use `NA` when not supplied.
 
 - pick_best:
 
-  Logical. If `TRUE` (default), pick the single best model per tree
-  using `rank`. If `FALSE`, compute all candidate model outputs per tree
-  and return a list-column (one tibble per tree) that can be unnested
-  for comparison.
+  Logical. If `TRUE` (default), pick one model per tree. If `FALSE`,
+  compute all candidate model outputs per tree and return a list-column
+  (one tibble per tree) that can be unnested for comparison.
 
 - keep_model_id:
 
@@ -81,17 +81,20 @@ tree:
 
 2.  Species coverage: models are filtered to those that include the
     provided `species` in their parameter tables. Some models may
-    include genus/group codes (e.g., `"PICE.SPP"`); these are treated as
-    covering all matching species within that genus/group.
+    include parent species for variety codes, and genus/group codes
+    (e.g., `"PICE.SPP"`) for matching species within that genus/group.
 
 3.  Required inputs: models that require total height are excluded when
     `height` is missing. Models that require a subregion (e.g., BEC zone
     for certain provincial models) are excluded when `subregion` is
     missing.
 
-4.  Model ranking: if multiple eligible models remain,
-    `pick_best = TRUE` selects the highest-ranked model (`rank`) for
-    each tree.
+4.  Model ranking: `pick_best = TRUE` prefers a model that estimates
+    both total and merchantable volume, then uses `rank` to choose among
+    models. If no model returns both estimates, the highest-ranked
+    result is used. Partial results such as Fortin in Quebec remain
+    available with `pick_best = FALSE`; estimates from different models
+    are not combined.
 
 ## Fallback behavior
 
@@ -100,7 +103,8 @@ jurisdiction. This means a regional/provincial model may exist for a
 jurisdiction but may not include coefficients for the provided species.
 In such cases, `vol()` automatically falls back to another eligible
 model (e.g., a multi-province regional model or a national model) that
-*does* cover the species and required inputs.
+*does* cover the species and required inputs. Invalid inputs and model
+execution errors are reported rather than treated as missing fits.
 
 ## Important limitations and recommended use
 
@@ -129,6 +133,13 @@ model (e.g., a multi-province regional model or a national model) that
   (one element per tree) containing a tibble of candidate model outputs;
   this can be unnested to compare models.
 
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce zero rows. Rows missing DBH,
+species, or jurisdiction return missing estimates (or an empty candidate
+tibble). A missing height can use a DBH-only model.
+
 ## Examples
 
 ``` r
@@ -142,7 +153,7 @@ vol(
 #> # A tibble: 1 × 3
 #>   vol_total vol_merchantable model_id               
 #>       <dbl>            <dbl> <chr>                  
-#> 1     0.285            0.260 regional_zakrzewski2013
+#> 1     0.286            0.261 regional_zakrzewski2013
 
 ## --- Return all applicable models (one row per engine) ---
 ## Note: national Ung DBH-only and DBH+HT variants are collapsed
@@ -159,10 +170,10 @@ vol(
 #> # A tibble: 4 × 3
 #>   vol_total vol_merchantable model_id               
 #>       <dbl>            <dbl> <chr>                  
-#> 1     0.260            0.227 regional_honer83       
+#> 1     0.260            0.226 regional_honer83       
 #> 2     0.282            0.267 regional_sharma2021    
-#> 3     0.266            0.248 national_ung_dbh_ht    
-#> 4     0.285            0.260 regional_zakrzewski2013
+#> 3     0.279            0.247 national_ung_dbh_ht    
+#> 4     0.286            0.261 regional_zakrzewski2013
 #> 
 
 ## --- Missing height: height-dependent models are skipped ---
@@ -175,7 +186,7 @@ vol(
 #> # A tibble: 1 × 3
 #>   vol_total vol_merchantable model_id        
 #>       <dbl>            <dbl> <chr>           
-#> 1     0.441            0.428 national_ung_dbh
+#> 1     0.451            0.426 national_ung_dbh
 
 ## --- Regional model with required subregion (BC example) ---
 ## Kozak (1994) requires a BEC zone; if provided, it is preferred.
@@ -203,7 +214,7 @@ vol(
 #> # A tibble: 1 × 3
 #>   vol_total vol_merchantable model_id           
 #>       <dbl>            <dbl> <chr>              
-#> 1     0.151            0.142 national_ung_dbh_ht
+#> 1     0.164            0.141 national_ung_dbh_ht
 
 ## --- Vectorized input ---
 vol(
@@ -216,9 +227,9 @@ vol(
 #> # A tibble: 3 × 3
 #>   vol_total vol_merchantable model_id               
 #>       <dbl>            <dbl> <chr>                  
-#> 1     0.172            0.150 regional_zakrzewski2013
-#> 2     0.411            0.353 regional_zakrzewski2013
-#> 3     0.766            0.635 regional_zakrzewski2013
+#> 1     0.173            0.151 regional_zakrzewski2013
+#> 2     0.414            0.356 regional_zakrzewski2013
+#> 3     0.773            0.643 regional_zakrzewski2013
 
 #' ## --- Tidyverse workflow with multiple species and jurisdictions ---
 library(dplyr)
@@ -244,7 +255,7 @@ trees |>
   )
 #> Warning: There was 1 warning in `dplyr::mutate()`.
 #> ℹ In argument: `.out = purrr::map2(.data$engine, .data$.args,
-#>   safe_call_engine_one)`.
+#>   call_engine_one)`.
 #> Caused by warning:
 #> ! There was 1 warning in `dplyr::mutate()`.
 #> ℹ In argument: `merch = purrr::pmap(...)`.
@@ -257,8 +268,8 @@ trees |>
 #>     DBH height species  jurisdiction subregion vol_total vol_merchantable
 #>   <dbl>  <dbl> <chr>    <chr>        <chr>         <dbl>            <dbl>
 #> 1    18     15 PICE.MAR AB           NA            0.158            0.145
-#> 2    22     18 BETU.PAP ON           NA            0.291            0.233
-#> 3    30     22 POPU.TRE QC           NA           NA                0.674
+#> 2    22     18 BETU.PAP ON           NA            0.293            0.235
+#> 3    30     22 POPU.TRE QC           NA            0.596            0.577
 #> 4    26     20 PSEU.MEN BC           CWH           0.387            0.305
 #> # ℹ 1 more variable: model_id <chr>
 
@@ -277,7 +288,7 @@ trees |>
   )
 #> Warning: There was 1 warning in `dplyr::mutate()`.
 #> ℹ In argument: `.out = purrr::map2(.data$engine, .data$.args,
-#>   safe_call_engine_one)`.
+#>   call_engine_one)`.
 #> Caused by warning:
 #> ! There was 1 warning in `dplyr::mutate()`.
 #> ℹ In argument: `merch = purrr::pmap(...)`.

@@ -119,7 +119,8 @@ si(
 
   Optional character vector of British Columbia biogeoclimatic zone
   codes. Helps select models for the appropriate region and is passed to
-  model functions that accept it.
+  model functions that use it. For Nigh (2009), this selects Model 3 in
+  ICH, IDF and SBS or Model 2 otherwise if eligible.
 
 - model_id:
 
@@ -164,6 +165,13 @@ incompatible vector lengths cause an error.
 
 ## Details
 
+Compatible zero-length inputs return a typed zero-row tibble, or an
+empty list in comparison mode. Categorical inputs accept factors and
+bare `NA`. For the Ontario plantation Sharma models,
+`reference_age = 25` selects a published SI25 variant. SI25 is always
+above breast height; `height_datum` selects the datum of the measured or
+predicted height.
+
 Automatic selection first checks which models match the supplied
 species, jurisdiction, stand type, age type and requested SI and height
 definitions. It then chooses the matching model with the highest
@@ -172,7 +180,12 @@ selection preference, not a guarantee of better predictions. Use
 [`find_si_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_si_models.md)
 to explore models and
 [`get_si_model_info()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_si_model_info.md)
-to check an individual model's requirements.
+to check an individual model's requirements. In Alberta, if both site
+index (SI) and height index (HI) match a total-age observation, specify
+`productivity_quantity`, another definition field that distinguishes the
+candidates, or an explicit `model_id`. Comparison mode
+(`pick_best = FALSE`) can show both scales without choosing between
+them.
 
 When estimating SI without a requested reference age, the result uses
 the selected model's own definition. If a model returns an unusable SI
@@ -184,9 +197,9 @@ values from different models should not be treated as interchangeable.
 Warnings from individual models are shown and saved in `diagnostics`.
 Missing inputs or no usable prediction produce missing values and a
 warning; inspect `status`, `reason` and `diagnostics` for an
-explanation. Invalid inputs and errors reported by individual model
-functions stop the calculation rather than silently selecting a
-different model.
+explanation. Known model-domain failures are reported per observation;
+structural input errors and unexpected engine errors still stop the
+calculation.
 
 Growth-intercept models (using annual height growth), ecological-site
 curves and climate-dependent models are not selected by `si()`. Call

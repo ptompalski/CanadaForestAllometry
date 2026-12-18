@@ -96,10 +96,12 @@ with <code>base_age &gt;= 10</code>. Defaults to <code>50</code>.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Species coverage:</strong> <code>PINU.STR</code>.</p>
-<p><strong>Geographic use (Canada):</strong> the source data were adopted for the
-southern U.S. forest survey. In Canada, use is most defensible for eastern
-white pine in eastern regions, and should be treated cautiously outside that
-domain.</p>
+<p><strong>Geographic use (Canada):</strong> the model uses Frothingham's (1914)
+site-quality averages from 196 fully stocked second-growth eastern white
+pine stands in New Hampshire. The Southern Forest Survey adopted those
+data as its standard; the stands were not sampled in the southern U.S.
+The model is an unvalidated proxy for Canadian stands and requires an
+explicit <code>model_id = "parresolvissage1998"</code> in <code><a href="si.html">si()</a></code>.</p>
 <p><strong>Age definition note:</strong> <code>age</code> is total age (years), not breast-height age.
 The antecedent Frothingham (1914) data include growth from germination.</p>
 <p><strong>Base-age note:</strong> the default reference age is 50 years total age.

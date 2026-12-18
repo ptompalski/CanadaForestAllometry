@@ -22,7 +22,7 @@ Models for Use in Ontario*. Ontario Forest Research Institute, Report
 
 - height:
 
-  Numeric vector of total tree height (m).
+  Numeric vector of total tree height (m), greater than 1.37 m.
 
 - species:
 
@@ -38,6 +38,16 @@ Implementation is based on an original R script provided by Margaret
 Penner, refactored for CanadaForestAllometry (vectorized inputs,
 standardized species codes, and merchantability criteria via
 [`get_merch_criteria`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_merch_criteria.md)).
+The reference height for the fitted coefficients is 1.37 m (Report 176,
+Table 2). Balsam poplar uses the pooled *Populus* fit from that table.
+
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
 
 ## Examples
 
@@ -51,7 +61,7 @@ vol_zakrzewski2013(
 #> # A tibble: 1 × 2
 #>   vol_total vol_merchantable
 #>       <dbl>            <dbl>
-#> 1     0.304            0.278
+#> 1     0.307            0.281
 
 # Vectorized input (multiple trees)
 vol_zakrzewski2013(
@@ -62,7 +72,7 @@ vol_zakrzewski2013(
 #> # A tibble: 3 × 2
 #>   vol_total vol_merchantable
 #>       <dbl>            <dbl>
-#> 1     0.254            0.229
-#> 2     0.672            0.616
-#> 3     1.22             1.16 
+#> 1     0.255            0.231
+#> 2     0.677            0.621
+#> 3     1.23             1.17 
 ```

@@ -47,17 +47,19 @@
 <div id="how-si-selects-a-model" class="section level1">
 
 <p>These diagrams describe the implemented dispatcher in <a href="R/si.R">R/si.R</a>, not a proposed selection policy. Mermaid diagrams render on GitHub and in Mermaid-enabled Markdown previews.</p>
-<p><strong>Current implementation:</strong> all <strong>46 conventional variants</strong> have resolved scientific contracts and can participate in automatic selection for compatible observations. The previous unknown-origin and unresolved-definition groups are gone. Models not identified as plantation or mixed-origin now default to <strong>assumed natural origin</strong>, with the assumption retained in evidence. The <strong>five specialized variants</strong> remain outside <code><a href="reference/si.html">si()</a></code>.</p>
+<p><strong>Current implementation:</strong> all <strong>46 conventional variants</strong> have resolved scientific contracts. The Parresol–Vissage New Hampshire proxy and mixedwood Sharma (2021 and 2022) models require an explicit ID; the other variants can participate in automatic selection for compatible observations. Models not identified as plantation or mixed-origin now default to <strong>assumed natural origin</strong>, with the assumption retained in evidence. The <strong>five specialized variants</strong> remain outside <code><a href="reference/si.html">si()</a></code>.</p>
 <p><strong>The key rule:</strong> scientific compatibility comes before rank. Input age and the SI reference age have independent age bases. The wrapper does not convert between age bases, change reference ages, add height offsets or make one model’s SI interchangeable with another’s.</p>
 <div class="section level2">
 <h2 id="id_1-inputs-and-candidate-screening">1. Inputs and candidate screening<a class="anchor" aria-label="anchor" href="#id_1-inputs-and-candidate-screening"></a></h2>
-<p>Selection is repeated independently for each observation after common-length recycling. A fixed <code>model_id</code> prevents observation-wise switching between models.</p>
+<p>Selection is repeated independently for each observation after common-length recycling. A fixed <code>model_id</code> prevents observation-wise switching between models. Factors and bare <code>NA</code> are accepted for categorical inputs. Compatible zero-length inputs return a typed zero-row tibble (or an empty list in comparison mode); they cannot be recycled against multiple observations. These conveniences apply to <code><a href="reference/si.html">si()</a></code>, not to the direct model engines.</p>
 <pre class="mermaid"><code>flowchart TD
     start(["Call si()"]) --&gt; valid{"Valid types, choices, lengths,&lt;br/&gt;positive finite numeric values,&lt;br/&gt;and exactly one of height / si?"}
     valid --&gt;|No| error["Abort with an explicit error"]
     valid --&gt;|Yes| idcheck{"Explicit model IDs valid&lt;br/&gt;and conventional?"}
     idcheck --&gt;|No: unknown or specialized| error
-    idcheck --&gt;|Yes, or no ID supplied| direction{"Which input is supplied?"}
+    idcheck --&gt;|Yes, or no ID supplied| empty{"Zero observations?"}
+    empty --&gt;|Yes| emptyresult["Return a typed empty result"]
+    empty --&gt;|No| direction{"Which input is supplied?"}
 
     direction --&gt;|Measured height| infer["Estimate SI&lt;br/&gt;Native scale allowed;&lt;br/&gt;requested definition fields are filters"]
     direction --&gt;|Supplied SI| declaration{"Originating model_id supplied?"}
@@ -89,9 +91,9 @@
     optional["Check supplied discrete optional inputs&lt;br/&gt;Forward supported regional arguments;&lt;br/&gt;otherwise use native defaults"]
     optional --&gt; supported{"Supported inputs?"}
     supported --&gt;|No| excluded
-    supported --&gt;|Yes| recommendation{"Published recommendation violated?&lt;br/&gt;Lundgren-Dolid white spruce;&lt;br/&gt;exponential balsam fir below BHA20"}
+    supported --&gt;|Yes| recommendation{"Explicit-only policy applies or&lt;br/&gt;published recommendation violated?"}
     recommendation --&gt;|Yes, automatic selection| excluded
-    recommendation --&gt;|Yes, explicit ID| cautionuse["Permit explicit use with warning&lt;br/&gt;Retain source recommendation limitation"]
+    recommendation --&gt;|Yes, explicit ID| cautionuse["Permit explicit use with warning&lt;br/&gt;Retain applicability or recommendation limitation"]
     recommendation --&gt;|No| eligible["Eligible candidate"]
     cautionuse --&gt; eligible
     eligible --&gt; execution["Continue to execution diagram"]
@@ -104,7 +106,7 @@
     class unpinned,review,cautionuse,diagnostics caution;
     class eligible good;</code></pre>
 <p>Scientific requests use <code>reference_age</code>, <code>reference_age_basis</code>, <code>productivity_quantity</code> and <code>si_datum</code>. An omitted field means the model’s native value when estimating SI. <code>input_age_basis</code> is always required; <code>height_datum</code> defaults to total height and remains independent of SI datum.</p>
-<p>Encoded BC geography checks include coast/interior and SBS/ESSF restrictions. Free-text stand composition, structure, local geography and height sampling still need source review; passing these checks is not universal ecological validation. Observation origin must still be supplied for automatic selection. The natural- origin default applies to model applicability, not to missing observations.</p>
+<p>Encoded BC geography checks include coast/interior and SBS/ESSF restrictions. Within that geographic screen, Nigh (2002) and Nigh (2004) use the base fit for valid unsampled zones. Nigh (2009) selects Model 3 in ICH, IDF and SBS or Model 2 otherwise. An unknown BC region still excludes these interior models from automatic selection; explicit selection warns and uses the general fit. Free-text stand composition, structure, local geography and height sampling still need source review; passing these checks is not universal ecological validation. Observation origin must still be supplied for automatic selection. The natural- origin default applies to model applicability, not to missing observations.</p>
 </div>
 <div class="section level2">
 <h2 id="id_2-execution-fallback-and-output">2. Execution, fallback and output<a class="anchor" aria-label="anchor" href="#id_2-execution-fallback-and-output"></a></h2>
@@ -114,15 +116,17 @@
     any --&gt;|Yes| order["Order by highest registry rank&lt;br/&gt;Then lexical model_id, using stable radix order"]
     order --&gt; mode{"pick_best?"}
 
-    mode --&gt;|TRUE: default| anchor["Anchor on the first eligible model's&lt;br/&gt;native scientific definition"]
+    mode --&gt;|TRUE: default| scale{"Alberta total-age automatic selection:&lt;br/&gt;both SI and HI eligible?"}
+    scale --&gt;|Yes| none
+    scale --&gt;|No| anchor["Anchor on the first eligible model's&lt;br/&gt;native scientific definition"]
     mode --&gt;|FALSE| compare["Evaluate all eligible models independently&lt;br/&gt;Different native scales remain labelled&lt;br/&gt;This is comparison, not SI conversion"]
     anchor --&gt; run["Call candidate engine with native defaults&lt;br/&gt;and registered variant arguments"]
     compare --&gt; run
 
     run --&gt; outcome{"Engine outcome?"}
-    outcome --&gt;|Error or malformed return| abort["Abort with model / observation context&lt;br/&gt;Do not hide errors behind fallback"]
+    outcome --&gt;|Unexpected error or malformed return| abort["Abort with model / observation context&lt;br/&gt;Do not hide errors behind fallback"]
     outcome --&gt;|Finite positive prediction| success["Keep prediction + scientific provenance&lt;br/&gt;Native warnings pass through and are recorded&lt;br/&gt;No extrapolation clipping"]
-    outcome --&gt;|Non-finite or non-positive prediction| failed["Record candidate as failed"]
+    outcome --&gt;|Known domain error or unusable prediction| failed["Record candidate as failed&lt;br/&gt;Keep its diagnostic reason and continue the batch"]
 
     failed --&gt; failedmode{"pick_best?"}
     failedmode --&gt;|FALSE| nextcompare{"More eligible comparison candidates?"}

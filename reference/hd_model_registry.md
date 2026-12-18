@@ -36,10 +36,11 @@ A tibble with one row per model variant and columns:
 
 - `rank`:
 
-  Preference used by
+  Base preference used by
   [`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md)
-  when several models are eligible (higher = preferred). Only meaningful
-  among models covering the same jurisdiction and species.
+  when several models are eligible (higher = preferred), before scope
+  and species adjustments. Only meaningful among models covering the
+  same jurisdiction and species.
 
 - `fixed_args`:
 
@@ -117,8 +118,8 @@ hd_model_registry()
 #>  1 huang1994            hd_hu…    30 <list [0]>   @Huang19… prov… <chr [1]>     
 #>  2 huang2016            hd_hu…    70 <list [0]>   @Huang20… prov… <chr [1]>     
 #>  3 huang2016b           hd_hu…    90 <list [0]>   @Huang20… prov… <chr [1]>     
-#>  4 sharmaparton2007     hd_sh…    80 <list [0]>   @SharmaP… regi… <chr [1]>     
-#>  5 sharma2016_natural   hd_sh…    85 <named list> @Sharma2… prov… <chr [1]>     
+#>  4 sharmaparton2007     hd_sh…    82 <list [0]>   @SharmaP… regi… <chr [1]>     
+#>  5 sharma2016_natural   hd_sh…    80 <named list> @Sharma2… prov… <chr [1]>     
 #>  6 sharma2016_plantati… hd_sh…    85 <named list> @Sharma2… prov… <chr [1]>     
 #>  7 sharmazhang2004_eq2  hd_sh…    75 <named list> @SharmaZ… prov… <chr [1]>     
 #>  8 sharmazhang2004_eq5  hd_sh…    45 <named list> @SharmaZ… prov… <chr [1]>     

@@ -108,7 +108,8 @@ corresponds to the separate curves fitted to observed height growth
 
 The `LOGIST3` curve is not supported and raises an error because its
 printed equation and coefficients could not be matched to the published
-values.
+values. Observed curves with an unpublished asymptote also raise an
+error.
 
 ## References
 

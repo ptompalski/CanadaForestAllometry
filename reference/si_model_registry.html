@@ -111,8 +111,12 @@ subregion. <code>engine_action</code> describes how the individual model handles
 rule. These tables describe requirements; they do not check observations.</p>
 <p><code>native_defaults</code> contains each function's default argument values.
 <code>variant_args</code> contains settings selecting a model version; <code>plot_args</code>
-also includes plotting settings. The <code>nigh2009</code> model ID selects version 1,
-and <code>huang2026</code> selects the version without climate inputs.</p>
+also includes plotting settings. In <code><a href="si.html">si()</a></code>, <code>nigh2009</code> selects the
+recommended zonal or general fit by BEC zone, while <code>huang2026</code> selects
+the version without climate inputs.
+<code>explicit_use_reason</code> explains when a model requires an explicit ID.
+<code>species_province_scope</code> records species-specific restrictions within the
+model's <code>province_scope</code>.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

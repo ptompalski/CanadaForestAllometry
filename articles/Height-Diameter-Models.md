@@ -65,31 +65,32 @@ species-specific totals, dominant-height definitions). For this reason:
   `sharma2016_plantation`.
 - [`hd_sharmaparton2007()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_sharmaparton2007.md)
   ([Sharma and Parton, 2007](#ref-SharmaParton2007)). Coverage: ON,
-  natural stands and plantations. 8 species. Model ID(s):
-  `sharmaparton2007`.
+  natural stands. 8 species. Model ID(s): `sharmaparton2007`.
 - [`hd_sharmazhang2004()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_sharmazhang2004.md)
   ([Sharma and Zhang, 2004](#ref-SharmaZhang2004)). Coverage: ON,
-  natural stands and plantations. 2 species. Model ID(s):
-  `sharmazhang2004_eq2`, `sharmazhang2004_eq5`.
+  natural stands. 2 species. Model ID(s): `sharmazhang2004_eq2`,
+  `sharmazhang2004_eq5`.
 - [`hd_staudhammerlemay2000()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_staudhammerlemay2000.md)
   ([Staudhammer and LeMay, 2000](#ref-StaudhammerLeMay2000)). Coverage:
-  BC, natural stands and plantations. 4 species. Model ID(s):
+  BC, natural stands. 4 species. Model ID(s):
   `staudhammerlemay2000_dbh`, `staudhammerlemay2000_density`.
 - [`hd_temesgen2004()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_temesgen2004.md)
   ([Temesgen and Gadow, 2004](#ref-Temesgen2004)). Coverage: BC, natural
   stands. 10 species. Model ID(s): `temesgen2004_m2`, `temesgen2004_m7`.
 - [`hd_zhang2002()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_zhang2002.md)
-  ([Zhang et al., 2002](#ref-Zhang2002hd)). Coverage: ON, natural stands
-  and plantations. 1 species. Model ID(s): `zhang2002_ecoregion`,
+  ([Zhang et al., 2002](#ref-Zhang2002hd)). Coverage: ON, natural
+  stands. 1 species. Model ID(s): `zhang2002_ecoregion`,
   `zhang2002_regional`, `zhang2002_overall`.
 
 ## Finding a model for your data
 
 [`find_hd_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_hd_models.md)
 filters the registry by jurisdiction and species, and reports which
-required predictors each candidate lacks. Models with missing predictors
-are kept as “near misses”, so you can see what extra data would make
-them usable:
+required predictors each candidate lacks, including predictors required
+only for particular species. Use `stand_origin`, `bec_zone` or
+`bc_region` to narrow the search. Models with missing predictors are
+kept as “near misses”, so you can see what extra data would make them
+usable:
 
 ``` r
 
@@ -140,8 +141,10 @@ threshold, species basis, dominant-height definition) is
 | `DBH` | tree | cm | Diameter at breast height (1.3 m) |
 | `species` | tree | NFI code | Species code, e.g. `PICE.MAR` |
 | `BA` | plot | m²/ha | Stand basal area |
+| `BA_species` | plot | m²/ha | Basal area of the subject tree’s species, used by [`hd_huang2016b()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_huang2016b.md) instead of `BA` |
 | `TPH` | plot | stems/ha | Stand density |
 | `HDOM` | plot | m | Dominant (or dominant and codominant) height |
+| `HDOM_species` | plot | m | Dominant/codominant height of the subject tree’s species, used by [`hd_huang2016b()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_huang2016b.md) instead of `HDOM` |
 | `HTOP` | plot | m | Top height: mean height of the largest-DBH trees (e.g. 100/ha) |
 | `QMD` | plot | cm | Quadratic mean DBH |
 | `DMEAN` | plot | cm | Arithmetic mean DBH |
@@ -189,12 +192,25 @@ trees |>
 #> 5     2     9 ABIE.BAL    22    18  1200   9.77
 ```
 
-When a source defines several model variants, the variant is chosen from
-the inputs you supply
-(e.g. [`hd_eslamdoust2026()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_eslamdoust2026.md)
-uses M5 only when `HDOM`, `BA` and `TPH` are all given), or explicitly
-through `variant` when variants need different inputs. Set
-`keep_model_id = TRUE` to return the variant used:
+[`hd_eslamdoust2026()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_eslamdoust2026.md)
+and
+[`hd_temesgen2004()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_temesgen2004.md)
+choose a stand-level variant when all of its stand predictors are
+supplied, or a DBH-only variant when none are supplied.
+[`hd_huang2009()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_huang2009.md)
+chooses among M9, M10 and M11 based on which stand predictors are
+supplied. Other multi-variant engines, such as
+[`hd_auger2025()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_auger2025.md)
+and
+[`hd_staudhammerlemay2000()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_staudhammerlemay2000.md),
+use an explicit `variant` argument. Set `keep_model_id = TRUE` to return
+the variant used. Some engines also report the coefficient group:
+[`hd_huang1994()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_huang1994.md)
+and
+[`hd_huang2016()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_huang2016.md)
+add `subregion_group`, and
+[`hd_zhang2002()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_zhang2002.md)
+adds `variant` and `parameter_set`.
 
 ``` r
 
@@ -260,7 +276,7 @@ trees |>
 #>   species  jurisdiction height model_id                
 #>   <chr>    <chr>         <dbl> <chr>                   
 #> 1 PINU.BAN ON             14.5 zhang2002_overall       
-#> 2 PICE.MAR ON             17.4 sharma2016_natural      
+#> 2 PICE.MAR ON             17.6 sharmaparton2007        
 #> 3 PICE.GLA AB             25.5 huang2016               
 #> 4 ACER.SAH ON             20.4 eslamdoust2026_m4       
 #> 5 PICE.MAR QC             12.1 auger2025_dominant      
@@ -272,55 +288,65 @@ For each tree, a model is **eligible** when:
 1.  its jurisdiction coverage includes the tree’s `jurisdiction`;
 2.  it has coefficients for the tree’s `species` (exact match; there is
     no genus-level fallback);
-3.  every required predictor is supplied and not `NA` for that tree
-    (`NA` means “not available”), so different trees can use different
-    models;
+3.  every required predictor for that species is supplied and not `NA`
+    for that tree (`NA` means “not available”), so different trees can
+    use different models;
 4.  its stand origin is compatible (see below);
 5.  in British Columbia, its coastal/interior coverage matches the
     tree’s (see below).
 
-The eligible model with the highest `rank` in
-[`hd_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_model_registry.md)
-is used. Optional predictors (e.g. `natural_subregion`) are passed on
-when not `NA`. If a model fails for a tree (e.g. a species-specific
-predictor of
-[`hd_auger2016()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_auger2016.md)
-is missing, or a region code is not recognised), the next-ranked model
-is tried. Trees with no eligible or successful model get `NA` height
-with a warning; this includes jurisdictions with no DBH–height model
-yet.
+The eligible model with the highest adjusted `rank` is used. Optional
+predictors (e.g. `natural_subregion`) are passed on when not `NA`.
+Supplied predictors are validated upfront (type, bounds, and valid
+region or classification codes). If a model cannot predict for a tree
+(e.g. a species-specific class is not covered, or extreme stand
+predictors push an equation outside its mathematical domain), the
+next-ranked model is tried. Trees with no eligible or successful model
+get `NA` height with a warning; this includes jurisdictions with no
+DBH–height model yet.
 
 The ranking prefers, within a jurisdiction, models that use more stand
 information, more recent models over the ones they supersede, and models
-fitted to the tree’s region and stand origin:
+fitted to the tree’s region and stand origin. The table shows base
+ranks. Huang (2016) takes precedence over Huang (2009) unless a tree is
+in the Lower Foothills. For Ontario tamarack and eastern hemlock,
+Eslamdoust M4 takes precedence over M5: M5 uses an inferred coefficient
+for tamarack and had higher validation bias for hemlock. Temesgen (2004)
+remains available in interior BC, with a warning when a supplied zone is
+outside `IDF`. The uncalibrated Rijal (2012) NLME fit is not a candidate
+in
+[`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md)
+or
+[`find_hd_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_hd_models.md);
+call `hd_rijal2012(variant = "nlme", ...)` explicitly to use it.
 
 | model_id | rank | jurisdiction | stand_origin | bc_region | required_predictors |
 |:---|---:|:---|:---|:---|:---|
-| huang2016b | 90 | AB | natural | NA | DBH, HDOM, BA |
+| huang2016b | 90 | AB | natural | NA | DBH, HDOM_species, BA_species |
 | huang2009_m11 | 80 | AB | natural | NA | DBH, HTOP, BA |
 | huang2009_m10 | 75 | AB | natural | NA | DBH, HTOP |
 | huang2016 | 70 | AB | natural | NA | DBH |
 | huang2009_m9 | 50 | AB | natural | NA | DBH |
 | huang1994 | 30 | AB | natural | NA | DBH |
 | temesgen2004_m7 | 70 | BC | natural | interior | DBH, BAL, TPH, BA |
-| staudhammerlemay2000_density | 65 | BC | both | coastal | DBH |
+| staudhammerlemay2000_density | 65 | BC | natural | coastal | DBH |
 | temesgen2004_m2 | 50 | BC | natural | interior | DBH |
-| staudhammerlemay2000_dbh | 45 | BC | both | coastal | DBH |
+| staudhammerlemay2000_dbh | 45 | BC | natural | coastal | DBH |
 | rijal2012_gnls | 55 | NB | natural | NA | DBH, CSI, CCF, BAL |
 | rijal2012_nlme | 40 | NB | natural | NA | DBH, CSI, CCF, BAL |
 | rijal2012_gnls | 55 | NS | natural | NA | DBH, CSI, CCF, BAL |
 | rijal2012_nlme | 40 | NS | natural | NA | DBH, CSI, CCF, BAL |
 | eslamdoust2026_m5 | 90 | ON | natural | NA | DBH, HDOM, BA, TPH |
 | eslamdoust2026b | 90 | ON | plantation | NA | DBH, HDOM, BA, TPH |
-| sharma2016_natural | 85 | ON | natural | NA | DBH, HDOM, BA, TPH |
 | sharma2016_plantation | 85 | ON | plantation | NA | DBH, HDOM, BA, TPH |
-| sharmaparton2007 | 80 | ON | both | NA | DBH, HDOM, BA, TPH |
-| sharmazhang2004_eq2 | 75 | ON | both | NA | DBH, BA, TPH |
-| zhang2002_ecoregion | 65 | ON | both | NA | DBH, ecoregion |
-| zhang2002_regional | 60 | ON | both | NA | DBH, forest_region |
+| sharmaparton2007 | 82 | ON | natural | NA | DBH, HDOM, BA, TPH |
+| sharma2016_natural | 80 | ON | natural | NA | DBH, HDOM, BA, TPH |
+| sharmazhang2004_eq2 | 75 | ON | natural | NA | DBH, BA, TPH |
+| zhang2002_ecoregion | 65 | ON | natural | NA | DBH, ecoregion |
+| zhang2002_regional | 60 | ON | natural | NA | DBH, forest_region |
 | eslamdoust2026_m4 | 55 | ON | natural | NA | DBH |
-| zhang2002_overall | 50 | ON | both | NA | DBH |
-| sharmazhang2004_eq5 | 45 | ON | both | NA | DBH |
+| zhang2002_overall | 50 | ON | natural | NA | DBH |
+| sharmazhang2004_eq5 | 45 | ON | natural | NA | DBH |
 | rijal2012_gnls | 55 | PE | natural | NA | DBH, CSI, CCF, BAL |
 | rijal2012_nlme | 40 | PE | natural | NA | DBH, CSI, CCF, BAL |
 | auger2025_dominant | 90 | QC | plantation | NA | DBH, HDOM, DDOM |
@@ -387,8 +413,8 @@ trees[2, ] |>
 #> # A tibble: 4 × 4
 #>   species  jurisdiction height model_id           
 #>   <chr>    <chr>         <dbl> <chr>              
-#> 1 PICE.MAR ON             17.4 sharma2016_natural 
-#> 2 PICE.MAR ON             17.6 sharmaparton2007   
+#> 1 PICE.MAR ON             17.6 sharmaparton2007   
+#> 2 PICE.MAR ON             17.4 sharma2016_natural 
 #> 3 PICE.MAR ON             21.2 sharmazhang2004_eq2
 #> 4 PICE.MAR ON             17.2 sharmazhang2004_eq5
 ```
@@ -396,9 +422,12 @@ trees[2, ] |>
 > **Warning**
 >
 > [`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md)
-> passes the same `BA`, `HDOM`, `TPH`, … values to every model, but
-> sources define these differently (e.g. all-species vs species-specific
-> basal area, minimum DBH thresholds, dominant vs top height). Check the
+> passes the same `BA`, `HDOM`, `TPH`, … values to every model that uses
+> those argument names, even when sources differ in minimum DBH
+> thresholds or dominant-height definitions (models defined strictly on
+> single-species stand totals, such as
+> [`hd_huang2016b()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_huang2016b.md),
+> take distinct `HDOM_species` and `BA_species` arguments). Check the
 > definitions of the selected model with
 > [`get_hd_model_info()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_hd_model_info.md),
 > and call the `hd_*()` function directly when you need a specific
@@ -432,8 +461,8 @@ Figure 2
 
 ### `hd_huang2016b()`
 
-Alberta ([Huang and Yang, 2016](#ref-Huang2016hdExpanded)). `BA` = 25
-m²/ha, several `HDOM` values.
+Alberta ([Huang and Yang, 2016](#ref-Huang2016hdExpanded)). `BA_species`
+= 25 m²/ha, several `HDOM_species` values.
 
 ![](Height-Diameter-Models_files/figure-html/fig-huang2016b-1.png)
 

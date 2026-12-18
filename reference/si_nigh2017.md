@@ -13,19 +13,19 @@ si_nigh2017(age, height = NULL, si = NULL)
 
 - age:
 
-  Numeric vector. Breast-height age (years).
+  Numeric vector. Breast-height age (years), greater than 0.5.
 
 - height:
 
-  Optional numeric vector. Site height (m). If provided, `si` is
-  predicted.
+  Optional numeric vector. Site height (m), greater than 1.3. If
+  provided, `si` is predicted.
 
 - si:
 
   Optional numeric vector. Site index (m, base age 50 years at breast
-  height). If provided, `height` is predicted. The paper's
-  SI-to-parameter conversion is intended for site index in the range
-  5–30 m.
+  height), greater than 1.3. If provided, `height` is predicted. The
+  paper's SI-to-parameter conversion is intended for site index in the
+  range 5–30 m.
 
 ## Value
 
@@ -57,7 +57,7 @@ The function first calculates \\\beta_0\\, then uses it to predict
 height or site index:
 
 - When `si` is supplied, the function uses the published approximation
-  to calculate \\\beta_0\\. It is intended for site indices of 5–30 m.
+  to calculate \\\beta_0\\. It warns for site indices outside 5–30 m.
   Because this step is approximate, height at breast-height age 50 may
   not exactly equal the supplied site index.
 

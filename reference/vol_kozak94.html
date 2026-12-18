@@ -89,9 +89,21 @@ jurisdictional minimum DBH criterion.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Kozak (1994) function parameters are available for the following species and
+    <p>The logarithmic bias correction is applied only to the fits marked in
+Table 1 of the BEC-zone report.</p>
+<p>Kozak (1994) function parameters are available for the following species and
 BEC-zone combinations:</p>
 <table class="table table"><tr><td>Species</td><td>BEC zones</td></tr><tr><td><code>ABIE.BAL</code></td><td>AT, BWBS, CWH, ESSF, ICH, MH, MS, SBS, SWB</td></tr><tr><td><code>ACER.MAC</code></td><td>CWH</td></tr><tr><td><code>ALNU.RUB</code></td><td>CWH</td></tr><tr><td><code>BETU.PAP</code></td><td>BWBS, ICH, IDF, SBS</td></tr><tr><td><code>CHAM.NOO</code></td><td>CWH</td></tr><tr><td><code>LARI.SPP</code></td><td>BWBS, ESSF, ICH, IDF, MS</td></tr><tr><td><code>PICE.SPP</code></td><td>BWBS, CWH, ESSF, ICH, IDF, MS, SBPS, SBS, SWB</td></tr><tr><td><code>PINU.ALB</code></td><td>ESSF</td></tr><tr><td><code>PINU.CON</code></td><td>BWBS, CWH, ESSF, ICH, IDF, MS, SBPS, SBS, SWB</td></tr><tr><td><code>PINU.MON</code></td><td>CWH, ICH, IDF</td></tr><tr><td><code>PINU.PON</code></td><td>ICH, IDF, PP</td></tr><tr><td><code>POPU.BAL</code></td><td>BWBS, CWH, ICH, IDF, SBS</td></tr><tr><td><code>POPU.TRE</code></td><td>BWBS, ICH, IDF, SBS</td></tr><tr><td><code>PSEU.MEN</code></td><td>CWH, ESSF, ICH, IDF, MS, PP, SBS</td></tr><tr><td><code>THUJ.PLI</code></td><td>CWH, ESSF, ICH, IDF, MS</td></tr><tr><td><code>TSUG.SPP</code></td><td>CWH, ESSF, ICH, IDF, MH, SBS</td></tr></table></div>
+    <div class="section level2">
+    <h2 id="vector-inputs">Vector inputs<a class="anchor" aria-label="anchor" href="#vector-inputs"></a></h2>
+
+
+<p>Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

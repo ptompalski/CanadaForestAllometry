@@ -27,8 +27,8 @@ find_agb_models(
 - species:
 
   Optional single NFI code or named species pool. Matches explicit
-  species selectors only; unnamed pooled fits are not returned when a
-  species is supplied.
+  species selectors only, ignoring case; unnamed pooled fits are not
+  returned when a species is supplied.
 
 - available:
 

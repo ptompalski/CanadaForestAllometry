@@ -18,13 +18,14 @@ si_sharma2022(age, height = NULL, si = NULL, species, base_age = 50)
 
 - height:
 
-  Optional numeric vector. Stand height (m). If provided, `si` is
-  predicted.
+  Optional numeric vector. Stand height (m above breast height). If
+  provided, `si` is predicted.
 
 - si:
 
-  Optional numeric vector. Site index (m) at `base_age` years
-  breast-height age. If provided, `height` is predicted.
+  Optional numeric vector. Site index (m above breast height) at
+  `base_age` years breast-height age. If provided, `height` is
+  predicted.
 
 - species:
 
@@ -42,11 +43,13 @@ A tibble with columns:
 
 - height:
 
-  Predicted stand height (m), returned when input `si` is provided.
+  Predicted stand height (m above breast height), returned when input
+  `si` is provided.
 
 - si:
 
-  Predicted site index (m), returned when input `height` is provided.
+  Predicted site index (m above breast height), returned when input
+  `height` is provided.
 
 ## Details
 
@@ -56,8 +59,10 @@ A tibble with columns:
 
 **Age definition note:** `age` is breast-height age (years).
 
-**Height definition note:** the source model uses stand height (top
-height) in metres.
+**Height definition note:** both stand height and site index are metres
+above breast height (1.3 m), as defined in the Methods (p. 3). Subtract
+1.3 m from total heights before calling this function; add it back to
+predictions if total height is needed. No offset is applied internally.
 
 **Base-age note:** the paper defines site index as stand height at 50
 years breast-height age, which is the function's default. Other positive
@@ -81,7 +86,14 @@ https://doi.org/10.3390/f13030430
 ## Examples
 
 ``` r
-# Predict site index from age + height
+# Predict site index from a total height of 15 m at breast-height age 40
+si_sharma2022(age = 40, height = 15 - 1.3, species = "PICE.MAR")
+#> # A tibble: 1 × 1
+#>      si
+#>   <dbl>
+#> 1  16.3
+
+# Predict site index from age + height above breast height
 si_sharma2022(
   age = c(40, 60),
   height = c(13, 18),

@@ -1,7 +1,7 @@
-# Hu and García (2009) height-growth and site-index model for interior spruce
+# Hu and García (2010) height-growth and site-index model for interior spruce
 
 Unified, vectorized implementation of the Bertalanffy–Richards
-height-growth and site-index model in Hu and García (2009) for interior
+height-growth and site-index model in Hu and García (2010) for interior
 spruce in the Sub-Boreal Spruce (SBS) biogeoclimatic zone of British
 Columbia.
 

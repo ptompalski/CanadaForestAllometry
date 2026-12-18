@@ -29,7 +29,8 @@ hd(
 
 - DBH:
 
-  Numeric vector. Diameter at breast height (cm).
+  Numeric vector. Diameter at breast height (cm); must be `>= 0`. `NA`
+  values return `NA` height.
 
 - species:
 
@@ -42,9 +43,9 @@ hd(
 - ...:
 
   Named predictors, using the `hd_*()` argument names (e.g. `BA`,
-  `HDOM`, `TPH`, `natural_subregion`, `ecoregion`). Each must have
-  length 1 or `length(DBH)`; `NA` marks the predictor as unavailable for
-  that tree. See
+  `HDOM`, `TPH`, `natural_subregion`, `ecoregion`). Vectors are recycled
+  to a common length with `DBH`, `species` and `jurisdiction`; `NA`
+  marks the predictor as unavailable for that tree. See
   [`hd_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_model_registry.md)
   for the predictors each model uses.
 
@@ -79,10 +80,16 @@ hd(
 ## Value
 
 If `pick_best = TRUE`, a tibble with one row per tree and column
-`height` (m), plus `model_id` if requested. Trees for which no model is
-eligible or succeeds get `NA` (with a warning). Warnings are also issued
-when a plantation tree uses a natural-stand model, or when a coastal- or
-interior-only BC model is used without `bec_zone`/`bc_region`.
+`height` (m), plus `model_id` if requested. Rows with `NA` in `DBH`,
+`species` or `jurisdiction` return `NA` height silently; non-missing
+trees for which no model is eligible or succeeds get `NA` with a
+warning. Zero-length inputs return a zero-row tibble (or
+[`list()`](https://rdrr.io/r/base/list.html) when `pick_best = FALSE`).
+Warnings are also issued when a plantation tree uses a natural-stand
+model, or when a coastal- or interior-only BC model is used without
+`bec_zone`/`bc_region`. Temesgen (2004) also warns when used in a
+supplied BEC zone outside `IDF`. Extrapolation warnings refer to
+original input rows and only to predictions that are returned.
 
 If `pick_best = FALSE`, a list with one tibble per tree containing the
 outputs of every successful candidate model (`height`, and optionally
@@ -110,23 +117,34 @@ Selection is registry-driven and occurs per input tree:
     `bc_region` is given. When neither is given, they remain eligible
     and a warning is issued if one is used.
 
-5.  Required predictors: every required predictor of the model (see
-    [`get_hd_model_info()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_hd_model_info.md))
-    must be supplied in `...` and non-missing for the tree. Optional
-    predictors (e.g. a region code) are passed on when non-missing.
+5.  Required predictors: the tree must have all the model's required
+    predictors, including those specific to its species (see
+    [`find_hd_models()`](https://ptompalski.github.io/CanadaForestAllometry/reference/find_hd_models.md)).
+    Optional predictors (e.g. a region code) are passed on when
+    non-missing.
 
-6.  Ranking: among eligible models the highest `rank` is used. If the
-    model fails for a tree (e.g. a species-specific predictor is
-    missing, or a region code is not recognised), the next-ranked model
-    is tried.
+6.  Ranking: among eligible models the highest adjusted `rank` is used.
+    Alberta black spruce prefers Huang (2016) to Huang (2009) unless the
+    Lower Foothills subregion is supplied. Ontario tamarack and eastern
+    hemlock prefer Eslamdoust M4 to M5, because M5 uses an inferred
+    coefficient for tamarack and had higher validation bias for hemlock.
+    The uncalibrated Rijal NLME fit is available only through
+    [`hd_rijal2012()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_rijal2012.md).
+    If the model cannot predict a valid height for a tree (e.g. a class
+    code is not covered for that species, or extrapolation yields a
+    height below breast height), the next-ranked model is tried. Invalid
+    predictor types, out-of-domain bounds or unrecognised region/class
+    codes raise an error upfront.
 
 ## Important limitations and recommended use
 
 - Predictor definitions differ between sources. For example, basal area
-  (`BA`) may be all-species or species-specific and computed with
-  different minimum DBH thresholds; dominant height (`HDOM`) is defined
-  differently by each source. `hd()` passes the same value to every
-  model, so check the definitions with
+  (`BA`) is all-species stand basal area (computed with different
+  minimum DBH thresholds across sources), whereas species-specific stand
+  predictors use dedicated names (`BA_species`, `HDOM_species`);
+  dominant height (`HDOM`) is defined differently by each source. `hd()`
+  passes each argument to every model that uses it, so check the
+  definitions with
   [`get_hd_model_info()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_hd_model_info.md)
   before supplying stand-level predictors.
 
@@ -138,7 +156,7 @@ Selection is registry-driven and occurs per input tree:
   which models are eligible and how sensitive results are to model
   choice.
 
-- Models' out-of-range warnings are passed through unchanged; their
+- Out-of-range warnings are reported for returned predictions; models'
   informational messages (e.g. which internal variant was used) are
   suppressed, since `model_id` reports the model used.
 
@@ -165,9 +183,9 @@ hd(
   HDOM = 18, BA = 25, TPH = 1200
 )
 #> # A tibble: 1 × 2
-#>   height model_id          
-#>    <dbl> <chr>             
-#> 1   16.5 sharma2016_natural
+#>   height model_id        
+#>    <dbl> <chr>           
+#> 1   16.5 sharmaparton2007
 
 ## BC: the BEC zone (or bc_region) selects coastal vs interior models
 hd(DBH = c(30, 30), species = "PSEU.MEN", jurisdiction = "BC", bec_zone = c("CWH", "IDF"))
@@ -185,8 +203,8 @@ hd(
 #> # A tibble: 4 × 2
 #>   height model_id           
 #>    <dbl> <chr>              
-#> 1   16.5 sharma2016_natural 
-#> 2   16.5 sharmaparton2007   
+#> 1   16.5 sharmaparton2007   
+#> 2   16.5 sharma2016_natural 
 #> 3   20.4 sharmazhang2004_eq2
 #> 4   16.1 sharmazhang2004_eq5
 

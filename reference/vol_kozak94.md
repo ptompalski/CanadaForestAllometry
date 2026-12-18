@@ -35,6 +35,9 @@ A tibble with volumes (m^3): total, merchantable.
 
 ## Details
 
+The logarithmic bias correction is applied only to the fits marked in
+Table 1 of the BEC-zone report.
+
 Kozak (1994) function parameters are available for the following species
 and BEC-zone combinations:
 
@@ -57,6 +60,14 @@ and BEC-zone combinations:
 | `PSEU.MEN` | CWH, ESSF, ICH, IDF, MS, PP, SBS              |
 | `THUJ.PLI` | CWH, ESSF, ICH, IDF, MS                       |
 | `TSUG.SPP` | CWH, ESSF, ICH, IDF, MH, SBS                  |
+
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
 
 ## Examples
 

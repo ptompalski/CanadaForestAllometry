@@ -25,7 +25,7 @@ hd_auger2025(
 - DBH:
 
   Numeric vector. Tree level. Diameter at breast height (1.3 m above
-  ground), in cm. Must be `> 0`.
+  ground), in cm. Must be `>= 0`.
 
 - species:
 

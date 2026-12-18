@@ -203,7 +203,7 @@ having those columns in your data does not by itself rule out the model.</p>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">candidates</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model_id"</span>, <span class="st">"discovery_status"</span>, <span class="st">"scientific_compatibility"</span>,</span></span>
 <span class="r-in"><span>             <span class="st">"missing_predictors"</span>, <span class="st">"incompatibility_reasons"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 10 × 5</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 12 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    model_id           discovery_status scientific_compatibi…¹ missing_predictors</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> carmean1996        names_complete   compatible             <span style="color: #949494;">&lt;chr [0]&gt;</span>         </span>
@@ -216,23 +216,25 @@ having those columns in your data does not by itself rule out the model.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> scottvoorhis1986_… incompatible     incompatible           <span style="color: #949494;">&lt;chr [0]&gt;</span>         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> scottvoorhis1986_… names_complete   compatible             <span style="color: #949494;">&lt;chr [0]&gt;</span>         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> carmean2006        names_complete   compatible             <span style="color: #949494;">&lt;chr [0]&gt;</span>         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> sharma2015_si25    incompatible     incompatible           <span style="color: #949494;">&lt;chr [0]&gt;</span>         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> sharma2015_si25_a… incompatible     incompatible           <span style="color: #949494;">&lt;chr [0]&gt;</span>         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ abbreviated name: ¹​scientific_compatibility</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: incompatibility_reasons &lt;list&gt;</span></span>
 <span class="r-in"><span><span class="fu">find_si_models</span><span class="op">(</span>species <span class="op">=</span> <span class="st">"THUJ.PLI"</span>, jurisdiction <span class="op">=</span> <span class="st">"BC"</span>,</span></span>
 <span class="r-in"><span>               operation <span class="op">=</span> <span class="st">"infer_si_from_gi"</span>, available <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"gi"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 52</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 54</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model_id   reference engine fixed_args plot_si_values age_basis age_domain_max</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> nigh2000   @Nigh2000 si_ni… <span style="color: #949494;">&lt;list [0]&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>         breast_h…             <span style="color: #BB0000;">NA</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> nigh2000_… @Nigh2000 si_ni… <span style="color: #949494;">&lt;list [0]&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>         breast_h…             50</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> thrower19… @Thrower… si_th… <span style="color: #949494;">&lt;list [0]&gt;</span> <span style="color: #949494;">&lt;NULL&gt;</span>         breast_h…             <span style="color: #BB0000;">NA</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 45 more variables: requires_species &lt;lgl&gt;, requires_gi &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 47 more variables: requires_species &lt;lgl&gt;, requires_gi &lt;lgl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   supports_predict_si &lt;lgl&gt;, supports_predict_height &lt;lgl&gt;, scope &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   province_scope &lt;list&gt;, subregion_type &lt;chr&gt;, subregion_required &lt;lgl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   subregion_arg &lt;chr&gt;, subregion_scope &lt;list&gt;, subregion_desc &lt;chr&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   description &lt;chr&gt;, rank &lt;dbl&gt;, params_key &lt;chr&gt;, species_manual &lt;list&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fixed_arg_roles &lt;list&gt;, scientific_definitions &lt;list&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   applicability &lt;list&gt;, metadata_evidence &lt;list&gt;, age_constraints &lt;list&gt;, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   species_province_scope &lt;list&gt;, explicit_use_reason &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   fixed_arg_roles &lt;list&gt;, scientific_definitions &lt;list&gt;, …</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

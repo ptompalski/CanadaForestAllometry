@@ -68,14 +68,13 @@ A tibble with columns:
 
 **Age definition note:** `age` is breast-height age (years).
 
-**Height definition note:** the implementation assumes the published
-equation uses height above 1.3 m. By default, supply and predict height
-measured from the ground (`total_height = TRUE`). Set
-`total_height = FALSE` to use height above 1.3 m instead. Site index is
-always height above 1.3 m.
+**Height definition note:** the paper defines modeled height from breast
+height (1.3 m). By default, supply and predict height measured from the
+ground (`total_height = TRUE`). Set `total_height = FALSE` to use height
+above 1.3 m instead. Site index is always height above 1.3 m.
 
 **Base-age note:** the default reference age is 50 years breast-height
-age. Other positive reference ages can be supplied through `base_age`.
+age. Use `base_age = 25` for the published reference age.
 
 Provide exactly one of `height` or `si`:
 

@@ -84,6 +84,14 @@ top diameter limits obtained from `get_merch_criteria("NL")`. Trees
 below the minimum DBH threshold return zero merchantable volume, but
 total volume is still computed.
 
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
+
 ## References
 
 Honer, T.G. (1967). Standard volume tables and merchantable conversion

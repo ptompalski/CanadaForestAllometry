@@ -169,7 +169,7 @@ candidates <- find_si_models(
 )
 candidates[c("model_id", "discovery_status", "scientific_compatibility",
              "missing_predictors", "incompatibility_reasons")]
-#> # A tibble: 10 × 5
+#> # A tibble: 12 × 5
 #>    model_id           discovery_status scientific_compatibi…¹ missing_predictors
 #>    <chr>              <chr>            <chr>                  <list>            
 #>  1 carmean1996        names_complete   compatible             <chr [0]>         
@@ -182,21 +182,23 @@ candidates[c("model_id", "discovery_status", "scientific_compatibility",
 #>  8 scottvoorhis1986_… incompatible     incompatible           <chr [0]>         
 #>  9 scottvoorhis1986_… names_complete   compatible             <chr [0]>         
 #> 10 carmean2006        names_complete   compatible             <chr [0]>         
+#> 11 sharma2015_si25    incompatible     incompatible           <chr [0]>         
+#> 12 sharma2015_si25_a… incompatible     incompatible           <chr [0]>         
 #> # ℹ abbreviated name: ¹​scientific_compatibility
 #> # ℹ 1 more variable: incompatibility_reasons <list>
 find_si_models(species = "THUJ.PLI", jurisdiction = "BC",
                operation = "infer_si_from_gi", available = c("age", "gi"))
-#> # A tibble: 3 × 52
+#> # A tibble: 3 × 54
 #>   model_id   reference engine fixed_args plot_si_values age_basis age_domain_max
 #>   <chr>      <chr>     <chr>  <list>     <list>         <chr>              <dbl>
 #> 1 nigh2000   @Nigh2000 si_ni… <list [0]> <NULL>         breast_h…             NA
 #> 2 nigh2000_… @Nigh2000 si_ni… <list [0]> <NULL>         breast_h…             50
 #> 3 thrower19… @Thrower… si_th… <list [0]> <NULL>         breast_h…             NA
-#> # ℹ 45 more variables: requires_species <lgl>, requires_gi <lgl>,
+#> # ℹ 47 more variables: requires_species <lgl>, requires_gi <lgl>,
 #> #   supports_predict_si <lgl>, supports_predict_height <lgl>, scope <chr>,
 #> #   province_scope <list>, subregion_type <chr>, subregion_required <lgl>,
 #> #   subregion_arg <chr>, subregion_scope <list>, subregion_desc <chr>,
 #> #   description <chr>, rank <dbl>, params_key <chr>, species_manual <list>,
-#> #   fixed_arg_roles <list>, scientific_definitions <list>,
-#> #   applicability <list>, metadata_evidence <list>, age_constraints <list>, …
+#> #   species_province_scope <list>, explicit_use_reason <chr>,
+#> #   fixed_arg_roles <list>, scientific_definitions <list>, …
 ```

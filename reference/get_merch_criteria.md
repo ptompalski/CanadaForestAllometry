@@ -19,21 +19,22 @@ get_merch_criteria(
 
 - jurisdiction:
 
-  Province/Territory code (e.g., `"BC"`, `"AB"`).
+  Single Province/Territory code (e.g., `"BC"`, `"AB"`).
 
 - species:
 
-  Species code. Optional for `"BC"`; if missing, falls back to `"ALL"`
-  with a warning.
+  Single species code or `NA`. If missing in `"BC"`, falls back to
+  `"ALL"` with a warning.
 
 - bec_zone:
 
-  Optional BEC zone code (e.g., `"CWH"`, `"ICH"`). If missing for
+  Single optional BEC zone code (e.g., `"CWH"`, `"ICH"`). If missing for
   `"BC"`, conservative criteria are taken from `BEC_group == "UNKNOWN"`.
 
 - verbose:
 
-  If TRUE, warns when BC falls back to genus-level, UNKNOWN BEC, or ALL.
+  If TRUE, warns about fallback to conservative BC BEC criteria or
+  fallback to `"ALL"` where species-specific rules are available.
 
 ## Value
 
@@ -60,16 +61,24 @@ Rules:
   - If `bec_zone` is provided and can be mapped, criteria are looked up
     using (Province + Species + BEC_group).
 
+  - BWBS uses the interior-wet utilization group, SBPS uses
+    interior-dry, and BAFA uses the high-elevation group. If the group
+    has no matching rule, the lookup falls back to the conservative BC
+    layer.
+
   - If `bec_zone` is missing/unknown, criteria fall back to a
     conservative BC BEC-independent layer using `BEC_group == "UNKNOWN"`
     (species-specific if present, otherwise `Species == "ALL"`).
 
-  - If no exact species match is found, the function falls back to
-    genus-level rules (e.g., `PICE.GLA` -\> `PICE.SPP`) and then to
-    `Species == "ALL"`.
+- For Ontario, species rules take precedence over the jurisdiction
+  default.
 
-- For other jurisdictions, criteria are jurisdiction-level (Province)
-  only and species/BEC are ignored.
+- Within a lookup group, an exact variety can fall back to its parent
+  species, then to a genus rule (e.g., `PICE.SPP`), then to
+  `Species == "ALL"`.
+
+- Other jurisdictions with criteria use jurisdiction-wide rules. No
+  default merchantability criteria are available for Nunavut (`"NU"`).
 
 Stump height is returned in metres (converted from centimetres).
 
@@ -97,7 +106,8 @@ get_merch_criteria("BC", "PICE.GLA", "CWH")       # genus fallback to PICE.SPP i
 #>   <chr>        <chr>        <dbl>     <dbl>     <dbl>
 #> 1 BC           PICE.GLA       0.3        15      17.5
 get_merch_criteria("BC")                          # falls back to BC ALL + UNKNOWN (warns)
-#> Warning: For jurisdiction 'BC', `species` was not provided; using BC fallback Species='ALL'.
+#> Warning: For jurisdiction 'BC', `species` was not provided; using BC fallback
+#> Species='ALL'.
 #> Warning: bec_zone missing; using conservative BC 'UNKNOWN' utilization.
 #> # A tibble: 1 × 5
 #>   jurisdiction species stumpht_m topdbh_cm mindbh_cm

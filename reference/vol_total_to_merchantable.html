@@ -71,7 +71,7 @@ to convert total volume (all live trees) to merchantable volume via a genus-leve
 
 
 <dl><dt id="arg-vol-total">vol_total<a class="anchor" aria-label="anchor" href="#arg-vol-total"></a></dt>
-<dd><p>Numeric vector. Total volume per hectare (all live trees).</p></dd>
+<dd><p>Numeric vector. Nonnegative total volume per hectare (all live trees).</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
@@ -93,7 +93,9 @@ matched without regard to case or accents.</p></dd>
 
 
 <dt id="arg-clamp-prop">clamp_prop<a class="anchor" aria-label="anchor" href="#arg-clamp-prop"></a></dt>
-<dd><p>Logical. If TRUE (default), clamp predicted proportion to <code>[0, 1]</code>.</p></dd>
+<dd><p>Logical. If TRUE (default), clamp the reported proportion to
+<code>[0, 1]</code>. Merchantable volume is bounded by zero and the input total
+volume regardless.</p></dd>
 
 
 <dt id="arg-warn-outside">warn_outside<a class="anchor" aria-label="anchor" href="#arg-warn-outside"></a></dt>
@@ -101,14 +103,22 @@ matched without regard to case or accents.</p></dd>
 
 
 <dt id="arg-clamp-x">clamp_x<a class="anchor" aria-label="anchor" href="#arg-clamp-x"></a></dt>
-<dd><p>Logical. If TRUE, replace <code>vol_total</code> with <code>pmax(vol_total, volmin)</code>
-before computing the proportion model. Disabled by default.</p></dd>
+<dd><p>Logical. If TRUE, raise values below a known calibration
+minimum (<code>volmin</code>) only when evaluating the proportion model.
+The resulting proportion is applied to the original total volume.
+Disabled by default.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with one row per input and column <code>merchantable_volume</code>.
+    <p>A tibble with one row per input and column <code>vol_merchantable</code>.
 Optionally includes <code>prop_merch</code> and <code>vol_total_used</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.</p>
     </div>
 
     <div class="section level2">
@@ -206,14 +216,14 @@ Optionally includes <code>prop_merch</code> and <code>vol_total_used</code>.</p>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>There was 1 warning in `mutate()`.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> In argument: `biomass = v2b(...)`.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> Caused by warning:</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Some inputs are outside the calibration range of the Boudewyn proportion models (Table 7). Results are extrapolations. Set clamp_x = TRUE to clamp to [x_min, x_max].</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Some inputs are outside the calibration range of the Boudewyn proportion models (Table 7). Table 7 boundary proportions are used. Set clamp_x = TRUE to acknowledge this.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   stand_id vol_total species jurisdiction ecozone merch$vol_merchantable b_total</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>        1        50 PICE.M… AB                 6                   2.16    12.6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>        2       150 PICE.G… ON                 6                 122.      87.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>        3       350 ABIE.B… QC                 8                 310.     192. </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>        4       600 PSEU.M… BC                13                 529.     333. </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>        1        50 PICE.M… AB                 6                   2.16    15.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>        2       150 PICE.G… ON                 6                 122.      90.4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>        3       350 ABIE.B… QC                 8                 310.     197. </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>        4       600 PSEU.M… BC                13                 529.     384. </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: b_bark &lt;dbl&gt;, b_branches &lt;dbl&gt;, b_foliage &lt;dbl&gt;</span></span>
 </code></pre></div>
     </div>

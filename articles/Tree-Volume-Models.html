@@ -109,8 +109,9 @@
 <li>species availability in model parameter tables</li>
 <li>geographic scope (province/jurisdiction)</li>
 <li>required inputs (e.g. total height, subregion such as BEC zone)</li>
-<li>model ranking (regional models preferred over national where available)</li>
+<li>output completeness (prefer one model that estimates both volumes), then model rank</li>
 </ul>
+<p>The Québec Fortin tariff estimates merchantable volume only. Use <code>pick_best = FALSE</code> to see its estimate alongside other eligible models, or call <code><a href="../reference/vol_fortin2007.html">vol_fortin2007()</a></code> directly.</p>
 <p>Example:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
@@ -137,10 +138,10 @@
 <span><span class="co">#&gt;     DBH height species  jurisdiction subregion     vol_total vol_merchantable</span></span>
 <span><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;        &lt;chr&gt;             &lt;dbl&gt;            &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1    18     15 PICE.MAR AB           &lt;NA&gt;              0.158            0.145</span></span>
-<span><span class="co">#&gt; 2    22     18 BETU.PAP ON           &lt;NA&gt;              0.291            0.233</span></span>
-<span><span class="co">#&gt; 3    30     22 POPU.TRE QC           &lt;NA&gt;             NA                0.674</span></span>
+<span><span class="co">#&gt; 2    22     18 BETU.PAP ON           &lt;NA&gt;              0.293            0.235</span></span>
+<span><span class="co">#&gt; 3    30     22 POPU.TRE QC           &lt;NA&gt;              0.596            0.577</span></span>
 <span><span class="co">#&gt; 4    26     20 PSEU.MEN BC           CWH               0.387            0.305</span></span>
-<span><span class="co">#&gt; 5    20     20 PINU.BAN MB           Boreal Plains     0.301            0.285</span></span>
+<span><span class="co">#&gt; 5    20     20 PINU.BAN MB           Boreal Plains     0.311            0.296</span></span>
 <span><span class="co">#&gt; # ℹ 1 more variable: model_id &lt;chr&gt;</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="merchantability-criteria">Merchantability criteria<a class="anchor" aria-label="anchor" href="#merchantability-criteria"></a>

@@ -91,10 +91,12 @@ age). If provided, <code>height</code> is predicted.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Model scope (species coverage):</strong> this implementation includes only
-selected Carmean et al. (1989) species that occur in Canada:
+    <p><strong>Model scope (species coverage):</strong> the Canadian registry includes
 <code>ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER,
-QUER.RUB, TILI.AME, ULMU.AME, CHAM.THY, TSUG.CAN</code>.</p>
+QUER.RUB, TILI.AME, ULMU.AME, THUJ.OCC, TSUG.CAN</code>. Northern white-cedar
+(<code>THUJ.OCC</code>) uses Figure 126. Atlantic white-cedar (<code>CHAM.THY</code>;
+Figure 57) remains available from this function for legacy direct calls,
+but is not eligible for Canadian <code><a href="si.html">si()</a></code> dispatch.</p>
 <p><strong>Geographic use:</strong> use for eastern species only, and with caution
 outside the source curve domains.</p>
 <p><strong>Age definition note:</strong> <code>age</code> is total age (years). For users working

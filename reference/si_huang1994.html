@@ -66,8 +66,8 @@ the equations from Huang et al. (1994).</p>
 
 
 <dt id="arg-height">height<a class="anchor" aria-label="anchor" href="#arg-height"></a></dt>
-<dd><p>Optional numeric vector. Top height (m). If provided, <code>si</code> is
-predicted.</p></dd>
+<dd><p>Optional numeric vector. Top height (m), greater than 1.3.
+If provided, <code>si</code> is predicted.</p></dd>
 
 
 <dt id="arg-si">si<a class="anchor" aria-label="anchor" href="#arg-si"></a></dt>
@@ -81,7 +81,11 @@ breast height). If provided, <code>height</code> is predicted.</p></dd>
 
 <dt id="arg-natural-subregion">natural_subregion<a class="anchor" aria-label="anchor" href="#arg-natural-subregion"></a></dt>
 <dd><p>Character vector. Alberta natural-region grouping used by
-Huang et al. (1994). Defaults to <code>"All"</code> (provincial parameter set).</p></dd>
+Huang et al. (1994). Accepts legacy codes, current Alberta codes or
+character subregion IDs (e.g. <code>"11"</code>), and exact grouped codes.
+Lower and Upper Boreal Highlands both map to historical region 6.
+<code>"All"</code> (the default) selects the provincial parameter set. Species
+with only provincial coefficients use them for recognized subregions.</p></dd>
 
 </dl></div>
     <div class="section level2">

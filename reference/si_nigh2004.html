@@ -83,14 +83,16 @@ breast-height age). If provided, <code>height</code> is predicted.</p></dd>
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
 <dd><p>Character vector of NFI species codes: <code>"PINU.CON"</code>
-(lodgepole pine) or <code>"PICE.GLA"</code> (interior spruce). Recycled to a common
+(lodgepole pine), <code>"PICE.GLA"</code> or <code>"PICE.ENG"</code> (shared interior spruce
+coefficients). Recycled to a common
 length with the other inputs.</p></dd>
 
 
 <dt id="arg-bec-zone">bec_zone<a class="anchor" aria-label="anchor" href="#arg-bec-zone"></a></dt>
 <dd><p>Optional character vector selecting zone-specific
 coefficients. One of <code>"BWBS"</code>, <code>"ESSF"</code>, <code>"ICH"</code>, <code>"IDF"</code>, <code>"MS"</code>, <code>"SBS"</code>,
-<code>"SBPS"</code>. When <code>NULL</code> (default), the province-wide parameters are used.</p></dd>
+<code>"SBPS"</code>. <code>NULL</code> (default), <code>NA</code> and valid unsampled zones use the
+province-wide parameters.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -106,15 +108,20 @@ coefficients. One of <code>"BWBS"</code>, <code>"ESSF"</code>, <code>"ICH"</code
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Model scope (species coverage):</strong> lodgepole pine (NFI code
-<code>PINU.CON</code>) and interior spruce, modelled as white spruce (NFI code
-<code>PICE.GLA</code>), following the source publication.</p>
+<code>PINU.CON</code>) and interior spruce. White spruce (<code>PICE.GLA</code>) and
+Engelmann spruce (<code>PICE.ENG</code>) use the same coefficients, following
+the source publication.</p>
 <p><strong>Age definition note:</strong> <code>age</code> is <em>total</em> age (years), not
-breast-height age. The model predicts a height of zero at
-total age zero.</p>
+breast-height age. The juvenile curve approaches zero at total age zero;
+the function requires strictly positive ages.</p>
 <p><strong>SI definition note:</strong> SI is total site height at 50 years
 breast-height age, although the supplied <code>age</code> is total age.
 This model is for young trees; it should not be used to predict height
-at mature ages or assumed to return <code>height = si</code> at input age 50.</p>
+at mature ages or assumed to return <code>height = si</code> at input age 50.
+The package uses conservative total-age limits of 15 years for lodgepole
+pine and 20 years for interior spruce based on the juvenile ranges
+discussed in the report. Direct calls warn above these ages; <code><a href="si.html">si()</a></code> excludes
+them from automatic selection.</p>
 <p><strong>Model form:</strong> the base model (eq. 3) is
 $$H = a_1 \times SI \times A^{a_2 + a_3 SI} \times a_4^{A}$$
 where \(H\) is height (m), \(SI\) is site index (m), \(A\) is total age
@@ -122,11 +129,13 @@ where \(H\) is height (m), \(SI\) is site index (m), \(A\) is total age
 are available for the whole province or for individual biogeoclimatic zones.</p>
 <p><strong>Zone selection:</strong> supply <code>bec_zone</code> to use a zone-specific parameter
 set (one of <code>"BWBS"</code>, <code>"ESSF"</code>, <code>"ICH"</code>, <code>"IDF"</code>, <code>"MS"</code>, <code>"SBS"</code>, <code>"SBPS"</code>).
-When <code>bec_zone</code> is <code>NULL</code> (the default), the province-wide average parameters
+When <code>bec_zone</code> is <code>NULL</code> (the default), <code>NA</code>, or a valid unsampled zone, the province-wide average parameters
 are used, as recommended by the author when the zone is unknown or was not
 sampled.</p>
 <p>To estimate site index, the function finds the \(SI\) value that
-reproduces the supplied height at the given age.</p>
+reproduces the supplied height at the given age, using the increasing
+branch if the curve turns. The numerical search ceiling of 60 m is not a
+published applicability limit or an endorsement of extrapolation.</p>
 <p>Provide exactly one of <code>height</code> or <code>si</code>:</p><ul><li><p>If <code>si</code> is provided, the function predicts <code>height</code>.</p></li>
 <li><p>If <code>height</code> is provided, the function predicts <code>si</code>.</p></li>
 </ul></div>

@@ -65,17 +65,18 @@ Columbia.</p>
 
 
 <dl><dt id="arg-age">age<a class="anchor" aria-label="anchor" href="#arg-age"></a></dt>
-<dd><p>Numeric vector. Breast-height age (years).</p></dd>
+<dd><p>Numeric vector. Breast-height age (years), greater than 0.5.</p></dd>
 
 
 <dt id="arg-height">height<a class="anchor" aria-label="anchor" href="#arg-height"></a></dt>
-<dd><p>Optional numeric vector. Site height (m). If provided, <code>si</code> is
+<dd><p>Optional numeric vector. Site height (m), greater than 1.3.
+If provided, <code>si</code> is
 predicted.</p></dd>
 
 
 <dt id="arg-si">si<a class="anchor" aria-label="anchor" href="#arg-si"></a></dt>
 <dd><p>Optional numeric vector. Site index (m, base age 50 years at breast
-height). If provided, <code>height</code> is predicted. The paper's SI-to-parameter
+height), greater than 1.3. If provided, <code>height</code> is predicted. The paper's SI-to-parameter
 conversion is intended for site index in the range 5–30 m.</p></dd>
 
 </dl></div>
@@ -102,7 +103,7 @@ where \(\beta_0\) varies between trees and
 \(\beta_{10}, \beta_{11}, \beta_{20}, \beta_{21}\) are the same for all trees.</p>
 <p>The function first calculates \(\beta_0\), then uses it to predict height
 or site index:</p><ul><li><p>When <code>si</code> is supplied, the function uses the published approximation
-to calculate \(\beta_0\). It is intended for site indices of 5–30 m.
+to calculate \(\beta_0\). It warns for site indices outside 5–30 m.
 Because this step is approximate, height at breast-height age 50 may not
 exactly equal the supplied site index.</p></li>
 <li><p>When <code>height</code> is supplied, the function finds the \(\beta_0\)

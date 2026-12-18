@@ -79,7 +79,7 @@ is performed.
 Neither fitted form is recommended for white spruce (Tables 2-3,
 footnote 3). The exponential-monomolecular balsam-fir form is
 recommended only at ages of at least 20 years BHA (Table 2). The direct
-engine retains its equations;
+engine retains its equations and notes these recommendations.
 [`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
 excludes these cases automatically and warns when explicitly requested
 with a model ID.

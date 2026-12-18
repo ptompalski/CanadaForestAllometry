@@ -78,14 +78,15 @@ Carmean et al. (1989).</p>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><strong>Model scope (species coverage):</strong> this implementation includes only
-selected Carmean et al. (1989) species that occur in Canada:
+    <p><strong>Model scope (species coverage):</strong> the Canadian Carmean (1989) species are
 <code>ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER,
-QUER.RUB, TILI.AME, ULMU.AME, CHAM.THY, TSUG.CAN</code>.</p>
+QUER.RUB, TILI.AME, ULMU.AME, THUJ.OCC, TSUG.CAN</code>. Atlantic white-cedar
+(<code>CHAM.THY</code>) remains available for legacy direct calls.</p>
 <p>For most species, the source provides a fixed years-to-breast-height value
-in the figure caption. For Atlantic white-cedar (<code>CHAM.THY</code>), the
-source provides a site-index table in feet, and this implementation uses
-linear interpolation between the tabulated values.</p>
+in the figure caption. For Atlantic white-cedar (Figure 57) and northern
+white-cedar (Figure 126), the source instead provides SI in feet and
+corresponding age offsets. This function interpolates between the tabulated
+values and uses the nearest endpoint outside the range.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

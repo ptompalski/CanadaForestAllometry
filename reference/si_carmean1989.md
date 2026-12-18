@@ -43,9 +43,13 @@ A tibble with columns:
 
 ## Details
 
-**Model scope (species coverage):** this implementation includes only
-selected Carmean et al. (1989) species that occur in Canada:
-`ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER, QUER.RUB, TILI.AME, ULMU.AME, CHAM.THY, TSUG.CAN`.
+**Model scope (species coverage):** the Canadian registry includes
+`ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER, QUER.RUB, TILI.AME, ULMU.AME, THUJ.OCC, TSUG.CAN`.
+Northern white-cedar (`THUJ.OCC`) uses Figure 126. Atlantic white-cedar
+(`CHAM.THY`; Figure 57) remains available from this function for legacy
+direct calls, but is not eligible for Canadian
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+dispatch.
 
 **Geographic use:** use for eastern species only, and with caution
 outside the source curve domains.

@@ -99,9 +99,13 @@ change their predicted heights; they are still required for M5.
 
 **Corrected coefficient:** the tamarack M5 \\\alpha_2\\ is printed as
 0.9793 in Table 5, which gives a near-flat curve (about 16 m at DBH 2.5
-cm) inconsistent with Fig. 3b and the fitting data (Table 1). It is
+cm) inconsistent with Fig. 3f and the fitting data (Table 1). It is
 treated as a misprint and 0.09793 is used, which reproduces the tamarack
-curve in Fig. 3b. This value is inferred, not published.
+curve in Fig. 3f. This value is inferred, not published.
+[`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md)
+prefers M4 for tamarack and eastern hemlock: M4 does not use the
+inferred tamarack coefficient and had lower validation bias than M5 for
+eastern hemlock (Table 3).
 
 The authors report increased bias for DBH \> 50 cm, particularly for
 white pine, sugar maple, beech and hemlock (p. 225).

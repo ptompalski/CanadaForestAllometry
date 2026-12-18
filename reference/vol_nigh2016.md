@@ -36,7 +36,7 @@ Province of British Columbia, Technical Report 106.
   Character scalar or vector defining the spatial stratum for the
   coefficients. Can be `"Coast"` / `"Interior"` or a BEC zone code
   (e.g., `"CWH"`, `"ICH"`, `"BWBS"`). Must have length 1 or the same
-  length as `DBH`.
+  length as `DBH`. Case and surrounding whitespace are ignored.
 
 ## Value
 
@@ -62,32 +62,43 @@ is in m.
 
 Merchantable volume in Nigh (2016) is defined as total volume minus
 stump (0.3 m) and top volume above a 4 cm inside-bark diameter threshold
-(fixed definition in the original report).
+(fixed definition in the original report). If the two fitted equations
+cross, the merchantable estimate is capped at total volume.
 
 Nigh (2016) function parameters are available for the following species
-and `bec_zone` combinations:
+and `bec_zone` combinations. When no BEC fit exists, supply `"Coast"` or
+`"Interior"` explicitly if the appropriate regional fit is available;
+the function does not choose a region automatically.
 
-|            |                                                        |
-|------------|--------------------------------------------------------|
-| Species    | Supported `bec_zone` values                            |
-| `ABIE.LAS` | AT, BWBS, ESSF, ICH, IDF, Interior, MS, SBS, SWB       |
-| `ABIE.SPP` | Coast, CWH, MH                                         |
-| `ACER.MAC` | Coast, CWH                                             |
-| `ALNU.RUB` | Coast, CWH                                             |
-| `BETU.PAP` | BWBS, ICH, IDF, Interior, SBS                          |
-| `CHAM.NOO` | Coast                                                  |
-| `LARI.SPP` | BWBS, ESSF, ICH, IDF, Interior, MS                     |
-| `PICE.SIT` | Coast                                                  |
-| `PICE.SPP` | Interior                                               |
-| `PINU.ALB` | ESSF, Interior                                         |
-| `PINU.CON` | Coast, Interior                                        |
-| `PINU.MON` | Coast, Interior                                        |
-| `PINU.PON` | Interior                                               |
-| `POPU.TRE` | BWBS, ICH, IDF, Interior, SBS                          |
-| `POPU.TRI` | BWBS, Coast, CWH, ICH, IDF, Interior, SBS              |
-| `PSEU.MEN` | CDF, Coast, CWH, ESSF, ICH, IDF, Interior, MS, PP, SBS |
-| `THUJ.PLI` | Coast, CWH, ESSF, ICH, IDF, Interior, MS               |
-| `TSUG.HET` | Coast, CWH, ESSF, ICH, IDF, Interior, MH, SBS          |
+|            |                                                                |
+|------------|----------------------------------------------------------------|
+| Species    | Supported `bec_zone` values                                    |
+| `ABIE.LAS` | AT, BWBS, ESSF, ICH, IDF, Interior, MS, SBS, SWB               |
+| `ABIE.SPP` | Coast, CWH, MH                                                 |
+| `ACER.MAC` | Coast, CWH                                                     |
+| `ALNU.RUB` | Coast, CWH                                                     |
+| `BETU.PAP` | BWBS, ICH, IDF, Interior, SBS                                  |
+| `CHAM.NOO` | Coast, CWH                                                     |
+| `LARI.SPP` | BWBS, ESSF, ICH, IDF, Interior, MS                             |
+| `PICE.SIT` | Coast, CWH                                                     |
+| `PICE.SPP` | BWBS, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB             |
+| `PINU.ALB` | ESSF, Interior                                                 |
+| `PINU.CON` | BWBS, Coast, CWH, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB |
+| `PINU.MON` | Coast, CWH, ICH, IDF, Interior                                 |
+| `PINU.PON` | ICH, IDF, Interior, PP                                         |
+| `POPU.TRE` | BWBS, ICH, IDF, Interior, SBS                                  |
+| `POPU.TRI` | BWBS, Coast, CWH, ICH, IDF, Interior, SBS                      |
+| `PSEU.MEN` | CDF, Coast, CWH, ESSF, ICH, IDF, Interior, MS, PP, SBS         |
+| `THUJ.PLI` | Coast, CWH, ESSF, ICH, IDF, Interior, MS                       |
+| `TSUG.HET` | Coast, CWH, ESSF, ICH, IDF, Interior, MH, SBS                  |
+
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
 
 ## Examples
 

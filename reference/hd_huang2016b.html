@@ -63,7 +63,7 @@ species.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hd_huang2016b</span><span class="op">(</span><span class="va">DBH</span>, <span class="va">species</span>, <span class="va">HDOM</span>, <span class="va">BA</span>, keep_model_id <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">hd_huang2016b</span><span class="op">(</span><span class="va">DBH</span>, <span class="va">species</span>, <span class="va">HDOM_species</span>, <span class="va">BA_species</span>, keep_model_id <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -81,19 +81,23 @@ above ground), in cm. Must be <code>&gt;= 0</code>.</p></dd>
 <code>"CONIF"</code>, <code>"ALL"</code> for the source's combined models.</p></dd>
 
 
-<dt id="arg-hdom">HDOM<a class="anchor" aria-label="anchor" href="#arg-hdom"></a></dt>
-<dd><p>Numeric vector. Plot level. Mean height (m) of all the dominant
-and co-dominant trees with measured heights in the plot, computed for the
-tree's species (source group, Table 1), or for all deciduous, all conifer
-or all trees with <code>"DECID"</code>, <code>"CONIF"</code> or <code>"ALL"</code> (source symbol
-\(H_{DC}\); Section 6.2). Must be <code>&gt; 0</code>.</p></dd>
+<dt id="arg-hdom-species">HDOM_species<a class="anchor" aria-label="anchor" href="#arg-hdom-species"></a></dt>
+<dd><p>Numeric vector. Plot level. Species-specific dominant /
+co-dominant height (m): mean height of all the dominant and co-dominant
+trees with measured heights in the plot, computed for the tree's species
+(source group, Table 1), or for all deciduous, all conifer or all trees
+with <code>"DECID"</code>, <code>"CONIF"</code> or <code>"ALL"</code> (source symbol \(H_{DC}\);
+Section 6.2). Named <code>HDOM_species</code> rather than <code>HDOM</code> so <code><a href="hd.html">hd()</a></code> does not
+substitute all-species stand dominant height. Must be <code>&gt; 0</code>.</p></dd>
 
 
-<dt id="arg-ba">BA<a class="anchor" aria-label="anchor" href="#arg-ba"></a></dt>
-<dd><p>Numeric vector. Plot level. Basal area (m²/ha) of the trees
-taller than 1.3 m of the tree's species (source group, Table 1), or of
-all deciduous, all conifer or all trees with <code>"DECID"</code>, <code>"CONIF"</code> or
-<code>"ALL"</code> (Section 6.1). Must be <code>&gt;= 0</code>.</p></dd>
+<dt id="arg-ba-species">BA_species<a class="anchor" aria-label="anchor" href="#arg-ba-species"></a></dt>
+<dd><p>Numeric vector. Plot level. Species-specific basal area
+(m²/ha) of the trees taller than 1.3 m of the tree's species (source
+group, Table 1), or of all deciduous, all conifer or all trees with
+<code>"DECID"</code>, <code>"CONIF"</code> or <code>"ALL"</code> (source symbol \(BA\); Section 6.1).
+Named <code>BA_species</code> rather than <code>BA</code> so <code><a href="hd.html">hd()</a></code> does not substitute
+all-species stand basal area. Must be <code>&gt;= 0</code>.</p></dd>
 
 
 <dt id="arg-keep-model-id">keep_model_id<a class="anchor" aria-label="anchor" href="#arg-keep-model-id"></a></dt>
@@ -124,18 +128,18 @@ column, while the fit statistics in Table 5 show a different balsam fir
 model. Balsam fir (<code>ABIE.BAL</code>) and subalpine fir (<code>ABIE.LAS</code>, grouped with
 balsam fir) therefore raise an error.</p>
 <p><strong>Model forms:</strong> deciduous species and <code>"DECID"</code> use eq. [1],
-$$H = 1.3 + (b_1 + b_2 BA + b_3 HDOM) [1 - \exp(-b_4 DBH)]^{b_5};$$
+$$H = 1.3 + (b_1 + b_2 BA_{\mathrm{species}} + b_3 HDOM_{\mathrm{species}}) [1 - \exp(-b_4 DBH)]^{b_5};$$
 conifers, <code>"CONIF"</code> and <code>"ALL"</code> use eq. [2],
-$$H = 1.3 + (b_1 + b_2 BA + b_3 HDOM) / (1 + \exp[b_4 + b_5 \ln(DBH + 0.01)]).$$</p>
+$$H = 1.3 + (b_1 + b_2 BA_{\mathrm{species}} + b_3 HDOM_{\mathrm{species}}) / (1 + \exp[b_4 + b_5 \ln(DBH + 0.01)]).$$</p>
 <p><strong>Height convention:</strong> total tree height; DBH measured at 1.3 m, so
 predicted height tends to 1.3 m as DBH tends to 0.</p>
 <p><strong>Population-level prediction:</strong> coefficients are those of the base
 (fixed-effects) models in Table A1, which the source recommends for trees
 in plots without height measurements (Section 5). Plot-specific
 calibration with the mixed models is not implemented.</p>
-<p>Rows with <code>NA</code> in any input return <code>NA</code> height. DBH, <code>BA</code> or <code>HDOM</code> values
-outside the range of the fitting data of the species (Table 2) are
-computed and reported in a single warning.</p>
+<p>Rows with <code>NA</code> in any input return <code>NA</code> height. DBH, <code>BA_species</code> or
+<code>HDOM_species</code> values outside the range of the fitting data of the species
+(Table 2) are computed and reported in a single warning.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -154,7 +158,7 @@ series; <code><a href="hd_model_registry.html">hd_model_registry()</a></code>, <
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Aspen worked example (T/610 Table 6, plot 1)</span></span></span>
 <span class="r-in"><span><span class="fu">hd_huang2016b</span><span class="op">(</span>DBH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">29.7</span>, <span class="fl">1.6</span><span class="op">)</span>, species <span class="op">=</span> <span class="st">"POPU.TRE"</span>,</span></span>
-<span class="r-in"><span>              HDOM <span class="op">=</span> <span class="fl">29.9333</span>, BA <span class="op">=</span> <span class="fl">36.8225</span><span class="op">)</span></span></span>
+<span class="r-in"><span>              HDOM_species <span class="op">=</span> <span class="fl">29.9333</span>, BA_species <span class="op">=</span> <span class="fl">36.8225</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 1</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   height</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
@@ -164,17 +168,17 @@ series; <code><a href="hd_model_registry.html">hd_model_registry()</a></code>, <
 <span class="r-in"><span><span class="va">trees</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  DBH <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">25</span>, <span class="fl">40</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PICE.MAR"</span>, <span class="st">"PICE.GLA"</span>, <span class="st">"PINU.CON"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  HDOM <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">24</span>, <span class="fl">20</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  BA <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">34</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  HDOM_species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">24</span>, <span class="fl">20</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  BA_species <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">25</span>, <span class="fl">34</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">trees</span>, <span class="fu">hd_huang2016b</span><span class="op">(</span><span class="va">DBH</span>, <span class="va">species</span>, <span class="va">HDOM</span>, <span class="va">BA</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   DBH  species HDOM BA   height</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  12 PICE.MAR   15 20 12.18090</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  25 PICE.GLA   24 25 21.93206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  40 PINU.CON   20 34 22.51643</span>
+<span class="r-in"><span><span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span><span class="va">trees</span>, <span class="fu">hd_huang2016b</span><span class="op">(</span><span class="va">DBH</span>, <span class="va">species</span>, <span class="va">HDOM_species</span>, <span class="va">BA_species</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   DBH  species HDOM_species BA_species   height</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  12 PICE.MAR           15         20 12.18090</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  25 PICE.GLA           24         25 21.93206</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  40 PINU.CON           20         34 22.51643</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Combined conifer model (HDOM and BA of all conifers)</span></span></span>
-<span class="r-in"><span><span class="fu">hd_huang2016b</span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">30</span>, species <span class="op">=</span> <span class="st">"CONIF"</span>, HDOM <span class="op">=</span> <span class="fl">21</span>, BA <span class="op">=</span> <span class="fl">37</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># Combined conifer model (HDOM_species and BA_species of all conifers)</span></span></span>
+<span class="r-in"><span><span class="fu">hd_huang2016b</span><span class="op">(</span>DBH <span class="op">=</span> <span class="fl">30</span>, species <span class="op">=</span> <span class="st">"CONIF"</span>, HDOM_species <span class="op">=</span> <span class="fl">21</span>, BA_species <span class="op">=</span> <span class="fl">37</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 1</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   height</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>

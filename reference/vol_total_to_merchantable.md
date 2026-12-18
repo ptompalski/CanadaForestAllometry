@@ -23,7 +23,7 @@ vol_total_to_merchantable(
 
 - vol_total:
 
-  Numeric vector. Total volume per hectare (all live trees).
+  Numeric vector. Nonnegative total volume per hectare (all live trees).
 
 - species:
 
@@ -46,7 +46,9 @@ vol_total_to_merchantable(
 
 - clamp_prop:
 
-  Logical. If TRUE (default), clamp predicted proportion to `[0, 1]`.
+  Logical. If TRUE (default), clamp the reported proportion to `[0, 1]`.
+  Merchantable volume is bounded by zero and the input total volume
+  regardless.
 
 - warn_outside:
 
@@ -54,13 +56,21 @@ vol_total_to_merchantable(
 
 - clamp_x:
 
-  Logical. If TRUE, replace `vol_total` with `pmax(vol_total, volmin)`
-  before computing the proportion model. Disabled by default.
+  Logical. If TRUE, raise values below a known calibration minimum
+  (`volmin`) only when evaluating the proportion model. The resulting
+  proportion is applied to the original total volume. Disabled by
+  default.
 
 ## Value
 
-A tibble with one row per input and column `merchantable_volume`.
+A tibble with one row per input and column `vol_merchantable`.
 Optionally includes `prop_merch` and `vol_total_used`.
+
+## Details
+
+The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.
 
 ## Examples
 
@@ -158,13 +168,13 @@ stands |>
 #> Warning: There was 1 warning in `mutate()`.
 #> ℹ In argument: `biomass = v2b(...)`.
 #> Caused by warning:
-#> ! Some inputs are outside the calibration range of the Boudewyn proportion models (Table 7). Results are extrapolations. Set clamp_x = TRUE to clamp to [x_min, x_max].
+#> ! Some inputs are outside the calibration range of the Boudewyn proportion models (Table 7). Table 7 boundary proportions are used. Set clamp_x = TRUE to acknowledge this.
 #> # A tibble: 4 × 10
 #>   stand_id vol_total species jurisdiction ecozone merch$vol_merchantable b_total
 #>      <int>     <dbl> <chr>   <chr>          <dbl>                  <dbl>   <dbl>
-#> 1        1        50 PICE.M… AB                 6                   2.16    12.6
-#> 2        2       150 PICE.G… ON                 6                 122.      87.2
-#> 3        3       350 ABIE.B… QC                 8                 310.     192. 
-#> 4        4       600 PSEU.M… BC                13                 529.     333. 
+#> 1        1        50 PICE.M… AB                 6                   2.16    15.7
+#> 2        2       150 PICE.G… ON                 6                 122.      90.4
+#> 3        3       350 ABIE.B… QC                 8                 310.     197. 
+#> 4        4       600 PSEU.M… BC                13                 529.     384. 
 #> # ℹ 3 more variables: b_bark <dbl>, b_branches <dbl>, b_foliage <dbl>
 ```

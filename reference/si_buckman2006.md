@@ -53,7 +53,8 @@ A tibble with columns:
 
 **Species coverage:** `PINU.RES`.
 
-**Geographic use:** Ontario
+**Geographic use:** the curve was developed for the U.S. Lake States
+(Michigan, Minnesota, and Wisconsin). Ontario use is a geographic proxy.
 
 **Age definition note:** `age` is stand age from seed (years)
 

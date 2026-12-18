@@ -17,8 +17,8 @@ si_huang1994(age, height = NULL, si = NULL, species, natural_subregion = "All")
 
 - height:
 
-  Optional numeric vector. Top height (m). If provided, `si` is
-  predicted.
+  Optional numeric vector. Top height (m), greater than 1.3. If
+  provided, `si` is predicted.
 
 - si:
 
@@ -32,7 +32,11 @@ si_huang1994(age, height = NULL, si = NULL, species, natural_subregion = "All")
 - natural_subregion:
 
   Character vector. Alberta natural-region grouping used by Huang et al.
-  (1994). Defaults to `"All"` (provincial parameter set).
+  (1994). Accepts legacy codes, current Alberta codes or character
+  subregion IDs (e.g. `"11"`), and exact grouped codes. Lower and Upper
+  Boreal Highlands both map to historical region 6. `"All"` (the
+  default) selects the provincial parameter set. Species with only
+  provincial coefficients use them for recognized subregions.
 
 ## Value
 

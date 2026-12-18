@@ -10,8 +10,8 @@ volume per hectare, the function:
 2.  computes biomass proportions using the volume-based
     multinomial-logit models (Table 6; Eqs. 4–7),
 
-3.  applies the Table 7 proportion bounds (caps) to prevent unrealistic
-    proportions when extrapolating,
+3.  substitutes the Table 7 boundary proportions outside the calibration
+    range,
 
 4.  returns total aboveground biomass and components (bark, branches,
     foliage).
@@ -35,7 +35,8 @@ v2b(
 
 - vol_merchantable:
 
-  Numeric vector. Gross merchantable volume per hectare.
+  Nonnegative finite numeric vector (or NA). Gross merchantable volume
+  (m³/ha).
 
 - species:
 
@@ -66,14 +67,14 @@ v2b(
 
 - renormalize:
 
-  Logical. If TRUE (default), renormalize capped proportions to sum
-  to 1. This can be helpful when multiple components hit bounds.
+  Logical. If TRUE (default), normalize proportions to sum to 1,
+  removing any rounding error in the Table 7 values.
 
 - clamp_x:
 
-  Logical. If TRUE, clamp `vol_merchantable` to the calibration range
-  `[x_min, x_max]` from Table 7 before evaluating the proportion
-  equations. Disabled by default.
+  Logical. If TRUE, suppress the out-of-range proportion warning and
+  include `volume_used` (the input limited to the Table 7 range) when
+  `include_intermediates = TRUE`. This does not change predictions.
 
 ## Value
 
@@ -100,26 +101,28 @@ Additional columns are included when `include_props` and/or
 
 ## Details
 
-The function is vectorized over all inputs and is designed to work
-naturally inside
+The four vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows. The function can be used inside
 [`dplyr::mutate()`](https://dplyr.tidyverse.org/reference/mutate.html)
 (typically followed by
 [`tidyr::unnest()`](https://tidyr.tidyverse.org/reference/unnest.html)).
 
-Proportion caps (Table 7). The Table 6 proportion models can yield
-extreme values when extrapolated beyond the calibration range. This
-implementation applies Table 7 bounds (low/high caps) to each proportion
-to keep outputs within plausible limits.
+The stemwood expansion factors cannot be less than 1, since adding
+non-merchantable or sapling stemwood cannot reduce stemwood biomass.
 
-Extrapolation vs clamping. By default (`clamp_x = FALSE`), the input
-`vol_merchantable` is used directly. If `vol_merchantable` falls outside
-the calibration range (`x_min/x_max`) reported in Table 7, results are
-extrapolations, although Table 7 proportion caps are still applied.
-Setting `clamp_x = TRUE` replaces `vol_merchantable` with
-`min(max(vol_merchantable, x_min), x_max)` before computing proportions;
-this can materially change results for high-volume stands and may lead
-to systematic underestimation where `vol_merchantable > x_max`. For this
-reason, clamping is disabled by default.
+Table 6 is used within the calibration range (including its endpoints).
+Below or above that range, the corresponding Table 7 boundary
+proportions are used, regardless of `clamp_x`. Stemwood biomass is
+always calculated from the supplied volume, not `volume_used`.
+
+## References
+
+Boudewyn, P. A., Song, X., Magnussen, S., and Gillis, M. D. (2007).
+Model-based, volume-to-biomass conversion for forested and vegetated
+land in Canada. Canadian Forest Service, Information Report BC-X-411, p.
+12 (stemwood expansion limits) and Appendix 2, Table 7 (boundary
+proportions). <https://ostrnrcan-dostrncan.canada.ca/handle/1845/221201>
 
 ## Examples
 
@@ -134,7 +137,7 @@ v2b(
 #> # A tibble: 1 × 4
 #>   b_total b_bark b_branches b_foliage
 #>     <dbl>  <dbl>      <dbl>     <dbl>
-#> 1    241.   33.2       24.0      6.03
+#> 1    287.   33.2       47.9      28.1
 
 # Include proportions and intermediate quantities used in the calculation
 v2b(
@@ -146,11 +149,11 @@ v2b(
   include_intermediates = TRUE
 )
 #> # A tibble: 1 × 16
-#>   b_total b_bark b_branches b_foliage  p_sw  p_sb   p_br   p_fl   b_m   b_n
-#>     <dbl>  <dbl>      <dbl>     <dbl> <dbl> <dbl>  <dbl>  <dbl> <dbl> <dbl>
-#> 1    241.   33.2       24.0      6.03 0.738 0.138 0.0995 0.0250  153.  24.7
-#> # ℹ 6 more variables: b_nm <dbl>, b_s <dbl>, f_nm <dbl>, f_s <dbl>,
-#> #   has_sapling <lgl>, b_stem_total <dbl>
+#>   b_total b_bark b_branches b_foliage  p_sw  p_sb  p_br   p_fl   b_m   b_n  b_nm
+#>     <dbl>  <dbl>      <dbl>     <dbl> <dbl> <dbl> <dbl>  <dbl> <dbl> <dbl> <dbl>
+#> 1    287.   33.2       47.9      28.1 0.620 0.116 0.167 0.0979  153.  24.7  177.
+#> # ℹ 5 more variables: b_s <dbl>, f_nm <dbl>, f_s <dbl>, has_sapling <lgl>,
+#> #   b_stem_total <dbl>
 
 # Tidyverse workflow: compute biomass for multiple stands
 # (one row per stand) and bind results as new columns.
@@ -179,9 +182,9 @@ stands |>
 #> # A tibble: 3 × 13
 #>   stand_id vol_merchantable species  jurisdiction ecozone b_total b_bark
 #>      <int>            <dbl> <chr>    <chr>          <dbl>   <dbl>  <dbl>
-#> 1        1              120 PICE.MAR AB                 5    136.   13.6
-#> 2        2              350 PSEU.MEN BC                13    241.   33.2
-#> 3        3              300 PINU.BAN ON                 6    176.   13.5
+#> 1        1              120 PICE.MAR AB                 5    151.   15.5
+#> 2        2              350 PSEU.MEN BC                13    287.   33.2
+#> 3        3              300 PINU.BAN ON                 6    178.   13.4
 #> # ℹ 6 more variables: b_branches <dbl>, b_foliage <dbl>, p_sw <dbl>,
 #> #   p_sb <dbl>, p_br <dbl>, p_fl <dbl>
 ```

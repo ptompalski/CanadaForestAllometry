@@ -61,11 +61,15 @@ A tibble with columns:
 parameter sets for 19 species:
 `ABIE.BAL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.ECH, PINU.RES, PINU.STR, PINU.TAE, PINU.VIR, THUJ.OCC, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME, LIQU.STY, LIRI.TUL, POPU.GRA, QUER.ALB`.
 
-**Geographic use (Canada):** the model is intended for northeastern
-forest conditions. In Canada, it is most defensible for
-species/populations in eastern regions (notably Atlantic Canada and
-adjacent central Canada where these species occur). Use caution outside
-that domain.
+**Geographic use (Canada):** the model is intended for northeastern U.S.
+forest conditions. The white pine curve uses the same Frothingham (1914)
+New Hampshire data as Parresol and Vissage (1998); it does not provide
+independent geographic validation for Canada. Canadian model discovery
+and
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+omit shortleaf pine, loblolly pine, Virginia pine and sweetgum, and list
+yellow-poplar only for Ontario. Direct calls retain all 19 parameter
+sets.
 
 **Age definition note:** `age` is total age by default
 (`convert_to_total_age = FALSE`). With `convert_to_total_age = TRUE`,
@@ -95,6 +99,12 @@ note that the existing model IDs do not describe the required input age
 type: `scottvoorhis1986_bh_age` takes total age, while
 `scottvoorhis1986_total_age` takes breast-height age.
 
+Table 4 (p. 146) gives species-specific total-age and site-index limits.
+Predictions outside them warn, even if the equations are mathematically
+defined. With breast-height age inputs, the limits apply to the
+calculated total age. When the total-age height curve turns with respect
+to site index, inversion uses the increasing branch.
+
 ## References
 
 Scott, C. T., & Voorhis, N. G. (1986). Northeastern forest survey site
@@ -107,20 +117,20 @@ Applied Forestry*, 3(4), 144-148.
 # Predict site index from age + height
 si_scottvoorhis1986(
   age = c(25, 40, 60),
-  height = c(8, 14, 20),
+  height = c(5, 8, 20),
   species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN")
 )
 #> # A tibble: 3 × 1
 #>      si
 #>   <dbl>
-#> 1  22.7
-#> 2  16.9
+#> 1  13.2
+#> 2  10.0
 #> 3  18.2
 
 # Predict height from age + site index
 si_scottvoorhis1986(
   age = c(25, 40, 60),
-  si = c(11, 13, 16),
+  si = c(11, 10, 16),
   species = c("ABIE.BAL", "PICE.MAR", "PINU.BAN"),
   convert_to_total_age = TRUE
 )
@@ -128,6 +138,6 @@ si_scottvoorhis1986(
 #>   height
 #>    <dbl>
 #> 1   8.85
-#> 2  12.1 
+#> 2   9.97
 #> 3  18.3 
 ```

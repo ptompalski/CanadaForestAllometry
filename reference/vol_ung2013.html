@@ -6,10 +6,10 @@
     }
   };
 </script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Canadian national taper volume model (Ung et al. 2013) — vol_ung2013"><meta name="description" content="Uses the national Ung et al. (2013) taper model to estimate total and merchantable
-volume. If height is not provided (or is all NA), the DBH-only variant is used.
-If height is provided, the DBH+height variant is used."><meta property="og:description" content="Uses the national Ung et al. (2013) taper model to estimate total and merchantable
-volume. If height is not provided (or is all NA), the DBH-only variant is used.
-If height is provided, the DBH+height variant is used."></head><body>
+volume. The DBH+height variant is used where height is available; other rows
+use the DBH-only variant."><meta property="og:description" content="Uses the national Ung et al. (2013) taper model to estimate total and merchantable
+volume. The DBH+height variant is used where height is available; other rows
+use the DBH-only variant."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -51,8 +51,8 @@ If height is provided, the DBH+height variant is used."></head><body>
 
     <div class="ref-description section level2">
     <p>Uses the national Ung et al. (2013) taper model to estimate total and merchantable
-volume. If <code>height</code> is not provided (or is all <code>NA</code>), the DBH-only variant is used.
-If <code>height</code> is provided, the DBH+height variant is used.</p>
+volume. The DBH+height variant is used where height is available; other rows
+use the DBH-only variant.</p>
     </div>
 
     <div class="section level2">
@@ -65,12 +65,15 @@ If <code>height</code> is provided, the DBH+height variant is used.</p>
 
 
 <dl><dt id="arg-dbh">DBH<a class="anchor" aria-label="anchor" href="#arg-dbh"></a></dt>
-<dd><p>Numeric vector of diameter at breast height (cm).</p></dd>
+<dd><p>Numeric vector of diameter at breast height (cm). Non-missing
+values must be finite and positive.</p></dd>
 
 
 <dt id="arg-height">height<a class="anchor" aria-label="anchor" href="#arg-height"></a></dt>
-<dd><p>Optional numeric vector of total height (m). If <code>NULL</code> (default) or all <code>NA</code>,
-the DBH-only model is used.</p></dd>
+<dd><p>Optional numeric vector of total height (m). Non-missing values
+must be finite and at least 1.3 m. If <code>NULL</code> (default), the DBH-only
+variant is used for all rows. At exactly 1.3 m the taper is undefined and
+both volumes are returned as zero.</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
@@ -78,12 +81,30 @@ the DBH-only model is used.</p></dd>
 
 
 <dt id="arg-jurisdiction">jurisdiction<a class="anchor" aria-label="anchor" href="#arg-jurisdiction"></a></dt>
-<dd><p>Character vector of jurisdiction codes (e.g., "BC", "ON"). Required to assign jurisdiction-specific merchantability criteria</p></dd>
+<dd><p>Character vector of jurisdiction codes (e.g., "BC", "ON").
+Used to select merchantability criteria.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with columns <code>vol_merchantable</code> and <code>vol_total</code> (m^3).</p>
+    <p>A tibble with columns <code>vol_total</code> and <code>vol_merchantable</code> (m^3).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Total volume includes a cylindrical 0.3 m base and Smalian
+sections to the exact tip, independent of local merchantability rules.
+Merchantable volume excludes wood below the local stump height and only
+includes sections whose upper-end diameter meets the local top limit.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="vector-inputs">Vector inputs<a class="anchor" aria-label="anchor" href="#vector-inputs"></a></h2>
+
+
+<p>Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -100,11 +121,11 @@ Forestry Chronicle 89, 211–224. https://doi.org/10.5558/tfc2013-040</p>
 <span class="r-in"><span>  jurisdiction <span class="op">=</span> <span class="st">"ON"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   vol_merchantable vol_total</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>            0.242     0.258</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>            0.618     0.628</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>            1.29      1.29 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   vol_total vol_merchantable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     0.270            0.241</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     0.658            0.617</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>     1.34             1.29 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># --- DBH + height model ---</span></span></span>
 <span class="r-in"><span><span class="fu">vol_ung2013</span><span class="op">(</span></span></span>
@@ -114,11 +135,11 @@ Forestry Chronicle 89, 211–224. https://doi.org/10.5558/tfc2013-040</p>
 <span class="r-in"><span>  jurisdiction <span class="op">=</span> <span class="st">"ON"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   vol_merchantable vol_total</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>            0.235     0.249</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>            0.730     0.739</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>            1.53      1.53 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   vol_total vol_merchantable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     0.262            0.234</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     0.766            0.729</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>     1.58             1.53 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># --- Vector recycling (common in dplyr pipelines) ---</span></span></span>
 <span class="r-in"><span><span class="fu">vol_ung2013</span><span class="op">(</span></span></span>
@@ -128,10 +149,10 @@ Forestry Chronicle 89, 211–224. https://doi.org/10.5558/tfc2013-040</p>
 <span class="r-in"><span>  jurisdiction <span class="op">=</span> <span class="st">"QC"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 2</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   vol_merchantable vol_total</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>            0.459     0.471</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>            0.917     0.923</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   vol_total vol_merchantable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>     0.480            0.458</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>     0.941            0.916</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># --- Using inside mutate(): DBH-only fallback ---</span></span></span>
 <span class="r-in"><span><span class="va">trees</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span></span>
@@ -145,11 +166,11 @@ Forestry Chronicle 89, 211–224. https://doi.org/10.5558/tfc2013-040</p>
 <span class="r-in"><span>  <span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span><span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/unnest.html" class="external-link">unnest</a></span><span class="op">(</span><span class="va">vol</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     DBH species  vol_merchantable vol_total</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    22 PICE.GLA            0.321     0.330</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    30 PICE.GLA            0.672     0.677</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    18 ABIE.BAL            0.199     0.213</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     DBH species  vol_total vol_merchantable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    22 PICE.GLA     0.337            0.320</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>    30 PICE.GLA     0.691            0.671</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>    18 ABIE.BAL     0.218            0.198</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

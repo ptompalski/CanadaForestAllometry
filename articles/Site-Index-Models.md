@@ -183,7 +183,7 @@ of models and their age types, use
 
 si_model_registry() |>
   dplyr::select(model_id, engine, age_basis)
-#> # A tibble: 51 × 3
+#> # A tibble: 59 × 3
 #>    model_id                                    engine                 age_basis 
 #>    <chr>                                       <chr>                  <chr>     
 #>  1 buckman2006                                 si_buckman2006         total_age 
@@ -196,7 +196,7 @@ si_model_registry() |>
 #>  8 lundgrendolid1970_monomolecular             si_lundgrendolid1970   species_d…
 #>  9 nigh2000                                    si_nigh2000            breast_he…
 #> 10 nigh2000_gi                                 si_nigh2000_gi         breast_he…
-#> # ℹ 41 more rows
+#> # ℹ 49 more rows
 ```
 
 ## Site index models included in the package
@@ -316,8 +316,8 @@ usage details.
 
 - Coverage: ON, QC, NB, NS, PE, NL
 
-- Species coverage: ACER.SAH, BETU.ALL, CHAM.THY, FAGU.GRA, FRAX.AME,
-  FRAX.NIG, PRUN.SER, QUER.RUB, TILI.AME, TSUG.CAN, ULMU.AME
+- Species coverage: ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG,
+  PRUN.SER, QUER.RUB, THUJ.OCC, TILI.AME, TSUG.CAN, ULMU.AME
 
 ![](Site-Index-Models_files/figure-html//si-curves-carmean1989-default.png)
 
@@ -833,7 +833,7 @@ height prediction generated in
 
 - Coverage: BC
 
-- Species coverage: PICE.GLA, PINU.CON
+- Species coverage: PICE.ENG, PICE.GLA, PINU.CON
 
 ![](Site-Index-Models_files/figure-html//si-curves-nigh2004-default.png)
 
@@ -1001,8 +1001,8 @@ function’s default is 25 years since planting.
 - Age type: Total age (years)
 - Coverage: NB, NS, PE, NL, QC, ON
 - Species coverage: ABIE.BAL, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME,
-  LIQU.STY, LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.ECH,
-  PINU.RES, PINU.STR, PINU.TAE, PINU.VIR, POPU.GRA, QUER.ALB, THUJ.OCC
+  LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.RES, PINU.STR,
+  POPU.GRA, QUER.ALB, THUJ.OCC
 
 ![](Site-Index-Models_files/figure-html//si-curves-scottvoorhis1986_bh_age-default.png)
 
@@ -1014,8 +1014,8 @@ function’s default is 25 years since planting.
 - Age type: Breast-height age (years)
 - Coverage: NB, NS, PE, NL, QC, ON
 - Species coverage: ABIE.BAL, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME,
-  LIQU.STY, LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.ECH,
-  PINU.RES, PINU.STR, PINU.TAE, PINU.VIR, POPU.GRA, QUER.ALB, THUJ.OCC
+  LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.RES, PINU.STR,
+  POPU.GRA, QUER.ALB, THUJ.OCC
 
 ![](Site-Index-Models_files/figure-html//si-curves-scottvoorhis1986_total_age-default.png)
 
@@ -1024,19 +1024,44 @@ function’s default is 25 years since planting.
 - Function reference:
   [`si_sharma2015()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_sharma2015.md)
 
+#### `sharma2015`
+
 - Model ID: `sharma2015`
-
 - Description: Jack pine and black spruce plantations
-
 - Reference: Sharma et al. ([2015](#ref-SharmaEtAl2015))
-
 - Age type: Breast-height age (years)
-
 - Coverage: ON
-
 - Species coverage: PICE.MAR, PINU.BAN
 
 ![](Site-Index-Models_files/figure-html//si-curves-sharma2015-default.png)
+
+#### `sharma2015_si25`
+
+- Model ID: `sharma2015_si25`
+- Description: Jack pine and black spruce plantations
+- Reference: Sharma et al. ([2015](#ref-SharmaEtAl2015))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PICE.MAR, PINU.BAN
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharma2015_si25-default.png)
+
+#### `sharma2015_si25_above_bh`
+
+- Model ID: `sharma2015_si25_above_bh`
+- Description: Jack pine and black spruce plantations
+- Reference: Sharma et al. ([2015](#ref-SharmaEtAl2015))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PICE.MAR, PINU.BAN
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharma2015_si25_above_bh-default.png)
 
 ### `si_sharma2021()`
 
@@ -1081,57 +1106,132 @@ function’s default is 25 years since planting.
 - Function reference:
   [`si_sharmaparton2018a()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_sharmaparton2018a.md)
 
+#### `sharmaparton2018a`
+
 - Model ID: `sharmaparton2018a`
-
 - Description: White spruce plantations
-
 - Reference: Sharma and Parton ([2018a](#ref-SharmaParton2018a))
-
 - Age type: Breast-height age (years)
-
 - Coverage: ON
-
 - Species coverage: PICE.GLA
 
 ![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2018a-default.png)
+
+#### `sharmaparton2018a_si25`
+
+- Model ID: `sharmaparton2018a_si25`
+- Description: White spruce plantations
+- Reference: Sharma and Parton ([2018a](#ref-SharmaParton2018a))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PICE.GLA
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2018a_si25-default.png)
+
+#### `sharmaparton2018a_si25_above_bh`
+
+- Model ID: `sharmaparton2018a_si25_above_bh`
+- Description: White spruce plantations
+- Reference: Sharma and Parton ([2018a](#ref-SharmaParton2018a))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PICE.GLA
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2018a_si25_above_bh-default.png)
 
 ### `si_sharmaparton2018b()`
 
 - Function reference:
   [`si_sharmaparton2018b()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_sharmaparton2018b.md)
 
+#### `sharmaparton2018b`
+
 - Model ID: `sharmaparton2018b`
-
 - Description: Red pine plantations
-
 - Reference: Sharma and Parton ([2018b](#ref-SharmaParton2018b))
-
 - Age type: Breast-height age (years)
-
 - Coverage: ON
-
 - Species coverage: PINU.RES
 
 ![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2018b-default.png)
+
+#### `sharmaparton2018b_si25`
+
+- Model ID: `sharmaparton2018b_si25`
+- Description: Red pine plantations
+- Reference: Sharma and Parton ([2018b](#ref-SharmaParton2018b))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PINU.RES
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2018b_si25-default.png)
+
+#### `sharmaparton2018b_si25_above_bh`
+
+- Model ID: `sharmaparton2018b_si25_above_bh`
+- Description: Red pine plantations
+- Reference: Sharma and Parton ([2018b](#ref-SharmaParton2018b))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PINU.RES
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2018b_si25_above_bh-default.png)
 
 ### `si_sharmaparton2019()`
 
 - Function reference:
   [`si_sharmaparton2019()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si_sharmaparton2019.md)
 
+#### `sharmaparton2019`
+
 - Model ID: `sharmaparton2019`
-
 - Description: White pine plantations
-
 - Reference: Sharma and Parton ([2019](#ref-SharmaParton2019))
-
 - Age type: Breast-height age (years)
-
 - Coverage: ON
-
 - Species coverage: PINU.STR
 
 ![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2019-default.png)
+
+#### `sharmaparton2019_si25`
+
+- Model ID: `sharmaparton2019_si25`
+- Description: White pine plantations
+- Reference: Sharma and Parton ([2019](#ref-SharmaParton2019))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PINU.STR
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2019_si25-default.png)
+
+#### `sharmaparton2019_si25_above_bh`
+
+- Model ID: `sharmaparton2019_si25_above_bh`
+- Description: White pine plantations
+- Reference: Sharma and Parton ([2019](#ref-SharmaParton2019))
+- Age type: Breast-height age (years)
+- Coverage: ON
+- Species coverage: PINU.STR
+
+The curves use SI25 measured above breast height at breast-height age
+25.
+
+![](Site-Index-Models_files/figure-html//si-curves-sharmaparton2019_si25_above_bh-default.png)
 
 ### `si_sharmareid2018()`
 

@@ -86,7 +86,7 @@ British Columbia, Technical Report 106.</p>
 <dd><p>Character scalar or vector defining the spatial stratum for
 the coefficients. Can be <code>"Coast"</code> / <code>"Interior"</code> or a BEC zone code
 (e.g., <code>"CWH"</code>, <code>"ICH"</code>, <code>"BWBS"</code>). Must have length 1 or the
-same length as <code>DBH</code>.</p></dd>
+same length as <code>DBH</code>. Case and surrounding whitespace are ignored.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -109,10 +109,23 @@ $$V = \exp(b_0) \cdot DBH^{b_1} \cdot H^{b_2}$$
 where \(V\) is volume (m\(^3\)), \(DBH\) is in cm, and \(H\) is in m.</p>
 <p>Merchantable volume in Nigh (2016) is defined as total volume minus stump
 (0.3 m) and top volume above a 4 cm inside-bark diameter threshold (fixed
-definition in the original report).</p>
+definition in the original report). If the two fitted equations cross,
+the merchantable estimate is capped at total volume.</p>
 <p>Nigh (2016) function parameters are available for the following species and
-<code>bec_zone</code> combinations:</p>
-<table class="table table"><tr><td>Species</td><td>Supported <code>bec_zone</code> values</td></tr><tr><td><code>ABIE.LAS</code></td><td>AT, BWBS, ESSF, ICH, IDF, Interior, MS, SBS, SWB</td></tr><tr><td><code>ABIE.SPP</code></td><td>Coast, CWH, MH</td></tr><tr><td><code>ACER.MAC</code></td><td>Coast, CWH</td></tr><tr><td><code>ALNU.RUB</code></td><td>Coast, CWH</td></tr><tr><td><code>BETU.PAP</code></td><td>BWBS, ICH, IDF, Interior, SBS</td></tr><tr><td><code>CHAM.NOO</code></td><td>Coast</td></tr><tr><td><code>LARI.SPP</code></td><td>BWBS, ESSF, ICH, IDF, Interior, MS</td></tr><tr><td><code>PICE.SIT</code></td><td>Coast</td></tr><tr><td><code>PICE.SPP</code></td><td>Interior</td></tr><tr><td><code>PINU.ALB</code></td><td>ESSF, Interior</td></tr><tr><td><code>PINU.CON</code></td><td>Coast, Interior</td></tr><tr><td><code>PINU.MON</code></td><td>Coast, Interior</td></tr><tr><td><code>PINU.PON</code></td><td>Interior</td></tr><tr><td><code>POPU.TRE</code></td><td>BWBS, ICH, IDF, Interior, SBS</td></tr><tr><td><code>POPU.TRI</code></td><td>BWBS, Coast, CWH, ICH, IDF, Interior, SBS</td></tr><tr><td><code>PSEU.MEN</code></td><td>CDF, Coast, CWH, ESSF, ICH, IDF, Interior, MS, PP, SBS</td></tr><tr><td><code>THUJ.PLI</code></td><td>Coast, CWH, ESSF, ICH, IDF, Interior, MS</td></tr><tr><td><code>TSUG.HET</code></td><td>Coast, CWH, ESSF, ICH, IDF, Interior, MH, SBS</td></tr></table></div>
+<code>bec_zone</code> combinations. When no BEC fit exists, supply <code>"Coast"</code>
+or <code>"Interior"</code> explicitly if the appropriate regional fit is available;
+the function does not choose a region automatically.</p>
+<table class="table table"><tr><td>Species</td><td>Supported <code>bec_zone</code> values</td></tr><tr><td><code>ABIE.LAS</code></td><td>AT, BWBS, ESSF, ICH, IDF, Interior, MS, SBS, SWB</td></tr><tr><td><code>ABIE.SPP</code></td><td>Coast, CWH, MH</td></tr><tr><td><code>ACER.MAC</code></td><td>Coast, CWH</td></tr><tr><td><code>ALNU.RUB</code></td><td>Coast, CWH</td></tr><tr><td><code>BETU.PAP</code></td><td>BWBS, ICH, IDF, Interior, SBS</td></tr><tr><td><code>CHAM.NOO</code></td><td>Coast, CWH</td></tr><tr><td><code>LARI.SPP</code></td><td>BWBS, ESSF, ICH, IDF, Interior, MS</td></tr><tr><td><code>PICE.SIT</code></td><td>Coast, CWH</td></tr><tr><td><code>PICE.SPP</code></td><td>BWBS, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB</td></tr><tr><td><code>PINU.ALB</code></td><td>ESSF, Interior</td></tr><tr><td><code>PINU.CON</code></td><td>BWBS, Coast, CWH, ESSF, ICH, IDF, Interior, MS, SBPS, SBS, SWB</td></tr><tr><td><code>PINU.MON</code></td><td>Coast, CWH, ICH, IDF, Interior</td></tr><tr><td><code>PINU.PON</code></td><td>ICH, IDF, Interior, PP</td></tr><tr><td><code>POPU.TRE</code></td><td>BWBS, ICH, IDF, Interior, SBS</td></tr><tr><td><code>POPU.TRI</code></td><td>BWBS, Coast, CWH, ICH, IDF, Interior, SBS</td></tr><tr><td><code>PSEU.MEN</code></td><td>CDF, Coast, CWH, ESSF, ICH, IDF, Interior, MS, PP, SBS</td></tr><tr><td><code>THUJ.PLI</code></td><td>Coast, CWH, ESSF, ICH, IDF, Interior, MS</td></tr><tr><td><code>TSUG.HET</code></td><td>Coast, CWH, ESSF, ICH, IDF, Interior, MH, SBS</td></tr></table></div>
+    <div class="section level2">
+    <h2 id="vector-inputs">Vector inputs<a class="anchor" aria-label="anchor" href="#vector-inputs"></a></h2>
+
+
+<p>Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

@@ -1,7 +1,7 @@
 # Merchantability criteria
 
-A dataset containing merchantability criteria, by jurisdiction, and
-species
+A dataset containing merchantability criteria by jurisdiction and
+species. No default criteria are available for Nunavut.
 
 ## Usage
 

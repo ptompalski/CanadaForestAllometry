@@ -67,20 +67,21 @@ top diameter, and minimum DBH) from the internal <code>merchcrit</code> lookup t
 
 
 <dl><dt id="arg-jurisdiction">jurisdiction<a class="anchor" aria-label="anchor" href="#arg-jurisdiction"></a></dt>
-<dd><p>Province/Territory code (e.g., <code>"BC"</code>, <code>"AB"</code>).</p></dd>
+<dd><p>Single Province/Territory code (e.g., <code>"BC"</code>, <code>"AB"</code>).</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
-<dd><p>Species code. Optional for <code>"BC"</code>; if missing, falls back to <code>"ALL"</code> with a warning.</p></dd>
+<dd><p>Single species code or <code>NA</code>. If missing in <code>"BC"</code>, falls back to <code>"ALL"</code> with a warning.</p></dd>
 
 
 <dt id="arg-bec-zone">bec_zone<a class="anchor" aria-label="anchor" href="#arg-bec-zone"></a></dt>
-<dd><p>Optional BEC zone code (e.g., <code>"CWH"</code>, <code>"ICH"</code>). If missing for <code>"BC"</code>,
+<dd><p>Single optional BEC zone code (e.g., <code>"CWH"</code>, <code>"ICH"</code>). If missing for <code>"BC"</code>,
 conservative criteria are taken from <code>BEC_group == "UNKNOWN"</code>.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
-<dd><p>If TRUE, warns when BC falls back to genus-level, UNKNOWN BEC, or ALL.</p></dd>
+<dd><p>If TRUE, warns about fallback to conservative BC BEC criteria
+or fallback to <code>"ALL"</code> where species-specific rules are available.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -95,14 +96,18 @@ conservative criteria are taken from <code>BEC_group == "UNKNOWN"</code>.</p></d
 </ul><p>Rules:</p><ul><li><p>For British Columbia (<code>"BC"</code>), <code>species</code> is OPTIONAL:</p><ul><li><p>If <code>species</code> is missing, the function falls back to <code>Species == "ALL"</code> and warns.</p></li>
 <li><p>If <code>bec_zone</code> is provided and can be mapped, criteria are looked up using
 (Province + Species + BEC_group).</p></li>
+<li><p>BWBS uses the interior-wet utilization group, SBPS uses interior-dry,
+and BAFA uses the high-elevation group. If the group has no matching
+rule, the lookup falls back to the conservative BC layer.</p></li>
 <li><p>If <code>bec_zone</code> is missing/unknown, criteria fall back to a conservative BC
 BEC-independent layer using <code>BEC_group == "UNKNOWN"</code> (species-specific if present,
 otherwise <code>Species == "ALL"</code>).</p></li>
-<li><p>If no exact species match is found, the function falls back to genus-level rules
-(e.g., <code>PICE.GLA</code> -&gt; <code>PICE.SPP</code>) and then to <code>Species == "ALL"</code>.</p></li>
 </ul></li>
-<li><p>For other jurisdictions, criteria are jurisdiction-level (Province) only and
-species/BEC are ignored.</p></li>
+<li><p>For Ontario, species rules take precedence over the jurisdiction default.</p></li>
+<li><p>Within a lookup group, an exact variety can fall back to its parent species,
+then to a genus rule (e.g., <code>PICE.SPP</code>), then to <code>Species == "ALL"</code>.</p></li>
+<li><p>Other jurisdictions with criteria use jurisdiction-wide rules. No default
+merchantability criteria are available for Nunavut (<code>"NU"</code>).</p></li>
 </ul><p>Stump height is returned in metres (converted from centimetres).</p>
     </div>
 
@@ -129,7 +134,8 @@ species/BEC are ignored.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> BC           PICE.GLA       0.3        15      17.5</span>
 <span class="r-in"><span><span class="fu">get_merch_criteria</span><span class="op">(</span><span class="st">"BC"</span><span class="op">)</span>                          <span class="co"># falls back to BC ALL + UNKNOWN (warns)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>For jurisdiction 'BC', `species` was not provided; using BC fallback Species='ALL'.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>For jurisdiction 'BC', `species` was not provided; using BC fallback</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> Species='ALL'.</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>bec_zone missing; using conservative BC 'UNKNOWN' utilization.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 5</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   jurisdiction species stumpht_m topdbh_cm mindbh_cm</span>

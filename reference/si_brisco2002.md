@@ -51,7 +51,8 @@ equation (eq. 6): \$\$H = 1.3 + b_1 (S - 1.3)^{b_2} \left(1 - e^{b_3
 (A - 0.5)}\right)^{b_4 (S - 1.3)^{b_5}}\$\$ with \\b_1 = 3.875\\, \\b_2
 = 0.7850\\, \\b_3 = -0.01497\\, \\b_4 = 2.193\\, \\b_5 = -0.2318\\,
 where \\H\\ is site height (m), \\A\\ is breast-height age (years), and
-\\S\\ is site index (m). At \\A = 50\\ the equation returns \\H = S\\.
+\\S\\ is site index (m). At \\A = 50\\, height approximates the supplied
+site index. Equation (6) was not constrained to return it exactly.
 
 Provide exactly one of `height` or `si`:
 

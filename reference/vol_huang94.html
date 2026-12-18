@@ -81,6 +81,23 @@ parameters). <code>"UB"</code> is treated as <code>"LBH"</code>.</p></dd>
     <p>A tibble with volumes (m^3): total and merchantable.</p>
     </div>
     <div class="section level2">
+    <h2 id="merchantable-height-solver">Merchantable-height solver<a class="anchor" aria-label="anchor" href="#merchantable-height-solver"></a></h2>
+
+
+<p>If the iteration does not converge, the engine warns and uses the final
+iterate when it is in range, or 90% of total height otherwise.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="vector-inputs">Vector inputs<a class="anchor" aria-label="anchor" href="#vector-inputs"></a></h2>
+
+
+<p>Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite and
+positive, and measured height must be finite and at least 1.3 m unless a
+stricter model-specific limit is documented.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Huang, S. (1994). Ecologically Based Individual Tree Volume Estimation for Major Alberta Tree Species. Report 1 - Individual tree volume estimation procedures for Alberta: Methods of Formulation and Statistical Foundations. Alberta Environmental Protection, Land and Forest Service, Forest Management Division, Edmonton, AB.</p>
 <p>Kozak, A. (1988). A variable-exponent taper equation. <em>Canadian Journal of Forest Research</em>, 18, 1363–1368.</p>

@@ -75,9 +75,9 @@ the supplied values. Numeric inputs are treated as CANFI codes,
 NFI-formatted values are treated as NFI codes, and other code-like
 inputs are treated as jurisdiction codes. For jurisdiction-style inputs,
 the full input vector is used to infer a single shared jurisdiction when
-possible. If the lookup does not support a unique interpretation, the
-function errors and asks the user to supply `from` or `jurisdiction`
-explicitly.
+possible, ignoring missing values. Missing codes follow `unmatched`. If
+the lookup does not support a unique interpretation, the function errors
+and asks the user to supply `from` or `jurisdiction` explicitly.
 
 ## Examples
 

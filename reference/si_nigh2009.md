@@ -77,6 +77,10 @@ form (eq. 1) \$\$HT = 1.3 + (SI - 1.3) \times \frac{1 + e^{a_0 + a_1
   A zone-specific version. Supply `bec_zone` as `"ICH"`, `"IDF"` or
   `"SBS"`; recommended for those zones.
 
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md)
+selects variants 2 and 3 according to these recommendations while still
+screening the observation for geographic applicability.
+
 To estimate site index, the function finds the \\SI\\ value that
 reproduces the supplied height at the given age.
 

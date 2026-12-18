@@ -58,8 +58,14 @@ models are applicable for each tree based on:
 - species availability in model parameter tables
 - geographic scope (province/jurisdiction)
 - required inputs (e.g. total height, subregion such as BEC zone)
-- model ranking (regional models preferred over national where
-  available)
+- output completeness (prefer one model that estimates both volumes),
+  then model rank
+
+The Québec Fortin tariff estimates merchantable volume only. Use
+`pick_best = FALSE` to see its estimate alongside other eligible models,
+or call
+[`vol_fortin2007()`](https://ptompalski.github.io/CanadaForestAllometry/reference/vol_fortin2007.md)
+directly.
 
 Example:
 
@@ -88,10 +94,10 @@ trees |>
 #>     DBH height species  jurisdiction subregion     vol_total vol_merchantable
 #>   <dbl>  <dbl> <chr>    <chr>        <chr>             <dbl>            <dbl>
 #> 1    18     15 PICE.MAR AB           <NA>              0.158            0.145
-#> 2    22     18 BETU.PAP ON           <NA>              0.291            0.233
-#> 3    30     22 POPU.TRE QC           <NA>             NA                0.674
+#> 2    22     18 BETU.PAP ON           <NA>              0.293            0.235
+#> 3    30     22 POPU.TRE QC           <NA>              0.596            0.577
 #> 4    26     20 PSEU.MEN BC           CWH               0.387            0.305
-#> 5    20     20 PINU.BAN MB           Boreal Plains     0.301            0.285
+#> 5    20     20 PINU.BAN MB           Boreal Plains     0.311            0.296
 #> # ℹ 1 more variable: model_id <chr>
 ```
 

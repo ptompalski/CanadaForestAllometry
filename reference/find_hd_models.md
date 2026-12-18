@@ -14,7 +14,14 @@ for automatic selection.
 ## Usage
 
 ``` r
-find_hd_models(jurisdiction = NULL, species = NULL, available = "DBH")
+find_hd_models(
+  jurisdiction = NULL,
+  species = NULL,
+  available = "DBH",
+  stand_origin = NULL,
+  bec_zone = NULL,
+  bc_region = NULL
+)
 ```
 
 ## Arguments
@@ -37,13 +44,37 @@ find_hd_models(jurisdiction = NULL, species = NULL, available = "DBH")
   `c("DBH", "BA", "TPH")`). Names follow the `hd_*()` argument names,
   which are case-sensitive.
 
+- stand_origin:
+
+  Optional stand origin (`"natural"` or `"plantation"`). Natural stands
+  exclude plantation-only models. Natural models remain visible as
+  fallbacks for plantations, as in
+  [`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md).
+  `NULL` includes both.
+
+- bec_zone, bc_region:
+
+  Optional single BC biogeoclimatic zone code or
+  `"coastal"`/`"interior"` region, as in
+  [`hd()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd.md).
+  Restricts BC candidates without filtering models from other
+  jurisdictions.
+
 ## Value
 
 The matching rows of
 [`hd_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_model_registry.md)
 with species coverage (`species`, `n_species`, `species_text`), plus
 `missing_predictors` (list-column of required predictors not in
-`available`) and `usable` (logical). Usable models are listed first.
+`available`) and `usable` (logical). Requirements include those specific
+to any requested species covered by the model (all covered species if
+`species = NULL`). Usable models are listed first. Predictor values and
+applicability ranges are not checked. The uncalibrated Rijal (2012) NLME
+fit is listed in
+[`hd_model_registry()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_model_registry.md)
+but is not offered here; use
+[`hd_rijal2012()`](https://ptompalski.github.io/CanadaForestAllometry/reference/hd_rijal2012.md)
+directly to evaluate it.
 
 ## See also
 
@@ -58,10 +89,10 @@ find_hd_models(jurisdiction = "ON", species = "PICE.MAR",
 #> # A tibble: 5 × 23
 #>   model_id engine  rank fixed_args   reference scope province_scope stand_origin
 #>   <chr>    <chr>  <dbl> <list>       <chr>     <chr> <list>         <chr>       
-#> 1 sharmaz… hd_sh…    75 <named list> @SharmaZ… prov… <chr [1]>      both        
-#> 2 sharmaz… hd_sh…    45 <named list> @SharmaZ… prov… <chr [1]>      both        
-#> 3 sharmap… hd_sh…    80 <list [0]>   @SharmaP… regi… <chr [1]>      both        
-#> 4 sharma2… hd_sh…    85 <named list> @Sharma2… prov… <chr [1]>      natural     
+#> 1 sharmaz… hd_sh…    75 <named list> @SharmaZ… prov… <chr [1]>      natural     
+#> 2 sharmaz… hd_sh…    45 <named list> @SharmaZ… prov… <chr [1]>      natural     
+#> 3 sharmap… hd_sh…    82 <list [0]>   @SharmaP… regi… <chr [1]>      natural     
+#> 4 sharma2… hd_sh…    80 <named list> @Sharma2… prov… <chr [1]>      natural     
 #> 5 sharma2… hd_sh…    85 <named list> @Sharma2… prov… <chr [1]>      plantation  
 #> # ℹ 15 more variables: bc_region <chr>, equation_family <chr>,
 #> #   required_predictors <list>, optional_predictors <list>, region_arg <chr>,

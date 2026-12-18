@@ -33,7 +33,21 @@ tibble with columns `vol_total` and `vol_merchantable` (m3)
 
 Merchantable volume parameters correspond to Sharma's fixed
 merchantability definition (0.3 m stump, 7 cm inside-bark top diameter),
-and are not user-configurable.
+and are not user-configurable. The package returns zero merchantable
+volume for DBH at or below 7 cm and caps it at total inside-bark volume
+if the independent predictions cross.
+
+Outside-bark total-volume coefficients are available through
+[`get_volume_params()`](https://ptompalski.github.io/CanadaForestAllometry/reference/get_volume_params.md)
+but are not used by this inside-bark predictor.
+
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
 
 ## References
 

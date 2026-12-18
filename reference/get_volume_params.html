@@ -61,7 +61,7 @@ CanadaForestAllometry package (e.g., <code>parameters_NationalTaperModelsDBH</co
 <span>  <span class="va">model_id</span>,</span>
 <span>  <span class="va">species</span>,</span>
 <span>  jurisdiction <span class="op">=</span> <span class="cn">NA_character_</span>,</span>
-<span>  subregion <span class="op">=</span> <span class="st">"ALL"</span>,</span>
+<span>  subregion <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  strict <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -72,11 +72,13 @@ CanadaForestAllometry package (e.g., <code>parameters_NationalTaperModelsDBH</co
 
 <dl><dt id="arg-model-id">model_id<a class="anchor" aria-label="anchor" href="#arg-model-id"></a></dt>
 <dd><p>A single model id from <code>volume_model_registry()$model_id</code>,
-e.g. <code>"national_ung_dbh"</code> or <code>"regional_kozak88"</code>.</p></dd>
+e.g. <code>"national_ung_dbh"</code> or <code>"regional_NL"</code>.</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
-<dd><p>Species code (e.g., <code>"POPU.TRE"</code>). Required for all current models.</p></dd>
+<dd><p>Species code (e.g., <code>"POPU.TRE"</code>). Required for all current models.
+Within the selected context, lookups try the exact code, then the parent
+species for a variety, then the genus group (<code>GENUS.SPP</code>).</p></dd>
 
 
 <dt id="arg-jurisdiction">jurisdiction<a class="anchor" aria-label="anchor" href="#arg-jurisdiction"></a></dt>
@@ -87,7 +89,10 @@ Used for regional models when the parameter table includes a <code>Province</cod
 <dt id="arg-subregion">subregion<a class="anchor" aria-label="anchor" href="#arg-subregion"></a></dt>
 <dd><p>Subregion identifier (BEC zone in BC).
 Used for regional models when the parameter table includes a <code>Subregion</code>
-column. For Klos, accepts the same ecozone identifiers as <code><a href="vol_klos2007.html">vol_klos2007()</a></code>.</p></dd>
+column. Omit it or use <code>NULL</code> or <code>NA</code> to search all subregions.
+Supply <code>"ALL"</code> or <code>"Province"</code> to select only province-wide
+rows, if the model has them. This does not substitute a broader regional fit.
+For Klos, accepts the same ecozone identifiers as <code><a href="vol_klos2007.html">vol_klos2007()</a></code>.</p></dd>
 
 
 <dt id="arg-strict">strict<a class="anchor" aria-label="anchor" href="#arg-strict"></a></dt>
@@ -107,19 +112,35 @@ same columns as the underlying parameter table.</p>
 parameter table), typically by <code>species</code>, and for regional models also by
 <code>jurisdiction</code> and <code>subregion</code>.</p>
 <p>This function does <strong>not</strong> refactor or run any volume engines; it only returns
-the parameter rows needed for a given model/context.</p>
+the parameter rows needed for a given model/context.
+For Sharma (2021) it includes the published outside-bark total-volume
+coefficients; <code><a href="vol_sharma2021.html">vol_sharma2021()</a></code> uses only the inside-bark fits.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># National DBH-only (Ung et al.)</span></span></span>
-<span class="r-in"><span><span class="co"># get_volume_params("national_ung_dbh", species = "POPU.TRE")</span></span></span>
+<span class="r-in"><span><span class="fu">get_volume_params</span><span class="op">(</span><span class="st">"national_ung_dbh"</span>, species <span class="op">=</span> <span class="st">"POPU.TRE"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Species     b0    b1    b2   Di1  Dij1   Di2   Dij2   Dijk</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> POPU.TRE  6.72 0.455  2.16 0.221     0     0 0.069<span style="text-decoration: underline;">9</span> 0.065<span style="text-decoration: underline;">3</span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Regional Kozak 88 (requires jurisdiction/subregion in most parameter tables)</span></span></span>
-<span class="r-in"><span><span class="co"># get_volume_params("regional_kozak88", species = "POPU.TRE", jurisdiction = "AB", subregion = "ALL")</span></span></span>
+<span class="r-in"><span><span class="co"># Province-wide Newfoundland parameters</span></span></span>
+<span class="r-in"><span><span class="fu">get_volume_params</span><span class="op">(</span><span class="st">"regional_NL"</span>, species <span class="op">=</span> <span class="st">"ABIE.BAL"</span>, subregion <span class="op">=</span> <span class="st">"ALL"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   param_set    district plant_code Species     t     a     b     c      d      e</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> NX122_NX67_…       <span style="color: #BB0000;">NA</span> ABBA       ABIE.B… 0.152  2.14  302. 0.960 -<span style="color: #BB0000;">0.166</span> -<span style="color: #BB0000;">0.787</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: nv_a &lt;dbl&gt;, nv_b &lt;dbl&gt;, nv_c &lt;dbl&gt;, Subregion &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># BC Kozak 94 (BEC zone as subregion)</span></span></span>
-<span class="r-in"><span><span class="co"># get_volume_params("regional_kozak94", species = "PSEU.MEN", jurisdiction = "BC", subregion = "SBS")</span></span></span>
+<span class="r-in"><span><span class="fu">get_volume_params</span><span class="op">(</span><span class="st">"regional_kozak94"</span>, species <span class="op">=</span> <span class="st">"PSEU.MEN"</span>, subregion <span class="op">=</span> <span class="st">"SBS"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 14</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Species  Subregion    a0    a1    a2    b0    b1    b2    b3    b4     b5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> PSEU.MEN SBS        1.12 0.987 0.999  168. -<span style="color: #BB0000;">425.</span>  406. -<span style="color: #BB0000;">148.</span> -<span style="color: #BB0000;">92.3</span> -<span style="color: #BB0000;">0.424</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: b6 &lt;dbl&gt;, log_bias_factor &lt;dbl&gt;, bias_signf &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

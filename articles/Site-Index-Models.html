@@ -184,7 +184,7 @@
 <div class="sourceCode cell-code" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/si_model_registry.html">si_model_registry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">model_id</span>, <span class="va">engine</span>, <span class="va">age_basis</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 51 × 3</span></span>
+<span><span class="co">#&gt; # A tibble: 59 × 3</span></span>
 <span><span class="co">#&gt;    model_id                                    engine                 age_basis </span></span>
 <span><span class="co">#&gt;    &lt;chr&gt;                                       &lt;chr&gt;                  &lt;chr&gt;     </span></span>
 <span><span class="co">#&gt;  1 buckman2006                                 si_buckman2006         total_age </span></span>
@@ -197,7 +197,7 @@
 <span><span class="co">#&gt;  8 lundgrendolid1970_monomolecular             si_lundgrendolid1970   species_d…</span></span>
 <span><span class="co">#&gt;  9 nigh2000                                    si_nigh2000            breast_he…</span></span>
 <span><span class="co">#&gt; 10 nigh2000_gi                                 si_nigh2000_gi         breast_he…</span></span>
-<span><span class="co">#&gt; # ℹ 41 more rows</span></span></code></pre></div>
+<span><span class="co">#&gt; # ℹ 49 more rows</span></span></code></pre></div>
 </div>
 </section><section class="section level2"><h2 id="site-index-models-included-in-the-package">Site index models included in the package<a class="anchor" aria-label="anchor" href="#site-index-models-included-in-the-package"></a>
 </h2>
@@ -277,7 +277,7 @@
 <li><p>Reference: <span class="citation" data-cites="Carmean1989">Carmean et al. (<a href="#ref-Carmean1989" role="doc-biblioref">1989</a>)</span></p></li>
 <li><p>Age type: Total age (years)</p></li>
 <li><p>Coverage: ON, QC, NB, NS, PE, NL</p></li>
-<li><p>Species coverage: ACER.SAH, BETU.ALL, CHAM.THY, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER, QUER.RUB, TILI.AME, TSUG.CAN, ULMU.AME</p></li>
+<li><p>Species coverage: ACER.SAH, BETU.ALL, FAGU.GRA, FRAX.AME, FRAX.NIG, PRUN.SER, QUER.RUB, THUJ.OCC, TILI.AME, TSUG.CAN, ULMU.AME</p></li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-carmean1989-default.png"></p>
 </section><section class="level2"><h3 id="si_carmean1996">
@@ -672,7 +672,7 @@
 <li><p>Reference: <span class="citation" data-cites="Nigh2004">Nigh (<a href="#ref-Nigh2004" role="doc-biblioref">2004</a>)</span></p></li>
 <li><p>Age type: Total age (years)</p></li>
 <li><p>Coverage: BC</p></li>
-<li><p>Species coverage: PICE.GLA, PINU.CON</p></li>
+<li><p>Species coverage: PICE.ENG, PICE.GLA, PINU.CON</p></li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-nigh2004-default.png"></p>
 </section><section class="level2"><h3 id="si_nigh2009">
@@ -809,7 +809,7 @@
 </li>
 <li>Age type: Total age (years)</li>
 <li>Coverage: NB, NS, PE, NL, QC, ON</li>
-<li>Species coverage: ABIE.BAL, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME, LIQU.STY, LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.ECH, PINU.RES, PINU.STR, PINU.TAE, PINU.VIR, POPU.GRA, QUER.ALB, THUJ.OCC</li>
+<li>Species coverage: ABIE.BAL, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME, LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.RES, PINU.STR, POPU.GRA, QUER.ALB, THUJ.OCC</li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-scottvoorhis1986_bh_age-default.png"></p>
 </section><section class="level3"><h4 id="scottvoorhis1986_total_age">
@@ -823,23 +823,61 @@
 </li>
 <li>Age type: Breast-height age (years)</li>
 <li>Coverage: NB, NS, PE, NL, QC, ON</li>
-<li>Species coverage: ABIE.BAL, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME, LIQU.STY, LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.ECH, PINU.RES, PINU.STR, PINU.TAE, PINU.VIR, POPU.GRA, QUER.ALB, THUJ.OCC</li>
+<li>Species coverage: ABIE.BAL, ACER.SAH, BETU.ALL, BETU.PAP, FRAX.AME, LIRI.TUL, PICE.GLA, PICE.MAR, PICE.RUB, PINU.BAN, PINU.RES, PINU.STR, POPU.GRA, QUER.ALB, THUJ.OCC</li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-scottvoorhis1986_total_age-default.png"></p>
 </section></section><section class="level2"><h3 id="si_sharma2015">
 <code>si_sharma2015()</code><a class="anchor" aria-label="anchor" href="#si_sharma2015"></a>
 </h3>
 <ul>
-<li><p>Function reference: <a href="../reference/si_sharma2015.html"><code>si_sharma2015()</code></a></p></li>
-<li><p>Model ID: <code>sharma2015</code></p></li>
-<li><p>Description: Jack pine and black spruce plantations</p></li>
-<li><p>Reference: <span class="citation" data-cites="SharmaEtAl2015">Sharma et al. (<a href="#ref-SharmaEtAl2015" role="doc-biblioref">2015</a>)</span></p></li>
-<li><p>Age type: Breast-height age (years)</p></li>
-<li><p>Coverage: ON</p></li>
-<li><p>Species coverage: PICE.MAR, PINU.BAN</p></li>
+<li>Function reference: <a href="../reference/si_sharma2015.html"><code>si_sharma2015()</code></a>
+</li>
+</ul>
+<section class="level3"><h4 id="sharma2015">
+<code>sharma2015</code><a class="anchor" aria-label="anchor" href="#sharma2015"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharma2015</code>
+</li>
+<li>Description: Jack pine and black spruce plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaEtAl2015">Sharma et al. (<a href="#ref-SharmaEtAl2015" role="doc-biblioref">2015</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PICE.MAR, PINU.BAN</li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-sharma2015-default.png"></p>
-</section><section class="level2"><h3 id="si_sharma2021">
+</section><section class="level3"><h4 id="sharma2015_si25">
+<code>sharma2015_si25</code><a class="anchor" aria-label="anchor" href="#sharma2015_si25"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharma2015_si25</code>
+</li>
+<li>Description: Jack pine and black spruce plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaEtAl2015">Sharma et al. (<a href="#ref-SharmaEtAl2015" role="doc-biblioref">2015</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PICE.MAR, PINU.BAN</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharma2015_si25-default.png"></p>
+</section><section class="level3"><h4 id="sharma2015_si25_above_bh">
+<code>sharma2015_si25_above_bh</code><a class="anchor" aria-label="anchor" href="#sharma2015_si25_above_bh"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharma2015_si25_above_bh</code>
+</li>
+<li>Description: Jack pine and black spruce plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaEtAl2015">Sharma et al. (<a href="#ref-SharmaEtAl2015" role="doc-biblioref">2015</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PICE.MAR, PINU.BAN</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharma2015_si25_above_bh-default.png"></p>
+</section></section><section class="level2"><h3 id="si_sharma2021">
 <code>si_sharma2021()</code><a class="anchor" aria-label="anchor" href="#si_sharma2021"></a>
 </h3>
 <ul>
@@ -869,42 +907,156 @@
 <code>si_sharmaparton2018a()</code><a class="anchor" aria-label="anchor" href="#si_sharmaparton2018a"></a>
 </h3>
 <ul>
-<li><p>Function reference: <a href="../reference/si_sharmaparton2018a.html"><code>si_sharmaparton2018a()</code></a></p></li>
-<li><p>Model ID: <code>sharmaparton2018a</code></p></li>
-<li><p>Description: White spruce plantations</p></li>
-<li><p>Reference: <span class="citation" data-cites="SharmaParton2018a">Sharma and Parton (<a href="#ref-SharmaParton2018a" role="doc-biblioref">2018a</a>)</span></p></li>
-<li><p>Age type: Breast-height age (years)</p></li>
-<li><p>Coverage: ON</p></li>
-<li><p>Species coverage: PICE.GLA</p></li>
+<li>Function reference: <a href="../reference/si_sharmaparton2018a.html"><code>si_sharmaparton2018a()</code></a>
+</li>
+</ul>
+<section class="level3"><h4 id="sharmaparton2018a">
+<code>sharmaparton2018a</code><a class="anchor" aria-label="anchor" href="#sharmaparton2018a"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2018a</code>
+</li>
+<li>Description: White spruce plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2018a">Sharma and Parton (<a href="#ref-SharmaParton2018a" role="doc-biblioref">2018a</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PICE.GLA</li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2018a-default.png"></p>
-</section><section class="level2"><h3 id="si_sharmaparton2018b">
+</section><section class="level3"><h4 id="sharmaparton2018a_si25">
+<code>sharmaparton2018a_si25</code><a class="anchor" aria-label="anchor" href="#sharmaparton2018a_si25"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2018a_si25</code>
+</li>
+<li>Description: White spruce plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2018a">Sharma and Parton (<a href="#ref-SharmaParton2018a" role="doc-biblioref">2018a</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PICE.GLA</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2018a_si25-default.png"></p>
+</section><section class="level3"><h4 id="sharmaparton2018a_si25_above_bh">
+<code>sharmaparton2018a_si25_above_bh</code><a class="anchor" aria-label="anchor" href="#sharmaparton2018a_si25_above_bh"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2018a_si25_above_bh</code>
+</li>
+<li>Description: White spruce plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2018a">Sharma and Parton (<a href="#ref-SharmaParton2018a" role="doc-biblioref">2018a</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PICE.GLA</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2018a_si25_above_bh-default.png"></p>
+</section></section><section class="level2"><h3 id="si_sharmaparton2018b">
 <code>si_sharmaparton2018b()</code><a class="anchor" aria-label="anchor" href="#si_sharmaparton2018b"></a>
 </h3>
 <ul>
-<li><p>Function reference: <a href="../reference/si_sharmaparton2018b.html"><code>si_sharmaparton2018b()</code></a></p></li>
-<li><p>Model ID: <code>sharmaparton2018b</code></p></li>
-<li><p>Description: Red pine plantations</p></li>
-<li><p>Reference: <span class="citation" data-cites="SharmaParton2018b">Sharma and Parton (<a href="#ref-SharmaParton2018b" role="doc-biblioref">2018b</a>)</span></p></li>
-<li><p>Age type: Breast-height age (years)</p></li>
-<li><p>Coverage: ON</p></li>
-<li><p>Species coverage: PINU.RES</p></li>
+<li>Function reference: <a href="../reference/si_sharmaparton2018b.html"><code>si_sharmaparton2018b()</code></a>
+</li>
+</ul>
+<section class="level3"><h4 id="sharmaparton2018b">
+<code>sharmaparton2018b</code><a class="anchor" aria-label="anchor" href="#sharmaparton2018b"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2018b</code>
+</li>
+<li>Description: Red pine plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2018b">Sharma and Parton (<a href="#ref-SharmaParton2018b" role="doc-biblioref">2018b</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PINU.RES</li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2018b-default.png"></p>
-</section><section class="level2"><h3 id="si_sharmaparton2019">
+</section><section class="level3"><h4 id="sharmaparton2018b_si25">
+<code>sharmaparton2018b_si25</code><a class="anchor" aria-label="anchor" href="#sharmaparton2018b_si25"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2018b_si25</code>
+</li>
+<li>Description: Red pine plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2018b">Sharma and Parton (<a href="#ref-SharmaParton2018b" role="doc-biblioref">2018b</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PINU.RES</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2018b_si25-default.png"></p>
+</section><section class="level3"><h4 id="sharmaparton2018b_si25_above_bh">
+<code>sharmaparton2018b_si25_above_bh</code><a class="anchor" aria-label="anchor" href="#sharmaparton2018b_si25_above_bh"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2018b_si25_above_bh</code>
+</li>
+<li>Description: Red pine plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2018b">Sharma and Parton (<a href="#ref-SharmaParton2018b" role="doc-biblioref">2018b</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PINU.RES</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2018b_si25_above_bh-default.png"></p>
+</section></section><section class="level2"><h3 id="si_sharmaparton2019">
 <code>si_sharmaparton2019()</code><a class="anchor" aria-label="anchor" href="#si_sharmaparton2019"></a>
 </h3>
 <ul>
-<li><p>Function reference: <a href="../reference/si_sharmaparton2019.html"><code>si_sharmaparton2019()</code></a></p></li>
-<li><p>Model ID: <code>sharmaparton2019</code></p></li>
-<li><p>Description: White pine plantations</p></li>
-<li><p>Reference: <span class="citation" data-cites="SharmaParton2019">Sharma and Parton (<a href="#ref-SharmaParton2019" role="doc-biblioref">2019</a>)</span></p></li>
-<li><p>Age type: Breast-height age (years)</p></li>
-<li><p>Coverage: ON</p></li>
-<li><p>Species coverage: PINU.STR</p></li>
+<li>Function reference: <a href="../reference/si_sharmaparton2019.html"><code>si_sharmaparton2019()</code></a>
+</li>
+</ul>
+<section class="level3"><h4 id="sharmaparton2019">
+<code>sharmaparton2019</code><a class="anchor" aria-label="anchor" href="#sharmaparton2019"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2019</code>
+</li>
+<li>Description: White pine plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2019">Sharma and Parton (<a href="#ref-SharmaParton2019" role="doc-biblioref">2019</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PINU.STR</li>
 </ul>
 <p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2019-default.png"></p>
-</section><section class="level2"><h3 id="si_sharmareid2018">
+</section><section class="level3"><h4 id="sharmaparton2019_si25">
+<code>sharmaparton2019_si25</code><a class="anchor" aria-label="anchor" href="#sharmaparton2019_si25"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2019_si25</code>
+</li>
+<li>Description: White pine plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2019">Sharma and Parton (<a href="#ref-SharmaParton2019" role="doc-biblioref">2019</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PINU.STR</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2019_si25-default.png"></p>
+</section><section class="level3"><h4 id="sharmaparton2019_si25_above_bh">
+<code>sharmaparton2019_si25_above_bh</code><a class="anchor" aria-label="anchor" href="#sharmaparton2019_si25_above_bh"></a>
+</h4>
+<ul>
+<li>Model ID: <code>sharmaparton2019_si25_above_bh</code>
+</li>
+<li>Description: White pine plantations</li>
+<li>Reference: <span class="citation" data-cites="SharmaParton2019">Sharma and Parton (<a href="#ref-SharmaParton2019" role="doc-biblioref">2019</a>)</span>
+</li>
+<li>Age type: Breast-height age (years)</li>
+<li>Coverage: ON</li>
+<li>Species coverage: PINU.STR</li>
+</ul>
+<p>The curves use SI25 measured above breast height at breast-height age 25.</p>
+<p><img src="Site-Index-Models_files/figure-html//si-curves-sharmaparton2019_si25_above_bh-default.png"></p>
+</section></section><section class="level2"><h3 id="si_sharmareid2018">
 <code>si_sharmareid2018()</code><a class="anchor" aria-label="anchor" href="#si_sharmareid2018"></a>
 </h3>
 <ul>

@@ -23,9 +23,9 @@ agb_component_proportions(
 
 - x:
 
-  Numeric vector. Input to the proportion models: merchantable volume
-  (t/ha) when value_type = "vol", or total biomass (t/ha) when
-  value_type = "agb".
+  Nonnegative finite numeric vector (or NA). Input to the proportion
+  models: merchantable volume (m³/ha) when value_type = "vol", or total
+  biomass (t/ha) when value_type = "agb".
 
 - value_type:
 
@@ -47,11 +47,14 @@ agb_component_proportions(
 
 - renormalize:
 
-  Logical. Renormalize after capping to sum to 1.
+  Logical. If TRUE (default), normalize proportions to sum to 1,
+  removing any rounding error in the Table 7 values.
 
 - clamp_x:
 
-  Logical. Clamp x to `[x_min, x_max]` from Table 7 before evaluating.
+  Logical. If TRUE, return `x_used`, the input limited to the Table 7
+  calibration range, and suppress the out-of-range warning. This does
+  not change the proportions.
 
 ## Value
 
@@ -73,6 +76,20 @@ Tibble with p_sw, p_sb, p_br, p_fl and optional x_used.
 
   Proportion of total biomass in foliage.
 
+## Details
+
+Table 6 is used within the calibration range (including its endpoints).
+Below or above that range, the corresponding Table 7 boundary
+proportions are used, regardless of `clamp_x`. When no bounds are
+supplied for a fit, Table 6 is used without boundary substitution. The
+four vector inputs must have compatible lengths: length-one inputs are
+recycled, and zero-length inputs are compatible only with lengths zero
+or one and produce zero rows.
+
+## See also
+
+[`v2b()`](https://ptompalski.github.io/CanadaForestAllometry/reference/v2b.md)
+
 ## Examples
 
 ``` r
@@ -89,7 +106,7 @@ agb_component_proportions(
 #> # A tibble: 1 × 4
 #>    p_sw   p_sb   p_br   p_fl
 #>   <dbl>  <dbl>  <dbl>  <dbl>
-#> 1 0.754 0.0915 0.0946 0.0596
+#> 1 0.745 0.0923 0.0968 0.0658
 
 
 # ---- Biomass-based proportions --------------------------------------------
@@ -102,9 +119,9 @@ agb_component_proportions(
   ecozone = 6
 )
 #> # A tibble: 1 × 4
-#>    p_sw  p_sb  p_br   p_fl
-#>   <dbl> <dbl> <dbl>  <dbl>
-#> 1 0.717 0.102 0.106 0.0749
+#>    p_sw  p_sb  p_br  p_fl
+#>   <dbl> <dbl> <dbl> <dbl>
+#> 1 0.641 0.105 0.121 0.133
 
 
 # ---- Vectorized / tidyverse workflow --------------------------------------
@@ -142,8 +159,8 @@ stands |>
 #> # A tibble: 3 × 9
 #>   stand_id vol_merchantable species  jurisdiction ecozone  p_sw   p_sb   p_br
 #>      <int>            <dbl> <chr>    <chr>          <dbl> <dbl>  <dbl>  <dbl>
-#> 1        1              120 PICE.MAR AB                 5 0.731 0.100  0.104 
-#> 2        2              350 PSEU.MEN BC                13 0.738 0.138  0.0995
-#> 3        3              300 PINU.BAN ON                 6 0.800 0.0766 0.0810
+#> 1        1              120 PICE.MAR AB                 5 0.660 0.103  0.117 
+#> 2        2              350 PSEU.MEN BC                13 0.620 0.116  0.167 
+#> 3        3              300 PINU.BAN ON                 6 0.792 0.0756 0.0835
 #> # ℹ 1 more variable: p_fl <dbl>
 ```

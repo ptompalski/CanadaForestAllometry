@@ -69,12 +69,12 @@ growing in natural-origin mixed stands in Ontario.</p>
 
 
 <dt id="arg-height">height<a class="anchor" aria-label="anchor" href="#arg-height"></a></dt>
-<dd><p>Optional numeric vector. Stand height (m). If provided, <code>si</code>
+<dd><p>Optional numeric vector. Stand height (m above breast height). If provided, <code>si</code>
 is predicted.</p></dd>
 
 
 <dt id="arg-si">si<a class="anchor" aria-label="anchor" href="#arg-si"></a></dt>
-<dd><p>Optional numeric vector. Site index (m) at <code>base_age</code> years
+<dd><p>Optional numeric vector. Site index (m above breast height) at <code>base_age</code> years
 breast-height age. If provided, <code>height</code> is predicted.</p></dd>
 
 
@@ -91,10 +91,10 @@ breast height). Defaults to <code>50</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with columns:</p><dl><dt>height</dt>
-<dd><p>Predicted stand height (m), returned when input <code>si</code> is provided.</p></dd>
+<dd><p>Predicted stand height (m above breast height), returned when input <code>si</code> is provided.</p></dd>
 
 <dt>si</dt>
-<dd><p>Predicted site index (m), returned when input <code>height</code> is provided.</p></dd>
+<dd><p>Predicted site index (m above breast height), returned when input <code>height</code> is provided.</p></dd>
 
 
 </dl></div>
@@ -103,8 +103,10 @@ breast height). Defaults to <code>50</code>.</p></dd>
     <p><strong>Species coverage:</strong> <code>PICE.MAR</code>, <code>POPU.TRE</code>.</p>
 <p><strong>Geographic use:</strong> Ontario natural-origin mixed stands.</p>
 <p><strong>Age definition note:</strong> <code>age</code> is breast-height age (years).</p>
-<p><strong>Height definition note:</strong> the source model uses stand height
-(top height) in metres.</p>
+<p><strong>Height definition note:</strong> both stand height and site index are
+metres above breast height (1.3 m), as defined in the Methods (p. 3).
+Subtract 1.3 m from total heights before calling this function; add it back
+to predictions if total height is needed. No offset is applied internally.</p>
 <p><strong>Base-age note:</strong> the paper defines site index as stand height at
 50 years breast-height age, which is the function's default.
 Other positive reference ages can be supplied through <code>base_age</code>.</p>
@@ -122,7 +124,14 @@ https://doi.org/10.3390/f13030430</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Predict site index from age + height</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Predict site index from a total height of 15 m at breast-height age 40</span></span></span>
+<span class="r-in"><span><span class="fu">si_sharma2022</span><span class="op">(</span>age <span class="op">=</span> <span class="fl">40</span>, height <span class="op">=</span> <span class="fl">15</span> <span class="op">-</span> <span class="fl">1.3</span>, species <span class="op">=</span> <span class="st">"PICE.MAR"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 1</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      si</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>  16.3</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Predict site index from age + height above breast height</span></span></span>
 <span class="r-in"><span><span class="fu">si_sharma2022</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  age <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">60</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  height <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">13</span>, <span class="fl">18</span><span class="op">)</span>,</span></span>

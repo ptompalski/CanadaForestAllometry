@@ -31,6 +31,19 @@ vol_klos2007(DBH, height, species, ecozone = "Province")
   (province-wide parameters). If a valid ecozone lacks a fit for the
   species, the province-wide fit is used with a warning.
 
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
+
+## Merchantable-height solver
+
+If the iteration does not converge, the engine warns and uses the final
+iterate when it is in range, or 90% of total height otherwise.
+
 ## References
 
 Klos, R. J., Wang, G. G., Dang, Q.-L., & East, E. W. (2007). *Taper

@@ -123,7 +123,9 @@ zone is unknown or is not ICH, IDF or SBS.</p></dd>
 <code>"ICH"</code>, <code>"IDF"</code> or <code>"SBS"</code>; recommended for those zones.</p></dd>
 
 
-</dl><p>To estimate site index, the function finds the \(SI\) value that
+</dl><p><code><a href="si.html">si()</a></code> selects variants 2 and 3 according to these recommendations while
+still screening the observation for geographic applicability.</p>
+<p>To estimate site index, the function finds the \(SI\) value that
 reproduces the supplied height at the given age.</p>
 <p>Provide exactly one of <code>height</code> or <code>si</code>:</p><ul><li><p>If <code>si</code> is provided, the function predicts <code>height</code>.</p></li>
 <li><p>If <code>height</code> is provided, the function predicts <code>si</code>.</p></li>

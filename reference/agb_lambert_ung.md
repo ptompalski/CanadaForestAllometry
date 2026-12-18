@@ -6,6 +6,10 @@ are available: dbh-only and dbh+height. By default (`variant = "auto"`),
 the dbh+height set is used when valid `height` is provided, otherwise
 the dbh-only set is used.
 
+The three vector inputs must have compatible lengths: length-one inputs
+are recycled, and zero-length inputs are compatible only with lengths
+zero or one and produce zero rows.
+
 ## Usage
 
 ``` r
@@ -31,8 +35,10 @@ agb_lambert_ung(
 
 - species:
 
-  Tree species code in the NFI standard (e.g. `"POPU.TRE"`). Can be a
-  scalar (recycled) or a vector matching `DBH`.
+  Tree species code in the NFI standard (e.g. `"POPU.TRE"`).
+  Model-specific pooled codes `"UNKN.HWD"` and `"UNKN.SWD"` select
+  hardwood and softwood fits. Missing species use the combined pool
+  `"UNKN.SPP"`.
 
 - variant:
 

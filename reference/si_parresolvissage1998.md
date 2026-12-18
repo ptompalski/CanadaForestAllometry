@@ -47,10 +47,13 @@ A tibble with columns:
 
 **Species coverage:** `PINU.STR`.
 
-**Geographic use (Canada):** the source data were adopted for the
-southern U.S. forest survey. In Canada, use is most defensible for
-eastern white pine in eastern regions, and should be treated cautiously
-outside that domain.
+**Geographic use (Canada):** the model uses Frothingham's (1914)
+site-quality averages from 196 fully stocked second-growth eastern white
+pine stands in New Hampshire. The Southern Forest Survey adopted those
+data as its standard; the stands were not sampled in the southern U.S.
+The model is an unvalidated proxy for Canadian stands and requires an
+explicit `model_id = "parresolvissage1998"` in
+[`si()`](https://ptompalski.github.io/CanadaForestAllometry/reference/si.md).
 
 **Age definition note:** `age` is total age (years), not breast-height
 age. The antecedent Frothingham (1914) data include growth from

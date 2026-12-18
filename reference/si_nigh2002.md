@@ -28,9 +28,9 @@ si_nigh2002(age, height = NULL, si = NULL, bec_zone = NULL)
 
 - bec_zone:
 
-  Optional character vector selecting the extended (per-zone) model. One
-  of `"BWBS"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBPS"`, `"SBS"`. When `NULL`
-  (default) the general base model is used.
+  Optional character vector selecting the extended (per-zone) model for
+  `"BWBS"`, `"ICH"`, `"IDF"`, `"MS"`, `"SBPS"` and `"SBS"`. `NULL`
+  (default), `NA` and valid unsampled zones use the base model.
 
 ## Value
 
@@ -60,8 +60,8 @@ model returns `height = si` exactly at breast-height age 50.
 1.3)}}\$\$ where \\a_0, a_1, a_2\\ are either the general **base-model**
 coefficients (used anywhere in BC, or when the biogeoclimatic zone is
 unknown) or the **extended-model** coefficients for six biogeoclimatic
-zones. Supply `bec_zone` to use the extended model; leave it `NULL` (the
-default) for the base model.
+zones. Supply a sampled `bec_zone` to use the extended model. Other
+valid BC zones and missing zones use the base model.
 
 To estimate site index, the function finds the \\SI\\ value that
 reproduces the supplied height at the given age.

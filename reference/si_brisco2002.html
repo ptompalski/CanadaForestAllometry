@@ -101,7 +101,8 @@ $$H = 1.3 + b_1 (S - 1.3)^{b_2}
 with \(b_1 = 3.875\), \(b_2 = 0.7850\), \(b_3 = -0.01497\),
 \(b_4 = 2.193\), \(b_5 = -0.2318\), where \(H\) is site height (m),
 \(A\) is breast-height age (years), and \(S\) is site index (m). At
-\(A = 50\) the equation returns \(H = S\).</p>
+\(A = 50\), height approximates the supplied site index. Equation (6)
+was not constrained to return it exactly.</p>
 <p>Provide exactly one of <code>height</code> or <code>si</code>:</p><ul><li><p>If <code>si</code> is provided, the function predicts <code>height</code> directly from
 eq. 6.</p></li>
 <li><p>If <code>height</code> is provided, the function finds the site-index value

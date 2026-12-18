@@ -108,18 +108,18 @@
 <li>
 <a href="../reference/hd_sharma2016.html"><code>hd_sharma2016()</code></a> <span class="citation" data-cites="Sharma2016">(<a href="#ref-Sharma2016" role="doc-biblioref">Sharma, 2016</a>)</span>. Coverage: ON, natural stands and plantations. 4 species. Model ID(s): <code>sharma2016_natural</code>, <code>sharma2016_plantation</code>.</li>
 <li>
-<a href="../reference/hd_sharmaparton2007.html"><code>hd_sharmaparton2007()</code></a> <span class="citation" data-cites="SharmaParton2007">(<a href="#ref-SharmaParton2007" role="doc-biblioref">Sharma and Parton, 2007</a>)</span>. Coverage: ON, natural stands and plantations. 8 species. Model ID(s): <code>sharmaparton2007</code>.</li>
+<a href="../reference/hd_sharmaparton2007.html"><code>hd_sharmaparton2007()</code></a> <span class="citation" data-cites="SharmaParton2007">(<a href="#ref-SharmaParton2007" role="doc-biblioref">Sharma and Parton, 2007</a>)</span>. Coverage: ON, natural stands. 8 species. Model ID(s): <code>sharmaparton2007</code>.</li>
 <li>
-<a href="../reference/hd_sharmazhang2004.html"><code>hd_sharmazhang2004()</code></a> <span class="citation" data-cites="SharmaZhang2004">(<a href="#ref-SharmaZhang2004" role="doc-biblioref">Sharma and Zhang, 2004</a>)</span>. Coverage: ON, natural stands and plantations. 2 species. Model ID(s): <code>sharmazhang2004_eq2</code>, <code>sharmazhang2004_eq5</code>.</li>
+<a href="../reference/hd_sharmazhang2004.html"><code>hd_sharmazhang2004()</code></a> <span class="citation" data-cites="SharmaZhang2004">(<a href="#ref-SharmaZhang2004" role="doc-biblioref">Sharma and Zhang, 2004</a>)</span>. Coverage: ON, natural stands. 2 species. Model ID(s): <code>sharmazhang2004_eq2</code>, <code>sharmazhang2004_eq5</code>.</li>
 <li>
-<a href="../reference/hd_staudhammerlemay2000.html"><code>hd_staudhammerlemay2000()</code></a> <span class="citation" data-cites="StaudhammerLeMay2000">(<a href="#ref-StaudhammerLeMay2000" role="doc-biblioref">Staudhammer and LeMay, 2000</a>)</span>. Coverage: BC, natural stands and plantations. 4 species. Model ID(s): <code>staudhammerlemay2000_dbh</code>, <code>staudhammerlemay2000_density</code>.</li>
+<a href="../reference/hd_staudhammerlemay2000.html"><code>hd_staudhammerlemay2000()</code></a> <span class="citation" data-cites="StaudhammerLeMay2000">(<a href="#ref-StaudhammerLeMay2000" role="doc-biblioref">Staudhammer and LeMay, 2000</a>)</span>. Coverage: BC, natural stands. 4 species. Model ID(s): <code>staudhammerlemay2000_dbh</code>, <code>staudhammerlemay2000_density</code>.</li>
 <li>
 <a href="../reference/hd_temesgen2004.html"><code>hd_temesgen2004()</code></a> <span class="citation" data-cites="Temesgen2004">(<a href="#ref-Temesgen2004" role="doc-biblioref">Temesgen and Gadow, 2004</a>)</span>. Coverage: BC, natural stands. 10 species. Model ID(s): <code>temesgen2004_m2</code>, <code>temesgen2004_m7</code>.</li>
 <li>
-<a href="../reference/hd_zhang2002.html"><code>hd_zhang2002()</code></a> <span class="citation" data-cites="Zhang2002hd">(<a href="#ref-Zhang2002hd" role="doc-biblioref">Zhang et al., 2002</a>)</span>. Coverage: ON, natural stands and plantations. 1 species. Model ID(s): <code>zhang2002_ecoregion</code>, <code>zhang2002_regional</code>, <code>zhang2002_overall</code>.</li>
+<a href="../reference/hd_zhang2002.html"><code>hd_zhang2002()</code></a> <span class="citation" data-cites="Zhang2002hd">(<a href="#ref-Zhang2002hd" role="doc-biblioref">Zhang et al., 2002</a>)</span>. Coverage: ON, natural stands. 1 species. Model ID(s): <code>zhang2002_ecoregion</code>, <code>zhang2002_regional</code>, <code>zhang2002_overall</code>.</li>
 </ul></section><section class="section level2"><h2 id="finding-a-model-for-your-data">Finding a model for your data<a class="anchor" aria-label="anchor" href="#finding-a-model-for-your-data"></a>
 </h2>
-<p><code><a href="../reference/find_hd_models.html">find_hd_models()</a></code> filters the registry by jurisdiction and species, and reports which required predictors each candidate lacks. Models with missing predictors are kept as “near misses”, so you can see what extra data would make them usable:</p>
+<p><code><a href="../reference/find_hd_models.html">find_hd_models()</a></code> filters the registry by jurisdiction and species, and reports which required predictors each candidate lacks, including predictors required only for particular species. Use <code>stand_origin</code>, <code>bec_zone</code> or <code>bc_region</code> to narrow the search. Models with missing predictors are kept as “near misses”, so you can see what extra data would make them usable:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/find_hd_models.html">find_hd_models</a></span><span class="op">(</span></span>
@@ -186,16 +186,30 @@
 <td>Stand basal area</td>
 </tr>
 <tr class="even">
+<td><code>BA_species</code></td>
+<td>plot</td>
+<td>m²/ha</td>
+<td>Basal area of the subject tree’s species, used by <code><a href="../reference/hd_huang2016b.html">hd_huang2016b()</a></code> instead of <code>BA</code>
+</td>
+</tr>
+<tr class="odd">
 <td><code>TPH</code></td>
 <td>plot</td>
 <td>stems/ha</td>
 <td>Stand density</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>HDOM</code></td>
 <td>plot</td>
 <td>m</td>
 <td>Dominant (or dominant and codominant) height</td>
+</tr>
+<tr class="odd">
+<td><code>HDOM_species</code></td>
+<td>plot</td>
+<td>m</td>
+<td>Dominant/codominant height of the subject tree’s species, used by <code><a href="../reference/hd_huang2016b.html">hd_huang2016b()</a></code> instead of <code>HDOM</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>HTOP</code></td>
@@ -297,7 +311,7 @@
 <span><span class="co">#&gt; 4     2    30 PICE.GLA    22    18  1200  21.0 </span></span>
 <span><span class="co">#&gt; 5     2     9 ABIE.BAL    22    18  1200   9.77</span></span></code></pre></div>
 </div>
-<p>When a source defines several model variants, the variant is chosen from the inputs you supply (e.g. <code><a href="../reference/hd_eslamdoust2026.html">hd_eslamdoust2026()</a></code> uses M5 only when <code>HDOM</code>, <code>BA</code> and <code>TPH</code> are all given), or explicitly through <code>variant</code> when variants need different inputs. Set <code>keep_model_id = TRUE</code> to return the variant used:</p>
+<p><code><a href="../reference/hd_eslamdoust2026.html">hd_eslamdoust2026()</a></code> and <code><a href="../reference/hd_temesgen2004.html">hd_temesgen2004()</a></code> choose a stand-level variant when all of its stand predictors are supplied, or a DBH-only variant when none are supplied. <code><a href="../reference/hd_huang2009.html">hd_huang2009()</a></code> chooses among M9, M10 and M11 based on which stand predictors are supplied. Other multi-variant engines, such as <code><a href="../reference/hd_auger2025.html">hd_auger2025()</a></code> and <code><a href="../reference/hd_staudhammerlemay2000.html">hd_staudhammerlemay2000()</a></code>, use an explicit <code>variant</code> argument. Set <code>keep_model_id = TRUE</code> to return the variant used. Some engines also report the coefficient group: <code><a href="../reference/hd_huang1994.html">hd_huang1994()</a></code> and <code><a href="../reference/hd_huang2016.html">hd_huang2016()</a></code> add <code>subregion_group</code>, and <code><a href="../reference/hd_zhang2002.html">hd_zhang2002()</a></code> adds <code>variant</code> and <code>parameter_set</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/hd_eslamdoust2026.html">hd_eslamdoust2026</a></span><span class="op">(</span></span>
@@ -348,7 +362,7 @@
 <span><span class="co">#&gt;   species  jurisdiction height model_id                </span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;         &lt;dbl&gt; &lt;chr&gt;                   </span></span>
 <span><span class="co">#&gt; 1 PINU.BAN ON             14.5 zhang2002_overall       </span></span>
-<span><span class="co">#&gt; 2 PICE.MAR ON             17.4 sharma2016_natural      </span></span>
+<span><span class="co">#&gt; 2 PICE.MAR ON             17.6 sharmaparton2007        </span></span>
 <span><span class="co">#&gt; 3 PICE.GLA AB             25.5 huang2016               </span></span>
 <span><span class="co">#&gt; 4 ACER.SAH ON             20.4 eslamdoust2026_m4       </span></span>
 <span><span class="co">#&gt; 5 PICE.MAR QC             12.1 auger2025_dominant      </span></span>
@@ -358,12 +372,12 @@
 <ol type="1">
 <li>its jurisdiction coverage includes the tree’s <code>jurisdiction</code>;</li>
 <li>it has coefficients for the tree’s <code>species</code> (exact match; there is no genus-level fallback);</li>
-<li>every required predictor is supplied and not <code>NA</code> for that tree (<code>NA</code> means “not available”), so different trees can use different models;</li>
+<li>every required predictor for that species is supplied and not <code>NA</code> for that tree (<code>NA</code> means “not available”), so different trees can use different models;</li>
 <li>its stand origin is compatible (see below);</li>
 <li>in British Columbia, its coastal/interior coverage matches the tree’s (see below).</li>
 </ol>
-<p>The eligible model with the highest <code>rank</code> in <code><a href="../reference/hd_model_registry.html">hd_model_registry()</a></code> is used. Optional predictors (e.g. <code>natural_subregion</code>) are passed on when not <code>NA</code>. If a model fails for a tree (e.g. a species-specific predictor of <code><a href="../reference/hd_auger2016.html">hd_auger2016()</a></code> is missing, or a region code is not recognised), the next-ranked model is tried. Trees with no eligible or successful model get <code>NA</code> height with a warning; this includes jurisdictions with no DBH–height model yet.</p>
-<p>The ranking prefers, within a jurisdiction, models that use more stand information, more recent models over the ones they supersede, and models fitted to the tree’s region and stand origin:</p>
+<p>The eligible model with the highest adjusted <code>rank</code> is used. Optional predictors (e.g. <code>natural_subregion</code>) are passed on when not <code>NA</code>. Supplied predictors are validated upfront (type, bounds, and valid region or classification codes). If a model cannot predict for a tree (e.g. a species-specific class is not covered, or extreme stand predictors push an equation outside its mathematical domain), the next-ranked model is tried. Trees with no eligible or successful model get <code>NA</code> height with a warning; this includes jurisdictions with no DBH–height model yet.</p>
+<p>The ranking prefers, within a jurisdiction, models that use more stand information, more recent models over the ones they supersede, and models fitted to the tree’s region and stand origin. The table shows base ranks. Huang (2016) takes precedence over Huang (2009) unless a tree is in the Lower Foothills. For Ontario tamarack and eastern hemlock, Eslamdoust M4 takes precedence over M5: M5 uses an inferred coefficient for tamarack and had higher validation bias for hemlock. Temesgen (2004) remains available in interior BC, with a warning when a supplied zone is outside <code>IDF</code>. The uncalibrated Rijal (2012) NLME fit is not a candidate in <code><a href="../reference/hd.html">hd()</a></code> or <code><a href="../reference/find_hd_models.html">find_hd_models()</a></code>; call <code>hd_rijal2012(variant = "nlme", ...)</code> explicitly to use it.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="table caption-top">
@@ -390,7 +404,7 @@
 <td style="text-align: left;">AB</td>
 <td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
-<td style="text-align: left;">DBH, HDOM, BA</td>
+<td style="text-align: left;">DBH, HDOM_species, BA_species</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">huang2009_m11</td>
@@ -444,7 +458,7 @@
 <td style="text-align: left;">staudhammerlemay2000_density</td>
 <td style="text-align: right;">65</td>
 <td style="text-align: left;">BC</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">coastal</td>
 <td style="text-align: left;">DBH</td>
 </tr>
@@ -460,7 +474,7 @@
 <td style="text-align: left;">staudhammerlemay2000_dbh</td>
 <td style="text-align: right;">45</td>
 <td style="text-align: left;">BC</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">coastal</td>
 <td style="text-align: left;">DBH</td>
 </tr>
@@ -513,14 +527,6 @@
 <td style="text-align: left;">DBH, HDOM, BA, TPH</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">sharma2016_natural</td>
-<td style="text-align: right;">85</td>
-<td style="text-align: left;">ON</td>
-<td style="text-align: left;">natural</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">DBH, HDOM, BA, TPH</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">sharma2016_plantation</td>
 <td style="text-align: right;">85</td>
 <td style="text-align: left;">ON</td>
@@ -528,11 +534,19 @@
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH, HDOM, BA, TPH</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">sharmaparton2007</td>
+<td style="text-align: right;">82</td>
+<td style="text-align: left;">ON</td>
+<td style="text-align: left;">natural</td>
+<td style="text-align: left;">NA</td>
+<td style="text-align: left;">DBH, HDOM, BA, TPH</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sharma2016_natural</td>
 <td style="text-align: right;">80</td>
 <td style="text-align: left;">ON</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH, HDOM, BA, TPH</td>
 </tr>
@@ -540,7 +554,7 @@
 <td style="text-align: left;">sharmazhang2004_eq2</td>
 <td style="text-align: right;">75</td>
 <td style="text-align: left;">ON</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH, BA, TPH</td>
 </tr>
@@ -548,7 +562,7 @@
 <td style="text-align: left;">zhang2002_ecoregion</td>
 <td style="text-align: right;">65</td>
 <td style="text-align: left;">ON</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH, ecoregion</td>
 </tr>
@@ -556,7 +570,7 @@
 <td style="text-align: left;">zhang2002_regional</td>
 <td style="text-align: right;">60</td>
 <td style="text-align: left;">ON</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH, forest_region</td>
 </tr>
@@ -572,7 +586,7 @@
 <td style="text-align: left;">zhang2002_overall</td>
 <td style="text-align: right;">50</td>
 <td style="text-align: left;">ON</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH</td>
 </tr>
@@ -580,7 +594,7 @@
 <td style="text-align: left;">sharmazhang2004_eq5</td>
 <td style="text-align: right;">45</td>
 <td style="text-align: left;">ON</td>
-<td style="text-align: left;">both</td>
+<td style="text-align: left;">natural</td>
 <td style="text-align: left;">NA</td>
 <td style="text-align: left;">DBH</td>
 </tr>
@@ -693,15 +707,15 @@
 <span><span class="co">#&gt; # A tibble: 4 × 4</span></span>
 <span><span class="co">#&gt;   species  jurisdiction height model_id           </span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;    &lt;chr&gt;         &lt;dbl&gt; &lt;chr&gt;              </span></span>
-<span><span class="co">#&gt; 1 PICE.MAR ON             17.4 sharma2016_natural </span></span>
-<span><span class="co">#&gt; 2 PICE.MAR ON             17.6 sharmaparton2007   </span></span>
+<span><span class="co">#&gt; 1 PICE.MAR ON             17.6 sharmaparton2007   </span></span>
+<span><span class="co">#&gt; 2 PICE.MAR ON             17.4 sharma2016_natural </span></span>
 <span><span class="co">#&gt; 3 PICE.MAR ON             21.2 sharmazhang2004_eq2</span></span>
 <span><span class="co">#&gt; 4 PICE.MAR ON             17.2 sharmazhang2004_eq5</span></span></code></pre></div>
 </div>
 <div>
 <blockquote>
 <p><strong>Warning</strong></p>
-<p><code><a href="../reference/hd.html">hd()</a></code> passes the same <code>BA</code>, <code>HDOM</code>, <code>TPH</code>, … values to every model, but sources define these differently (e.g. all-species vs species-specific basal area, minimum DBH thresholds, dominant vs top height). Check the definitions of the selected model with <code><a href="../reference/get_hd_model_info.html">get_hd_model_info()</a></code>, and call the <code>hd_*()</code> function directly when you need a specific model.</p>
+<p><code><a href="../reference/hd.html">hd()</a></code> passes the same <code>BA</code>, <code>HDOM</code>, <code>TPH</code>, … values to every model that uses those argument names, even when sources differ in minimum DBH thresholds or dominant-height definitions (models defined strictly on single-species stand totals, such as <code><a href="../reference/hd_huang2016b.html">hd_huang2016b()</a></code>, take distinct <code>HDOM_species</code> and <code>BA_species</code> arguments). Check the definitions of the selected model with <code><a href="../reference/get_hd_model_info.html">get_hd_model_info()</a></code>, and call the <code>hd_*()</code> function directly when you need a specific model.</p>
 </blockquote>
 </div>
 </section></section><section class="section level2"><h2 id="model-curves">Model curves<a class="anchor" aria-label="anchor" href="#model-curves"></a>
@@ -742,7 +756,7 @@ Figure 2
 </section><section class="level2"><h3 id="hd_huang2016b">
 <code>hd_huang2016b()</code><a class="anchor" aria-label="anchor" href="#hd_huang2016b"></a>
 </h3>
-<p>Alberta <span class="citation" data-cites="Huang2016hdExpanded">(<a href="#ref-Huang2016hdExpanded" role="doc-biblioref">Huang and Yang, 2016</a>)</span>. <code>BA</code> = 25 m²/ha, several <code>HDOM</code> values.</p>
+<p>Alberta <span class="citation" data-cites="Huang2016hdExpanded">(<a href="#ref-Huang2016hdExpanded" role="doc-biblioref">Huang and Yang, 2016</a>)</span>. <code>BA_species</code> = 25 m²/ha, several <code>HDOM_species</code> values.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-huang2016b" class="quarto-float quarto-figure quarto-figure-center" width="960">

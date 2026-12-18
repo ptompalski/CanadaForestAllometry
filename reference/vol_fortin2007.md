@@ -11,11 +11,11 @@ vol_fortin2007(DBH, height, species)
 
 ## Source
 
-Fortin, M., DeBlois, J., Bédard, S., Meunier, S. (2007). *Mise au point
+Fortin, M., DeBlois, J., Bernier, S., & Blais, G. (2007). *Mise au point
 d’un tarif de cubage général pour les forêts québécoises : une approche
-pour mieux tenir compte des effets de la dimension des arbres.*
-Gouvernement du Québec, Ministère des Ressources naturelles et de la
-Faune.
+pour mieux tenir compte des effets de la dimension des arbres.* The
+Forestry Chronicle, 83(5), 754–765.
+[doi:10.5558/tfc83754-5](https://doi.org/10.5558/tfc83754-5)
 
 Full reference implementation:
 <https://github.com/CWFC-CCFB/CFSForestTools>
@@ -66,6 +66,14 @@ functionality (e.g., stochastic predictions and uncertainty propagation)
 are directed to the official Java implementation available in the
 *CFSForestTools* repository:
 <https://github.com/CWFC-CCFB/CFSForestTools>
+
+## Vector inputs
+
+Scalars are recycled; non-scalar inputs must share a length. Zero-length
+inputs combined with scalars produce a zero-row tibble. Rows missing a
+required input return missing volumes. Non-missing DBH must be finite
+and positive, and measured height must be finite and at least 1.3 m
+unless a stricter model-specific limit is documented.
 
 ## Examples
 

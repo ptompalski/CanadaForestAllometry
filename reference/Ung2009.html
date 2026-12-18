@@ -80,19 +80,19 @@ using age, GDD, and MAP.</p></li>
 
 
 <dl><dt id="arg-age">age<a class="anchor" aria-label="anchor" href="#arg-age"></a></dt>
-<dd><p>Numeric vector. The age(s) of the stand in years. Must be greater than 0.</p></dd>
+<dd><p>Numeric vector. Stand age in years. Nonmissing values must be finite and greater than 0.</p></dd>
 
 
 <dt id="arg-species">species<a class="anchor" aria-label="anchor" href="#arg-species"></a></dt>
-<dd><p>Character. A valid species name as defined in the parameter table of the model.</p></dd>
+<dd><p>Character vector. Supported NFI species codes (compact codes are also accepted).</p></dd>
 
 
 <dt id="arg-gdd">GDD<a class="anchor" aria-label="anchor" href="#arg-gdd"></a></dt>
-<dd><p>Numeric. Growth degree days.</p></dd>
+<dd><p>Numeric vector. Growing degree days above 0 °C.</p></dd>
 
 
 <dt id="arg-map">MAP<a class="anchor" aria-label="anchor" href="#arg-map"></a></dt>
-<dd><p>Numeric. Annual precipitation (source "PREC").</p></dd>
+<dd><p>Numeric vector. Annual precipitation (mm; source "PREC").</p></dd>
 
 
 <dt id="arg-variant">variant<a class="anchor" aria-label="anchor" href="#arg-variant"></a></dt>
@@ -103,17 +103,25 @@ using age, GDD, and MAP.</p></li>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble containing:</p><ul><li><p><code>age</code></p></li>
-<li><p><code>H</code> (if <code>Nat1</code> is used): Predicted tree height (m).</p></li>
+<li><p><code>H</code> (if <code>Nat1</code> is used): Predicted dominant stand height (m).</p></li>
 <li><p><code>BA</code> (if <code>Nat1</code> is used): Predicted basal area (m²/ha).</p></li>
 <li><p><code>V</code> (if <code>Nat1</code> is used): Predicted volume (m³/ha).</p></li>
 <li><p><code>V2</code> (if <code>Nat2</code> is used): Predicted volume (m³/ha) based on the Nat2 model.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>In the Nat1 model, height and basal area are each modeled using age, GDD, and MAP in a
-Chapman-Richards formulation, and volume is derived via an allometric equation. In contrast,
-Nat2 is more streamlined, modeling volume directly as a function of these same variables
-but without explicit height and basal area components.</p>
+    <p>Nat1 fits dominant stand height and merchantable basal area using an
+inverse-age log-linear (Schumacher) form, \(\log(Y) = b_1 + b_2/age\),
+described as a simplified Chapman-Richards equation in the article. Its
+coefficients depend on GDD and MAP. It estimates merchantable
+volume allometrically from the fitted log height and log basal area. Nat2
+uses the inverse-age form to estimate merchantable volume directly.</p>
+<p>Inputs are recycled from length one to a common length. Compatible
+zero-length inputs return zero rows. Rows with missing values return
+missing predictions.</p>
+<p>Tables 4 and 5 report coefficients for black spruce, jack pine, and trembling
+aspen. The taxonomic identity of the legacy <code>"ACER.SAC"</code> coefficient
+row in the broader bundled table is not verified; using it raises a warning.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

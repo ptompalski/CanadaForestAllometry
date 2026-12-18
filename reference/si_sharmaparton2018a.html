@@ -111,12 +111,12 @@ breast height). Defaults to <code>50</code>.</p></dd>
     <p><strong>Species coverage:</strong> <code>PICE.GLA</code>.</p>
 <p><strong>Geographic use:</strong> Ontario white spruce plantations.</p>
 <p><strong>Age definition note:</strong> <code>age</code> is breast-height age (years).</p>
-<p><strong>Height definition note:</strong> the implementation assumes the published
-equation uses height above 1.3 m. By default, supply and predict height
+<p><strong>Height definition note:</strong> the paper defines modeled height from
+breast height (1.3 m). By default, supply and predict height
 measured from the ground (<code>total_height = TRUE</code>). Set <code>total_height = FALSE</code>
 to use height above 1.3 m instead. Site index is always height above 1.3 m.</p>
 <p><strong>Base-age note:</strong> the default reference age is 50 years breast-height
-age. Other positive reference ages can be supplied through <code>base_age</code>.</p>
+age. Use <code>base_age = 25</code> for the published reference age.</p>
 <p>Provide exactly one of <code>height</code> or <code>si</code>:</p><ul><li><p>If <code>height</code> is provided, the function predicts <code>si</code>.</p></li>
 <li><p>If <code>si</code> is provided, the function predicts <code>height</code>.</p></li>
 </ul><p>Inputs and outputs are metric and match the source model scale.</p>
